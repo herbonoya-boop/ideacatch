@@ -1,0 +1,16 @@
+﻿import { readFile } from 'node:fs/promises';
+
+const source = await readFile(new URL('../src/render.js', import.meta.url), 'utf8');
+const urls = [...source.matchAll(/loadImage\(['"]([^'"]+)['"]\)/g)].map(match => match[1]);
+if (!urls.length) throw new Error('No game image assets found in renderer');
+const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);
+for (const path of urls) {
+  const file = new URL(`../public${path}`, import.meta.url);
+  let bytes;
+  try { bytes = await readFile(file); }
+  catch { throw new Error(`Missing game image: ${path}`); }
+  if (!bytes.subarray(0,8).equals(pngSignature)) throw new Error(`Invalid PNG game image: ${path}`);
+}
+const font = await readFile(new URL('../public/assets/fonts/KERISKEDU_R.ttf', import.meta.url));
+if (font.readUInt32BE(0) !== 65536) throw new Error('Invalid KERIS font asset');
+console.log(`Verified ${urls.length} game images and KERIS font.`);

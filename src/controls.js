@@ -1,0 +1,31 @@
+import { R } from './config.js';
+const directions = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, a: -1, d: 1 };
+export class LaneControl {
+  constructor(game) { this.game = game; this.held = new Set(); this.lastTap = null; }
+  // Mobile screen taps stay one lane per tap.
+  press(x) { this.lastTap = null; this.game.shift(x < R.width / 2 ? -1 : 1); }
+  tap(direction, now) {
+    if(this.game.time<this.game.jumpUntil){this.lastTap=null;this.game.shift(direction);return;}
+    const consecutive = this.lastTap?.direction === direction && now - this.lastTap.at <= R.doubleTapMs;
+    const count = consecutive ? this.lastTap.count + 1 : 1;
+    const origin = consecutive ? this.lastTap.origin : this.game.lane;
+    this.game.shift(direction, 1, count >= 2, count === 3, origin);
+    this.lastTap = count === 3 ? null : { direction, at: now, count, origin };
+  }
+  button(direction, now = performance.now()) { this.tap(direction, now); }
+  jump(){this.lastTap=null;return this.game.jump();}
+  keyDown(code, repeat = false, now = performance.now()) {
+    if(code==='ArrowUp' || code==='KeyW'){
+      if(repeat || this.held.has(code))return true;
+      this.held.add(code);this.jump();return true;
+    }
+    const direction = directions[code];
+    if (!direction) return false;
+    if (repeat || this.held.has(code)) return true;
+    this.held.add(code);
+    this.tap(direction, now);
+    return true;
+  }
+  keyUp(code) { this.held.delete(code); }
+  reset(game = this.game) { this.game = game; this.held.clear(); this.lastTap = null; }
+}

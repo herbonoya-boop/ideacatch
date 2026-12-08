@@ -1,0 +1,236 @@
+import { R, bonus, LANES, levelForScore, difficultyForScore, playerGeometry } from './config.js';
+import { KEYWORD_GLYPHS } from './keywords.js';
+import { REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
+import {createPattern,landingGap} from './patterns.js';
+const isPickup = type => type==='bulb' || type==='petal';
+export function random(seed) {
+  let v = seed >>> 0;
+  return () => { v += 0x6D2B79F5; let t = v; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+// Relative swept collision also catches bulbs touched sideways during a slide.
+export function sweptBox(x0, y0, x1, y1, left, top, right, bottom) {
+  let enter = 0, exit = 1;
+  for (const [start, delta, min, max] of [[x0, x1 - x0, left, right], [y0, y1 - y0, top, bottom]]) {
+    if (Math.abs(delta) < 1e-9) { if (start < min || start > max) return null; continue; }
+    const a = (min - start) / delta, b = (max - start) / delta;
+    enter = Math.max(enter, Math.min(a, b)); exit = Math.min(exit, Math.max(a, b));
+    if (enter > exit) return null;
+  }
+  return enter;
+}
+export class Game {
+  constructor(seed = 1) {
+    this.keywordCounts = KEYWORD_GLYPHS.map(letters=>letters.map(()=>0));
+    this.completedKeywords = [];
+    this.keywordBonus = 0;
+    this.riskBonus=0;this.duplicateBonus=0;
+    this.stageSummaries=[];this.stageKeywordStartCount=0;this.stageScoreStart=0;this.stageKeywordBonusStart=0;
+    this.pattern=null;
+    this.activeKeyword = null;
+    this.keywordPool=[];
+    this.fallEffect=null;
+    this.bulbSpawnCount = 0;
+    this.stageStartedAt = 0;
+    this.pendingStageReset = false;
+    this.nextPetalAt = 9;
+    this.jumpStartedAt=-1;this.jumpUntil=0;
+    Object.assign(this, { seed, rng: random(seed), time: 0, score: 0, peak: 0, lives: R.lives, combo: 0, maxCombo: 0, bonus: 0, caught: 0, hits: 0, level: 0, lane: 2, dashUntil: 0, dashDirection: 0, sweepUntil: 0, sweepFromX: 187.5, x: 187.5, target: 187.5, items: [], events: [], spawn: .4, id: 0, protectedUntil: 0, done: false, inputs: [] });
+  }
+  move(x) {
+    this.lane = LANES.reduce((best, center, index) => Math.abs(center - x) < Math.abs(LANES[best] - x) ? index : best, 0);
+    this.target = LANES[this.lane];
+  }
+  shift(direction, steps = 1, dash = false, sweep = false, origin = this.lane) {
+    const previous = this.lane;
+    this.lane = Math.max(0, Math.min(LANES.length - 1, this.lane + Math.sign(direction) * steps));
+    this.target = LANES[this.lane];
+    const moved = previous !== this.lane || (sweep && origin !== this.lane);
+    this.dashUntil = dash && moved ? this.time + (sweep ? R.sweepDuration : R.dashDuration) : 0;
+    this.dashDirection = dash ? Math.sign(direction) : 0;
+    this.sweepUntil = sweep && moved ? this.dashUntil : 0;
+    this.sweepFromX = sweep ? LANES[origin] : this.x;
+  }
+  get health() { return this.lives / R.lives * 100; }
+  jump(){
+    if(this.done || this.time<this.jumpUntil)return false;
+    this.jumpStartedAt=this.time;this.jumpUntil=this.time+R.jumpDuration;
+    this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
+    return true;
+  }
+  fallMultiplier(){
+    if(!this.fallEffect || this.time>=this.fallEffect.until)return 1;
+    return {red:1.35,blue:.6,black:0}[this.fallEffect.color]??1;
+  }
+  scoreMultiplier(){
+    return this.fallEffect?.color==='red' && this.time<this.fallEffect.until?Math.min(R.maxRedMultiplier,this.fallEffect.scoreMultiplier??2):1;
+  }
+  spawnItem(type, delay = 0) {
+    const level=difficultyForScore(this.peak,this.level);
+    const fallFactor=level.minFall+this.rng()*(level.maxFall-level.minFall);
+    const speed=type==='petal'?150+this.level*20:Math.min(500,145*level.speed*fallFactor);
+    let y=-22-speed*delay,arrival=(R.basketY-y)/speed;
+    // Route every bulb after the previous arrival, rather than allowing faster
+    // bulbs to overtake into an impossible simultaneous multi-lane catch.
+    const upcoming=this.items.filter(item=>item.type==='bulb' && item.y<R.basketY);
+    const previous=type==='bulb'?upcoming.reduce((last,item)=>!last || (R.basketY-item.y)/item.speed>(R.basketY-last.y)/last.speed?item:last,null):null;
+    if(previous)arrival=Math.max(arrival,(R.basketY-previous.y)/previous.speed+.3);
+    const landingAt=x=>previous?Math.max(arrival,(R.basketY-previous.y)/previous.speed+landingGap(Math.abs(x-previous.x))):arrival;
+    const nearbyHazards=this.items.filter(item=>!isPickup(item.type) && Math.abs((R.basketY-item.y)/item.speed-arrival)<.7);
+    if(!isPickup(type) && new Set(nearbyHazards.map(item=>item.x)).size>=2)return false;
+    const lanes=LANES.filter(x=>!this.items.some(item=>item.x===x &&
+      isPickup(item.type)!==isPickup(type) && Math.abs((R.basketY-item.y)/item.speed-landingAt(x))<.7));
+    if(!lanes.length)return false;
+    let x;
+    if(type==='bulb'){
+      if(!this.pattern || this.pattern.step>=this.pattern.lanes.length)this.pattern=createPattern(this.level,this.rng);
+      const desired=LANES[this.pattern.lanes[this.pattern.step]];
+      x=lanes.reduce((best,lane)=>Math.abs(lane-desired)<Math.abs(best-desired)?lane:best,lanes[0]);
+    }else x=lanes[Math.floor(this.rng()*lanes.length)];
+    arrival=landingAt(x);
+    if(type==='bulb' && arrival>5)return false;
+    y=R.basketY-arrival*speed;
+    const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
+    const roll=this.rng();
+    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.1?'red':roll<.2?'blue':roll<.27 && this.level>=2?'black':'yellow';
+    let keywordIndex=null,letterIndex=null;
+    if(bulbColor==='yellow' || rainbow){
+      this.keywordPool=this.keywordPool.filter(index=>!this.completedKeywords.includes(index));
+      while(this.keywordPool.length<3){
+        const remaining=KEYWORD_GLYPHS.map((_,index)=>index).filter(index=>!this.completedKeywords.includes(index) && !this.keywordPool.includes(index));
+        if(!remaining.length)break;
+        const featured=remaining.filter(index=>REPRESENTATIVE_KEYWORD_INDICES.includes(index));
+        const candidates=featured.length?featured:remaining;
+        this.keywordPool.push(candidates[Math.floor(this.rng()*candidates.length)]);
+      }
+      const pool=this.keywordPool.length?this.keywordPool:[0];
+      keywordIndex=pool[Math.floor(this.rng()*pool.length)];
+      if(this.activeKeyword===null || this.completedKeywords.includes(this.activeKeyword))this.activeKeyword=keywordIndex;
+      const missing=this.keywordCounts[keywordIndex].map((count,index)=>count?null:index).filter(index=>index!==null);
+      const free=missing.filter(index=>!this.items.some(item=>item.keywordIndex===keywordIndex && item.letterIndex===index));
+      const all=KEYWORD_GLYPHS[keywordIndex].map((_,index)=>index);
+      const choices=this.rng()<.25?all:free.length?free:missing.length?missing:all;
+      letterIndex=choices[Math.floor(this.rng()*choices.length)];
+    }
+    if(type==='bulb'){this.bulbSpawnCount++;this.pattern.step++;}
+    this.items.push({id:this.id++,type,rainbow,bulbColor,keywordIndex,letterIndex,letter:keywordIndex===null?'':KEYWORD_GLYPHS[keywordIndex][letterIndex],x,y,speed,speedBand:fallFactor<.92?'slow':fallFactor>1.2?'fast':'normal',rotation:this.rng()*.5-.25});
+    return true;
+  }
+  losePetal(reason, item, penalty = 0, y = R.footY) {
+    if (this.done || (reason === 'hit' && this.time < this.protectedUntil)) return false;
+    this.lives = Math.max(0, this.lives - R.damage);
+    this.combo = 0;
+    this.score = Math.max(0, this.score - penalty);
+    if (reason === 'hit') { this.hits++; this.protectedUntil = this.time + R.protection; }
+    this.events.push({ type:reason, x:item.x, y, points:-penalty, lives:this.lives });
+    if (this.lives === 0) { this.done = true; this.events.push({type:'end',reason:'petals'}); }
+    return true;
+  }
+  collect(item, basketX = this.x, y = R.basketY) {
+    if (this.done) return;
+    if(item.type==='petal'){
+      const before=this.lives;this.lives=Math.min(R.lives,this.lives+1);
+      if(this.lives>before)this.events.push({type:'heal',x:item.x,y,lives:this.lives});
+      return;
+    }
+    if (item.type === 'bulb') {
+      if(['red','blue','black'].includes(item.bulbColor)){
+        const boost=item.bulbColor==='red'?Math.min(R.maxRedMultiplier,this.scoreMultiplier()*2):1;
+        this.fallEffect={color:item.bulbColor,until:this.time+2,scoreMultiplier:boost};
+      }
+      const multiplier=this.scoreMultiplier();
+      const duplicate=!item.rainbow && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]>0?5:0;
+      if(Number.isInteger(item.keywordIndex) && !this.completedKeywords.includes(item.keywordIndex))this.activeKeyword=item.keywordIndex;
+      if(Number.isInteger(item.keywordIndex) && Number.isInteger(item.letterIndex) && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]!==undefined)this.keywordCounts[item.keywordIndex][item.letterIndex]++;
+      if(item.rainbow && this.keywordCounts[item.keywordIndex])this.keywordCounts[item.keywordIndex]=this.keywordCounts[item.keywordIndex].map(count=>Math.max(1,count));
+      this.combo++;
+      const extra = bonus(this.combo);
+      const points=(10+extra+duplicate)*multiplier;
+      this.score += points; this.bonus += extra;this.duplicateBonus+=duplicate;this.riskBonus+=(10+extra+duplicate)*(multiplier-1); this.caught++;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
+      this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate,multiplier,needed:!duplicate,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
+      if(['red','blue','black'].includes(item.bulbColor)){
+        this.events.push({type:'fallEffect',color:item.bulbColor,multiplier});
+      }
+      if(this.keywordCounts[item.keywordIndex]?.every(count=>count>0) && !this.completedKeywords.includes(item.keywordIndex)){
+        this.completedKeywords.push(item.keywordIndex);
+        const keywordPoints=R.keywordBonus*multiplier;
+        this.keywordBonus+=keywordPoints;this.score+=keywordPoints;this.riskBonus+=R.keywordBonus*(multiplier-1);
+        this.events.push({type:'keywordComplete',keywordIndex:item.keywordIndex,points:keywordPoints});
+      }
+    } else {
+      const penalty = item.type === 'poop' ? 20 : 10;
+      this.losePetal('hit', item, penalty, y);
+    }
+    this.peak = Math.max(this.peak, this.score);
+    const level = levelForScore(this.peak);
+    if (level > this.level) {
+      const summary={level:this.level,keywords:this.completedKeywords.slice(this.stageKeywordStartCount),points:this.score-this.stageScoreStart,keywordBonus:this.keywordBonus-this.stageKeywordBonusStart};
+      this.stageSummaries.push(summary);this.level=level;this.pendingStageReset=true;this.events.push({type:'level',level,summary});
+    }
+  }
+  restartStage(){
+    this.items=[];this.spawn=.55;this.stageStartedAt=this.time;
+    this.x=LANES[2];this.target=LANES[2];this.lane=2;
+    this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
+    this.pendingStageReset=false;
+    this.fallEffect=null;
+    this.jumpStartedAt=-1;this.jumpUntil=0;
+    this.pattern=null;this.stageKeywordStartCount=this.completedKeywords.length;this.stageScoreStart=this.score;this.stageKeywordBonusStart=this.keywordBonus;
+  }
+  update(dt = R.step) {
+    if (this.done) return;
+    this.events = []; this.time += dt;
+    const oldX = this.x, speed = this.time < this.sweepUntil ? R.sweepSpeed : this.time < this.dashUntil ? R.dashSpeed : R.speed;
+    const geometry = playerGeometry(this), basketY = geometry.basketY;
+    this.x += Math.max(-speed * dt, Math.min(speed * dt, this.target - this.x));
+    if(Math.abs(this.target-this.x)<1e-7)this.x=this.target;
+    const multiplier=this.fallMultiplier();
+    const level = difficultyForScore(this.peak,this.level);if(multiplier>0)this.spawn -= dt;
+    if (multiplier>0 && this.spawn <= 0) {
+      this.spawn += level.interval;
+      // Bulb showers and hazards use separate rolls so both grow in volume.
+      const count=this.level>=3?3:2;
+      for(let index=0;index<count;index++)this.spawnItem('bulb',index*.32);
+      if(this.rng()<level.hazardChance)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
+    }
+    if(multiplier>0 && this.time>=this.nextPetalAt && this.lives<R.lives && !this.items.some(item=>item.type==='petal')){
+      this.nextPetalAt=this.time+(this.spawnItem('petal',.2)?10:1);
+    }
+    this.items = this.items.filter(item => {
+      if (this.done || this.pendingStageReset) return false;
+      const oldY = item.y; item.y += item.speed * dt*multiplier;
+      if(!isPickup(item.type) && this.time<this.dashUntil && Math.abs(this.x-oldX)>.1 && oldY>=R.basketY-100 && oldY<=R.footY &&
+        item.x>=Math.min(oldX,this.x)-R.basketHalf && item.x<=Math.max(oldX,this.x)+R.basketHalf){
+        item.dodgeCandidateAt=this.time;item.dodgeSweep=this.time<this.sweepUntil;
+      }
+      if (isPickup(item.type)) {
+        const padding = R.bulbRadius;
+        const t = sweptBox(item.x - oldX, oldY, item.x - this.x, item.y,
+          -geometry.half - padding, geometry.top - padding,
+          geometry.half + padding, geometry.bottom + padding);
+        if (t !== null) {
+          this.collect(item, oldX + (this.x - oldX) * t, oldY + (item.y - oldY) * t);
+          return false;
+        }
+      } else if (item.y>oldY && oldY <= basketY && item.y >= basketY) {
+        const t = (basketY - oldY) / (item.y - oldY);
+        const basketX = oldX + (this.x - oldX) * t + geometry.basketOffset;
+        if (Math.abs(item.x - basketX) <= geometry.basketHalf + R.catchPadding) {
+          if(this.time<this.jumpUntil){
+            if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:true});}
+            return true;
+          }
+          this.collect(item, basketX, basketY); return false;
+        }
+      }
+      if(!isPickup(item.type) && !item.dodgeShown && item.dodgeCandidateAt!==undefined && this.time-item.dodgeCandidateAt<.85 &&
+        item.y>R.footY+20 && Math.abs(item.x-this.x)>R.bodyHalf+R.catchPadding){
+        item.dodgeShown=true;
+        this.events.push({type:'dodge',x:this.x,y:R.footY-95,sweep:item.dodgeSweep});
+      }
+      if (item.y > R.height + 20) { if (item.type === 'bulb') this.losePetal('miss', item); return false; }
+      return true;
+    });
+    if(this.pendingStageReset && !this.done)this.restartStage();
+  }
+}

@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node --test tests/*.test.mjs",
     "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
+    "prebuild": "node scripts/check-assets.mjs",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4174 --strictPort"
   },

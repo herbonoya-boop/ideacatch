@@ -1,0 +1,478 @@
+import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } from './config.js';
+import { KEYWORDS } from './keywords.js';
+
+// Character and basket are separate layers. The basket is always painted last.
+const POSES = {
+  idle: { width: 102, footY: .95 },
+  left: { width: 102, footY: .95 },
+  right: { width: 102, footY: .95 },
+};
+const BASKET = { width: 68, openingX: .5, openingY: .28 };
+export const STAGE_THEMES=[
+  {lane:'#c9a870',floor:'#e3c9a1',rain:'#ffe9bc'},
+  {lane:'#55b79e',floor:'#83bca9',rain:'#c2ffe9'},
+  {lane:'#4aaec4',floor:'#669fae',rain:'#c4f7ff'},
+  {lane:'#9b8cde',floor:'#8d82b8',rain:'#e4d5ff'},
+  {lane:'#e280b3',floor:'#656caf',rain:'#cddcff'},
+];
+function loadImage(url) {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error(`이미지를 불러오지 못했습니다: ${url}`));
+    image.src = url;
+  });
+}
+export class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.particles = [];
+    this.confetti = [];
+    this.feedbackFlash=null;
+    this.reducedMotion=typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.catches = [];
+    this.assets = null;
+    this.selected = 'mugung';
+    this.visualBlend = 0;
+    this.lastStage = 0;
+    this.stagePulse = 0;
+    this.ready = Promise.all([
+      loadImage('/assets/mugung-body-idle-v7.png'),
+      loadImage('/assets/mugung-mujin-title-v2.png'),
+      loadImage('/assets/courtyard-ci-v13.png'),
+      loadImage('/assets/mugung-body-left-v7.png'),
+      loadImage('/assets/mugung-body-right-v7.png'),
+      loadImage('/assets/basket-front-v7.png'),
+      loadImage('/assets/mujin-body-idle-v8.png'),
+      loadImage('/assets/mujin-body-left-v8.png'),
+      loadImage('/assets/mujin-body-right-v8.png'),
+      loadImage('/assets/select-mugung-v14.png'),
+      loadImage('/assets/select-mujin-v14.png'),
+      loadImage('/assets/mugung-headfirst-v12.png'),
+      loadImage('/assets/mujin-headfirst-v12.png'),
+      loadImage('/assets/hq-cyber-2032-v12.png'),
+      loadImage('/assets/select-mugung-v11.png'),
+      loadImage('/assets/select-mujin-v11.png'),
+    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,shadeMugung,shadeMujin]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,shadeMugung,shadeMujin }; });
+    this.resize();
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(canvas);
+  }
+  resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(this.canvas.clientWidth * dpr);
+    this.canvas.height = Math.round(this.canvas.clientHeight * dpr);
+    this.ctx.setTransform(this.canvas.width / R.width, 0, 0, this.canvas.height / R.height, 0, 0);
+  }
+  ellipse(x, y, rx, ry, color) {
+    const c = this.ctx;
+    c.fillStyle = color;
+    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill();
+  }
+  rect(x, y, w, h, r, color) {
+    const c = this.ctx;
+    c.fillStyle = color;
+    c.beginPath(); c.roundRect(x, y, w, h, r); c.fill();
+  }
+  cover(image, zoom = 1) {
+    const scale = Math.max(R.width/image.width,R.height/image.height)*zoom;
+    this.ctx.drawImage(image,(R.width-image.width*scale)/2,(R.height-image.height*scale)/2,image.width*scale,image.height*scale);
+  }
+  background(mode, game, dt, time) {
+    const c = this.ctx;
+    c.fillStyle = '#c5ebe7'; c.fillRect(0, 0, R.width, R.height);
+    if (!this.assets) return;
+    if (mode === 'intro') {
+      this.selection();
+    } else if (mode === 'result') {
+      // Keep the pair above the button area without changing their proportions.
+      const image = this.assets.title;
+      const height = R.width * image.height / image.width;
+      c.fillStyle = '#eed4c1'; c.fillRect(0, 0, R.width, R.height);
+      c.drawImage(image, 0, 0, R.width, height);
+      const fade = c.createLinearGradient(0, height - 18, 0, height + 45);
+      fade.addColorStop(0, '#eed4c100'); fade.addColorStop(1, '#eed4c1');
+      c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
+    } else {
+      const level = game.level;
+      if (level !== this.lastStage) { this.lastStage = level; this.stagePulse = 1; }
+      this.stagePulse = Math.max(0,this.stagePulse-dt);
+      this.visualBlend += (level/4-this.visualBlend)*Math.min(1,dt*2.5);
+      this.cover(this.assets.stage,1+this.stagePulse*.025);
+      if(level>0){c.save();c.globalAlpha=this.visualBlend;this.cover(this.assets.future,1+this.stagePulse*.025);c.restore();}
+      c.fillStyle=`rgba(255,255,255,${.25-this.visualBlend*.16})`;c.fillRect(0,0,R.width,R.height);
+      // Each era shifts the building light and sky tint without obscuring the CI.
+      const eraTints=[['#ffffff00','#ffffff00'],['#d8f6bc20','#93d9b52b'],['#9ce9ed30','#54c8d82e'],['#9baffe38','#7460d53a'],['#b587ec40','#287bc845']];
+      const previous=Math.floor(this.visualBlend*4),next=Math.min(4,previous+1),mix=this.visualBlend*4-previous;
+      for(const [index,alpha] of [[previous,1-mix],[next,mix]]){
+        const gradient=c.createLinearGradient(0,0,0,R.height);
+        gradient.addColorStop(0,eraTints[index][0]);gradient.addColorStop(1,eraTints[index][1]);
+        c.save();c.globalAlpha=alpha;c.fillStyle=gradient;c.fillRect(0,0,R.width,R.height);c.restore();
+      }
+      this.cyberEffects(level,time);
+      if(this.stagePulse>0){c.save();c.globalAlpha=this.stagePulse*.65;c.strokeStyle=difficulty(level).color;c.lineWidth=5;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();}
+    }
+  }
+  pose(time, dashUntil, direction, sweepUntil = 0) {
+    if(time<sweepUntil){
+      const image=this.selected==='mujin'?this.assets.headMujin:this.assets.headMugung;
+      const width=148,height=width*image.height/image.width,footY=.85;
+      return {image,width,height,footY,basketX:.5,basketY:footY-(R.footY-R.basketY)/height,mirror:direction<0,shortLegs:true};
+    }
+    const key = time < dashUntil && direction ? direction < 0 ? 'left' : 'right' : 'idle';
+    const pose = POSES[key];
+    const image = this.selected === 'mujin'
+      ? key === 'idle' ? this.assets.mujin : key === 'left' ? this.assets.mujinLeft : this.assets.mujinRight
+      : key === 'idle' ? this.assets.mugung : this.assets[key];
+    // Pin both basket opening and feet to shared gameplay coordinates.
+    const height = pose.width * image.height / image.width;
+    const basketY = pose.footY - (R.footY - R.basketY) / height;
+    return { ...pose, image, height, basketX: .5, basketY };
+  }
+  basket(x = 0, y = 0, width = BASKET.width) {
+    const image = this.assets.basket;
+    const height = width * image.height / image.width;
+    this.ctx.drawImage(image, x - width * BASKET.openingX, y + characterBasketY(this.selected) - R.basketY - height * BASKET.openingY, width, height);
+  }
+  drawPose(pose) {
+    const {image,width,height}=pose;
+    const x=-width*pose.basketX,y=-height*pose.basketY;
+    if(!pose.shortLegs){this.ctx.drawImage(image,x,y,width,height);return;}
+    // Only shorten the trailing leg region; face and arms retain their proportions.
+    const split=.36,legWidth=width*split*.85,bodyWidth=width*(1-split);
+    const left=-(legWidth+bodyWidth)/2;
+    this.ctx.drawImage(image,0,0,image.width*split,image.height,left,y,legWidth,height);
+    this.ctx.drawImage(image,image.width*split,0,image.width*(1-split),image.height,left+legWidth,y,bodyWidth,height);
+  }
+  selectionImage() {
+    return this.selected === 'mujin' ? this.assets.selectMujin : this.assets.selectMugung;
+  }
+  selectCharacter(id,animate=true){
+    const changed=this.selected!==id;
+    this.selected=id;
+    if(!animate || this.reducedMotion){this.selectionAnimation?.cancel();this.canvas.style.transform='';this.selectionTransform=null;return;}
+    if(!changed)return;
+    const current=typeof getComputedStyle==='function'?getComputedStyle(this.canvas).transform:this.selectionTransform;
+    const from=current && current!=='none'?current:'translateX(0) scale(1)';
+    this.selectionAnimation?.cancel();
+    const direction=id==='mujin'?-1:1;
+    const target=`translateX(${direction*7}px) scale(1.035)`;
+    this.canvas.style.transformOrigin='50% 65%';
+    this.canvas.style.transform=target;this.selectionTransform=target;
+    this.selectionAnimation=this.canvas.animate([
+      {transform:from},
+      {transform:target},
+    ],{duration:950,easing:'cubic-bezier(.42,0,.3,1)'});
+  }
+  selection() {
+    // Authored selection states keep the inactive mascot softly translucent.
+    const c = this.ctx, image = this.selectionImage();
+    const height = image.height * R.width / image.width;
+    c.fillStyle = '#eed4c1'; c.fillRect(0, 0, R.width, R.height);
+    c.drawImage(image, 0, 0, R.width, height);
+    const shade=this.selected==='mujin'?this.assets.shadeMujin:this.assets.shadeMugung;
+    c.save();c.globalAlpha=.45;c.drawImage(shade,0,0,R.width,height);c.restore();
+    const fade = c.createLinearGradient(0, height - 18, 0, height + 45);
+    fade.addColorStop(0, '#eed4c100'); fade.addColorStop(1, '#eed4c1');
+    c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
+  }
+  character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0) {
+    if (!this.assets) return;
+    const c = this.ctx;
+    const pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
+    const geometry=playerGeometry({time,sweepUntil,character:this.selected,dashDirection});
+    const { image, width, height } = pose;
+    const hit = time < protectedUntil;
+    const shake = hit ? Math.sin(time * 55) * 2 : 0;
+    this.ellipse(x, R.footY + 1, 19, 3, '#73574325');
+    c.save();
+    c.translate(x + shake, R.basketY-jumpOffset({time,jumpStartedAt,jumpUntil}));
+    const age = this.catches.length ? this.catches[this.catches.length - 1].age : 1;
+    const pulse = age < .25 ? Math.sin(age / .25 * Math.PI) : 0;
+    c.scale(1 + pulse * .12, 1 + pulse * .08);
+    // Move very slightly in the travel direction, keeping basket collision aligned.
+    if (time >= dashUntil) c.rotate(Math.max(-.025, Math.min(.025, direction * .0003)));
+    if (hit) c.globalAlpha = .72;
+    c.save();if(pose.mirror)c.scale(-1,1);
+    Renderer.prototype.drawPose.call(this,pose);c.restore();
+    this.basket(geometry.basketOffset,geometry.basketY-characterBasketY(this.selected),geometry.basketWidth);
+    c.restore();
+    if (health <= 40) {
+      this.ellipse(x + 24, R.basketY + 50, 2, 3, '#8ec9e2');
+    }
+  }
+  item(item,time){
+    if(item.type==='bulb'){this.bulb(item,time);return;}
+    if(item.type==='petal'){this.petal(item,time);return;}
+    const c=this.ctx;c.save();c.translate(item.x,item.y);c.rotate((item.rotation||0)+Math.sin(time*2+(item.id||0))*.06);
+    if(item.type==='poop'){
+      this.ellipse(0,6,14,8,'#9b7459');this.ellipse(0,-2,10,8,'#ab8262');this.ellipse(1,-9,6,7,'#ba9270');this.ellipse(-4,2,1.5,2,'#f7efd9');this.ellipse(4,2,1.5,2,'#f7efd9');
+    }else{
+      c.rotate(.2);this.rect(-11,-11,22,24,5,'#d0d8d2');c.strokeStyle='#94a8a2';c.lineWidth=2;c.beginPath();c.moveTo(-7,-7);c.lineTo(3,-3);c.lineTo(-3,4);c.lineTo(7,9);c.stroke();
+    }
+    c.restore();
+  }
+  bulb(item,time){
+    const c=this.ctx,key=item.rainbow?'rainbow':item.bulbColor||'yellow';
+    const colors={yellow:['#fff0a6','#edbc46'],red:['#ffc0af','#df645b'],blue:['#c3eeff','#569fda'],black:['#777184','#302c3e'],rainbow:['#ffb5c6','#b29bdf']};
+    const [light,dark]=colors[key]||colors.yellow;
+    c.save();c.translate(item.x,item.y);c.rotate((item.rotation||0)*.35+Math.sin(time*2+(item.id||0))*.045);
+    const glass=c.createLinearGradient(-11,-17,12,10);
+    if(key==='rainbow'){
+      ['#f39bb7','#f3cd72','#99d8b2','#8fc6ed','#b4a1e2'].forEach((color,index)=>glass.addColorStop(index/4,color));
+    }else{glass.addColorStop(0,light);glass.addColorStop(1,dark);}
+    c.shadowColor=light;c.shadowBlur=key==='rainbow'?13:7;
+    c.fillStyle=glass;c.strokeStyle=key==='black'?'#c5bfd7':'#fff4df';c.lineWidth=1.2;
+    c.beginPath();c.moveTo(-5,10);c.bezierCurveTo(-5,6,-13,2,-13,-7);c.bezierCurveTo(-13,-23,13,-23,13,-7);c.bezierCurveTo(13,2,5,6,5,10);c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+    c.save();c.globalAlpha=.6;c.strokeStyle='#fff';c.lineWidth=2.5;c.lineCap='round';c.beginPath();c.moveTo(-8,-7);c.quadraticCurveTo(-8,-13,-3,-14);c.stroke();c.restore();
+    this.rect(-5.5,10,11,8,2,'#b7b7b1');
+    c.strokeStyle='#e7e7de';c.lineWidth=1;for(const y of [12,15]){c.beginPath();c.moveTo(-4,y);c.lineTo(4,y);c.stroke();}
+    this.rect(-3,18,6,2.5,1,'#7e8987');
+    if(key==='yellow' && item.letter){
+      c.font='400 14px "KERIS KEDU"';c.textAlign='center';c.textBaseline='middle';c.strokeStyle='#fff7cb';c.lineWidth=2.5;c.strokeText(item.letter,0,-4);c.fillStyle='#73552b';c.fillText(item.letter,0,-4);
+    }else if(key==='rainbow'){
+      c.fillStyle='#fffef2';c.font='12px sans-serif';c.textAlign='center';c.fillText('★',0,1);
+    }else if(key!=='yellow'){
+      c.strokeStyle='#fff9';c.lineWidth=1.7;c.lineCap='round';c.beginPath();
+      if(key==='black'){c.moveTo(-3,-8);c.lineTo(-3,-1);c.moveTo(3,-8);c.lineTo(3,-1);}
+      else{const sign=key==='red'?1:-1;c.moveTo(-4,-4+sign*3);c.lineTo(0,-4-sign*2);c.lineTo(4,-4+sign*3);}
+      c.stroke();
+    }
+    if(item.needed){
+      c.save();c.globalAlpha=this.reducedMotion ? .65 : .55+Math.sin(time*5)*.15;c.strokeStyle='#fff4b1';c.lineWidth=1.2;
+      c.beginPath();c.moveTo(14,-18);c.lineTo(14,-10);c.moveTo(10,-14);c.lineTo(18,-14);c.stroke();c.restore();
+    }
+    c.restore();
+  }
+  petal(item,time){
+    const c=this.ctx;c.save();c.translate(item.x+Math.sin(time*2+item.id)*3,item.y);c.rotate(Math.sin(time*2+item.id)*.2);
+    c.shadowColor='#ff9dc5';c.shadowBlur=12;c.fillStyle='#ee91b6';c.strokeStyle='#fff0f7';c.lineWidth=1.5;
+    c.beginPath();c.moveTo(0,15);c.bezierCurveTo(-6,7,-16,2,-12,-8);c.bezierCurveTo(-8,-18,7,-17,12,-8);c.bezierCurveTo(18,1,5,12,0,15);c.fill();c.stroke();
+    c.shadowBlur=0;c.strokeStyle='#ffdbe9';c.beginPath();c.moveTo(0,12);c.lineTo(0,-8);c.stroke();
+    c.font='400 13px "KERIS KEDU"';c.fillStyle='#fff';c.textAlign='center';c.fillText('+',0,4);c.restore();
+  }
+
+  burst(e) {
+    if(e.type==='hit' || e.type==='miss')this.feedbackFlash={age:0,color:'#d57988'};
+    if (e.type === 'catch') {
+      this.catches.push({ x: e.x, basketX: e.x, y: e.y ?? R.basketY, age: 0,bulbColor:e.bulbColor,rainbow:e.rainbow,keywordIndex:e.keywordIndex });
+      if (this.catches.length > 16) this.catches.shift();
+    }
+    this.particles.push({ x: e.basketX ?? e.x, y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'miss' ? '꽃잎 -0.5' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? '#b97c16' : '#c46970', catch: e.type === 'catch' });
+    if (this.particles.length > 30) this.particles.shift();
+  }
+  dodge(event){
+    this.particles.push({x:Math.max(85,Math.min(R.width-85,event.x)),y:event.y,age:0,text:event.jump?'점프 회피!':event.sweep?'슬라이드 회피!':'아슬아슬!',color:'#589cb2',catch:false});
+    if(this.particles.length>30)this.particles.shift();
+  }
+  feedback(kind){this.feedbackFlash={age:0,color:kind==='heal'?'#df9fbd':'#91c2d4'};}
+  celebrateKeyword(index){
+    if(this.reducedMotion)return;
+    const colors=['#f0a2bd','#ffe188','#91d8bf','#88c9e9','#bfa7ec'];
+    const count=12+this.lastStage*2;
+    for(let n=0;n<count;n++){
+      const angle=-Math.PI+(n/count)*Math.PI,speed=35+(n%5)*9;
+      this.confetti.push({x:R.width/2,y:180,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,color:colors[(n+index)%colors.length],rotation:n*.7,spin:n%2?4:-4});
+    }
+    this.confetti=this.confetti.slice(-200);
+  }
+  drawConfetti(dt){
+    const c=this.ctx;
+    c.save();c.beginPath();c.rect(0,110,R.width,130);c.clip();
+    for(const piece of this.confetti){
+      piece.age+=dt;piece.vy+=240*dt;piece.x+=piece.vx*dt;piece.y+=piece.vy*dt;piece.rotation+=piece.spin*dt;
+      c.save();c.globalAlpha=Math.max(0,Math.min(.7,(.9-piece.age)*3));c.translate(piece.x,piece.y);c.rotate(piece.rotation);c.fillStyle=piece.color;c.fillRect(-2,-1,4,2+Math.abs(Math.sin(piece.rotation))*2);c.restore();
+    }
+    c.restore();this.confetti=this.confetti.filter(piece=>piece.age<.9);
+  }
+  draw(game, mode, time, dt) {
+    this.background(mode,game,dt,time);
+    if (mode === 'playing' || mode === 'countdown') {
+      this.lanes(game);
+      this.redDisco(game,time);
+      this.groundSweep(game);
+      // Draw the mascot first so bulbs descend visibly into the basket opening.
+      if (game.time < game.dashUntil && this.assets) {
+        const c = this.ctx;
+        const pose = this.pose(game.time, game.dashUntil, game.dashDirection,game.sweepUntil);
+        const geometry=playerGeometry({...game,character:this.selected});
+        const { image, width, height } = pose;
+        const direction = game.dashDirection;
+        const fade = Math.min(1, (game.dashUntil - game.time) / .12);
+        for (const [offset, opacity] of [[40, .12], [22, .28]]) {
+          c.save(); c.globalAlpha = opacity * fade;
+          const trailX=game.x-direction*offset;
+          c.save();c.translate(trailX,R.basketY);if(pose.mirror)c.scale(-1,1);
+          this.drawPose(pose);c.restore();
+          this.basket(trailX+geometry.basketOffset,R.basketY+geometry.basketY-characterBasketY(this.selected),geometry.basketWidth);
+          c.restore();
+        }
+        c.save(); c.globalAlpha = fade;
+        c.font = '400 17px "KERIS KEDU"'; c.textAlign = 'center';
+        c.strokeStyle = '#fff'; c.lineWidth = 4; c.fillStyle = '#d77f9f';
+        const label = game.time < game.sweepUntil ? 'GROUND SLIDE!' : 'SLIDE!';
+        c.strokeText(label, game.x, R.basketY - 22);
+        c.fillText(label, game.x, R.basketY - 22);
+        c.restore();
+      }
+      this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil);
+      for (const item of game.items) {
+        if(item.type==='bulb'&&item.speedBand==='fast')for(let n=1;n<=3;n++)this.ellipse(item.x,item.y-15-n*7,2.5,4,'#ffd37b66');
+        const needed=item.type==='bulb' && item.bulbColor==='yellow' && game.keywordCounts[item.keywordIndex]?.[item.letterIndex]===0;
+        this.item({...item,needed}, time);
+      }
+    }
+    this.catchEffects(dt);
+    this.drawConfetti(dt);
+    const c = this.ctx;
+    if(this.feedbackFlash){
+      this.feedbackFlash.age+=dt;
+      if(!this.reducedMotion){c.save();c.globalAlpha=Math.max(0,.5*(1-this.feedbackFlash.age/.25));c.strokeStyle=this.feedbackFlash.color;c.lineWidth=4;c.strokeRect(3,3,R.width-6,R.height-6);c.restore();}
+      if(this.feedbackFlash.age>=.25)this.feedbackFlash=null;
+    }
+    for (const p of this.particles) {
+      p.age += dt;
+      c.save();
+      c.globalAlpha = Math.min(1, Math.max(0, (1 - p.age) / .35));
+      c.translate(p.x, p.y - p.age * 62);
+      const pop = p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
+      c.scale(pop, pop);
+      c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.catch ? 30 : 22}px "KERIS KEDU"`;
+      c.strokeStyle = '#ffffff'; c.lineWidth = 5;
+      c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;
+      c.strokeText(p.text, 0, 0); c.fillText(p.text, 0, 0);
+      c.restore();
+    }
+    c.globalAlpha = 1;
+    this.particles = this.particles.filter(p => p.age < 1);
+  }
+  redDisco(game,time){
+    if(game.scoreMultiplier()===1)return;
+    const c=this.ctx;
+    c.save();
+    if(this.reducedMotion){c.strokeStyle='#ed96bf70';c.lineWidth=3;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();return;}
+    // Slow, low-opacity neon lighting; no full-screen flashes or strobing.
+    const pulse=.65+Math.sin(time*Math.PI*1.6)*.15;
+    for(const [x,color] of [[0,'#ef79bd'],[R.width,'#7dbfe7']]){
+      const glow=c.createRadialGradient(x,330,0,x,330,260);
+      glow.addColorStop(0,`${color}38`);glow.addColorStop(.5,`${color}16`);glow.addColorStop(1,`${color}00`);
+      c.globalAlpha=pulse;c.fillStyle=glow;c.fillRect(0,140,R.width,R.height-140);
+    }
+    for(let n=0;n<8;n++){
+      const x=n%2?R.width-14-(n%3)*7:14+(n%3)*7,y=250+(n*53)%300;
+      c.globalAlpha=.35+Math.sin(time*4+n)*.18;c.strokeStyle=n%2?'#b4e5ff':'#ffd5e6';c.lineWidth=1.2;
+      const size=2+Math.sin(time*3+n)*.8;c.beginPath();c.moveTo(x-size,y);c.lineTo(x+size,y);c.moveTo(x,y-size);c.lineTo(x,y+size);c.stroke();
+    }
+    c.globalAlpha=pulse*.7;c.strokeStyle='#ef8fbd';c.lineWidth=2;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();
+  }
+  lanes(game) {
+    const c = this.ctx;
+    const theme=STAGE_THEMES[game.level];
+    const floor=c.createLinearGradient(0,470,0,R.height);
+    floor.addColorStop(0,'#ffffff00');floor.addColorStop(1,`${theme.floor}9c`);
+    c.fillStyle=floor;c.fillRect(0,470,R.width,R.height-470);
+    for (const [index, x] of LANES.entries()) {
+      c.save();
+      const active = index === game.lane;
+      const left=index===0?0:(LANES[index-1]+x)/2;
+      const right=index===LANES.length-1?R.width:(x+LANES[index+1])/2;
+      const veil=c.createLinearGradient(0,0,0,R.height);
+      veil.addColorStop(0,`${theme.lane}${active?'18':'06'}`);
+      veil.addColorStop(.65,`${theme.lane}${active?'26':'0b'}`);
+      veil.addColorStop(1,`${theme.lane}${active?'34':'10'}`);
+      c.fillStyle=veil;c.fillRect(left,0,right-left,R.height);
+      c.setLineDash([3, 9]);
+      c.strokeStyle = active ? `${theme.lane}85` : `${theme.lane}38`; c.lineWidth = active ? 1.5 : .8;
+      c.beginPath(); c.moveTo(x,0); c.lineTo(x,R.height); c.stroke();
+      c.setLineDash([]);
+      c.restore();
+    }
+    // One soft glass-like landing pad follows the mascot rather than the target lane.
+    const accent=this.selected==='mujin'?'#f9dca2':'#efb2ce';
+    c.save();c.translate(game.x,R.footY+7);c.scale(1,.25);
+    const halo=c.createRadialGradient(0,0,4,0,0,42);
+    halo.addColorStop(0,`${theme.lane}48`);halo.addColorStop(.55,`${theme.lane}22`);halo.addColorStop(1,`${theme.lane}00`);
+    c.fillStyle=halo;c.fillRect(-43,-43,86,86);c.restore();
+    const glass=c.createLinearGradient(0,R.footY+1,0,R.footY+14);
+    glass.addColorStop(0,'#ffffff90');glass.addColorStop(.5,`${accent}45`);glass.addColorStop(1,`${theme.lane}20`);
+    this.ellipse(game.x,R.footY+7,27,6,glass);
+    c.save();c.lineWidth=.8;c.strokeStyle='#ffffffb8';
+    c.beginPath();c.ellipse(game.x,R.footY+7,27,6,0,0,Math.PI*2);c.stroke();
+    c.strokeStyle=`${theme.lane}78`;c.lineWidth=.6;
+    c.beginPath();c.ellipse(game.x,R.footY+8,22,3.5,0,0,Math.PI);c.stroke();c.restore();
+  }
+  groundSweep(game) {
+    if (game.time >= game.sweepUntil) return;
+    const c = this.ctx;
+    const age = R.sweepDuration - (game.sweepUntil - game.time);
+    const fade = Math.min(1, (game.sweepUntil - game.time) / .16);
+    const direction = game.dashDirection;
+    c.save(); c.globalAlpha = fade;
+    c.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      c.strokeStyle = i % 2 ? '#fff7e4b0' : '#cba98090';
+      c.lineWidth = 2 - i * .4;
+      const y = R.footY + 2 + i * 3;
+      c.beginPath(); c.moveTo(game.sweepFromX, y);
+      c.lineTo(game.x - direction * (8 + i * 4), y); c.stroke();
+    }
+    for (let i = 0; i < 8; i++) {
+      const progress = (age * 2.2 + i / 8) % 1;
+      c.globalAlpha = fade * (1 - progress) * .5;
+      const x = game.x - direction * (12 + progress * 75);
+      const y = R.footY - 2 - Math.sin(progress * Math.PI) * (6 + i % 3 * 3);
+      this.ellipse(x, y, 3 + progress * 5, 2 + progress * 3, '#e9d6b7');
+    }
+    c.restore();
+  }
+  cyberEffects(level,time) {
+    if(!level)return;
+    const c=this.ctx;c.save();c.globalAlpha=.08+level*.025;c.strokeStyle='#74e8eb';c.lineWidth=1;
+    for(let x=-160;x<560;x+=45){c.beginPath();c.moveTo(R.width/2+(x-R.width/2)*.25,430);c.lineTo(x,667);c.stroke();}
+    for(let i=0;!this.reducedMotion && i<level*8;i++){
+      const x=(i*83+29)%R.width,y=170+(time*(110+level*85)+i*71)%490;
+      c.globalAlpha=.07+level*.025;c.strokeStyle=STAGE_THEMES[level].rain;c.lineWidth=i%3?1:1.5;
+      c.beginPath();c.moveTo(x,y);c.lineTo(x-2-level*.8,y+12+level*10);c.stroke();
+    }
+    c.restore();
+  }
+  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0; }
+  catchEffects(dt) {
+    const c = this.ctx;
+    for (const effect of this.catches) {
+      effect.age += dt;
+      const t = Math.min(1, effect.age / .34);
+      const ease = 1 - (1 - t) ** 3;
+      c.save();
+      const glow = c.createRadialGradient(effect.basketX, effect.y, 2, effect.basketX, effect.y, 52);
+      glow.addColorStop(0, '#fffbd6ee'); glow.addColorStop(.35, '#ffd56caa'); glow.addColorStop(1, '#ffd56c00');
+      c.globalAlpha = Math.max(0, 1 - effect.age / .5);
+      c.fillStyle = glow; c.fillRect(effect.basketX - 54, effect.y - 54, 108, 108);
+      c.strokeStyle = '#fff4b0'; c.lineWidth = 4 * (1 - t);
+      c.beginPath();
+      c.ellipse(effect.basketX, effect.y, 17 + t * 39, 6 + t * 15, 0, 0, Math.PI * 2);
+      c.stroke(); c.restore();
+      if (t < 1) {
+        c.save(); c.globalAlpha = 1 - t * .8;
+        c.translate(effect.x + (effect.basketX - effect.x) * ease, effect.y + 8 * ease);
+        c.scale(1 - ease * .92, 1 - ease * .92);
+        this.item({ x: 0, y: 0, rotation: t * .5, id: 0, type: 'bulb',bulbColor:effect.bulbColor,rainbow:effect.rainbow,keywordIndex:effect.keywordIndex }, 0);
+        c.restore();
+      }
+      for (let i = 0; i < 12; i++) {
+        const angle = i * Math.PI * 2 / 12;
+        const distance = 9 + effect.age * (i % 2 ? 95 : 125);
+        c.save(); c.globalAlpha = Math.max(0, 1 - effect.age / .65);
+        c.translate(effect.basketX + Math.cos(angle) * distance, effect.y + Math.sin(angle) * distance - 4);
+        c.rotate(Math.PI / 4 + effect.age * 2);
+        const size = (1 - Math.min(1, effect.age / .65)) * (i % 2 ? 4 : 6);
+        this.rect(-size, -size / 3, size * 2, size * 2 / 3, 1, i % 2 ? '#fff7cd' : '#ffc947');
+        this.rect(-size / 3, -size, size * 2 / 3, size * 2, 1, i % 2 ? '#fff7cd' : '#ffc947');
+        c.restore();
+      }
+    }
+    this.catches = this.catches.filter(effect => effect.age < .65);
+  }
+}
+
