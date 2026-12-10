@@ -1,10 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {eraForLevel} from '../src/eras.js';
+import {eraForLevel,backgroundForLevel} from '../src/eras.js';
 import {musicStep} from '../src/audio.js';
 import {Game} from '../src/engine.js';
 import {difficulty,levelForScore,stageProgress,R} from '../src/config.js';
 import {Renderer} from '../src/render.js';
+
+test('each supplied year has its own background and every year after 2032 keeps 2035 artwork',()=>{
+  assert.equal(backgroundForLevel(0),'stage');
+  for(let year=2027;year<=2032;year++)assert.equal(backgroundForLevel(year-2026),`year${year}`);
+  for(const year of [2033,2034,2035,2040,2100,12026])assert.equal(backgroundForLevel(year-2026),'year2035');
+});
 
 test('sunset, spotlights, stars and future drones activate at their requested years',()=>{
   for(let year=2026;year<=2045;year++){

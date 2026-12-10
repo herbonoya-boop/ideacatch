@@ -1,6 +1,6 @@
 import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } from './config.js';
 import { KEYWORDS } from './keywords.js';
-import {eraForLevel} from './eras.js';
+import {eraForLevel,backgroundForLevel} from './eras.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -39,24 +39,29 @@ export class Renderer {
     this.lastStage = 0;
     this.stagePulse = 0;
     this.ready = Promise.all([
-      loadImage('/assets/mugung-body-idle-v7.png'),
-      loadImage('/assets/mugung-mujin-title-v2.png'),
+      loadImage('/assets/character/mugung-body-idle-v7.png'),
+      loadImage('/assets/character/mugung-mujin-title-v2.png'),
       loadImage('/assets/courtyard-ci-v13.png'),
-      loadImage('/assets/mugung-body-left-v7.png'),
-      loadImage('/assets/mugung-body-right-v7.png'),
+      loadImage('/assets/character/mugung-body-left-v7.png'),
+      loadImage('/assets/character/mugung-body-right-v7.png'),
       loadImage('/assets/basket-front-v7.png'),
-      loadImage('/assets/mujin-body-idle-v8.png'),
-      loadImage('/assets/mujin-body-left-v8.png'),
-      loadImage('/assets/mujin-body-right-v8.png'),
+      loadImage('/assets/character/mujin-body-idle-v8.png'),
+      loadImage('/assets/character/mujin-body-left-v8.png'),
+      loadImage('/assets/character/mujin-body-right-v8.png'),
       loadImage('/assets/select-mugung-v14.png'),
       loadImage('/assets/select-mujin-v14.png'),
-      loadImage('/assets/mugung-headfirst-v12.png'),
-      loadImage('/assets/mujin-headfirst-v12.png'),
-      loadImage('/assets/hq-cyber-2032-v12.png'),
+      loadImage('/assets/character/mugung-headfirst-v12.png'),
+      loadImage('/assets/character/mujin-headfirst-v12.png'),
       loadImage('/assets/flower-sprite.png'),
       loadImage('/assets/trash-sprite.png'),
-      loadImage('/assets/hq-beyond-2032.png'),
-    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,flower,trash,beyond]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,flower,trash,beyond }; });
+      loadImage('/assets/background/27_background.png'),
+      loadImage('/assets/background/28_background.png'),
+      loadImage('/assets/background/29_background.png'),
+      loadImage('/assets/background/30_background (2).png'),
+      loadImage('/assets/background/31_background.png'),
+      loadImage('/assets/background/32_background.png'),
+      loadImage('/assets/background/35_background.png'),
+    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035 }; });
     this.resize();
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
@@ -102,19 +107,9 @@ export class Renderer {
       const level = game.level;
       if (level !== this.lastStage) { this.lastStage = level; this.stagePulse = 1; }
       this.stagePulse = Math.max(0,this.stagePulse-dt);
-      this.visualBlend += (Math.min(1,level/6)-this.visualBlend)*Math.min(1,dt*2.5);
-      this.cover(this.assets.stage,1+this.stagePulse*.025);
-      if(level>0){c.save();c.globalAlpha=this.visualBlend;this.cover(this.assets.future,1+this.stagePulse*.025);c.restore();}
-      if(level>6 && this.assets.beyond){this.cover(this.assets.beyond,1+this.stagePulse*.025);}
-      c.fillStyle=`rgba(255,255,255,${.25-this.visualBlend*.16})`;c.fillRect(0,0,R.width,R.height);
-      // Each era shifts the building light and sky tint without obscuring the CI.
-      const eraTints=[['#ffffff00','#ffffff00'],['#d8f6bc20','#93d9b52b'],['#9ce9ed30','#54c8d82e'],['#9baffe38','#7460d53a'],['#b587ec40','#287bc845']];
-      const previous=Math.floor(this.visualBlend*4),next=Math.min(4,previous+1),mix=this.visualBlend*4-previous;
-      for(const [index,alpha] of [[previous,1-mix],[next,mix]]){
-        const gradient=c.createLinearGradient(0,0,0,R.height);
-        gradient.addColorStop(0,eraTints[index][0]);gradient.addColorStop(1,eraTints[index][1]);
-        c.save();c.globalAlpha=alpha;c.fillStyle=gradient;c.fillRect(0,0,R.width,R.height);c.restore();
-      }
+      this.cover(this.assets[backgroundForLevel(level)],level===0?1+this.stagePulse*.025:1);
+      // Preserve 2026's existing soft overlay; use each supplied year as authored.
+      if(level===0){c.fillStyle='rgba(255,255,255,.25)';c.fillRect(0,0,R.width,R.height);}
       this.cyberEffects(level,time);
       if(this.stagePulse>0){c.save();c.globalAlpha=this.stagePulse*.65;c.strokeStyle=difficulty(level).color;c.lineWidth=5;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();}
     }
@@ -486,10 +481,6 @@ export class Renderer {
   cyberEffects(level,time) {
     if(!level)return;
     const era=eraForLevel(level),tier=Math.min(level,8),c=this.ctx;
-    if(era.sunset){
-      const sky=c.createLinearGradient(0,0,0,R.height);sky.addColorStop(0,'#8c579e40');sky.addColorStop(.35,'#ff9c7275');sky.addColorStop(.7,'#f5c08c30');sky.addColorStop(1,'#f7ac6e20');c.fillStyle=sky;c.fillRect(0,0,R.width,R.height);
-      c.save();c.globalAlpha=.2;this.ellipse(285,235,48,48,'#ffe7b5');c.restore();
-    }
     if(era.spotlights)this.futureLights(era,time);
     c.save();c.globalAlpha=.08+tier*.025;c.strokeStyle='#74e8eb';c.lineWidth=1;
     for(let x=-160;x<560;x+=45){c.beginPath();c.moveTo(R.width/2+(x-R.width/2)*.25,430);c.lineTo(x,667);c.stroke();}
