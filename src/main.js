@@ -144,8 +144,6 @@ function finish() {
   let storage;
   try{storage=localStorage;}catch{storage={getItem(){throw new Error('unavailable')},setItem(){throw new Error('unavailable')}};}
   const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,character:game.character,createdAt:Date.now()});
-  $('my-rank').textContent=board.me?`${number(board.me.rank)}위`:'순위 확인 불가';
-  $('rank-total').textContent=`${number(board.total)}개 연습 기록 중 · 동점은 공동 순위`;
   const ranking=$('ranking-rows');ranking.replaceChildren();
   board.top100.forEach(run=>{
     const row=document.createElement('tr');row.classList.toggle('current-run',run.current);
@@ -155,7 +153,7 @@ function finish() {
     if(run.current)row.setAttribute('aria-current','true');
     ranking.append(row);
   });
-  $('rank-note').textContent=board.me?.rank>100?'이번 기록은 TOP 100 밖입니다. 내 순위는 위에 표시됩니다.':'이 브라우저의 최근 5,000개 연습 기록 기준입니다.';
+  $('rank-note').textContent=board.me?.rank>100?'이번 기록은 TOP 100 밖입니다.':'이 브라우저의 최근 5,000개 연습 기록 기준입니다.';
   if(!board.saved)$('rank-note').textContent+=' 기록 저장을 사용할 수 없어 이번 순위는 일시적으로 표시됩니다.';
   renderKeywordBoard();
   $('show-scoreboard').textContent='스코어보드 보기 →';
@@ -166,8 +164,6 @@ function finish() {
     try { localStorage.setItem('idea-catch:practice-best', String(best)); }
     catch { storageOK = false; }
   }
-  $('result-title').textContent = game.lives === 0 ? '잠깐 쉬어 가도 괜찮아요' : '멋지게 모았어요!';
-  $('result-name').textContent = `${characterNames[game.character]} · ${difficulty(game.level).year}년 도착 · ${difficulty(game.level).name}`;
   $('final-score').textContent = number(game.score);
   $('caught').textContent = game.caught;
   $('max-combo').textContent = game.maxCombo;
@@ -180,7 +176,7 @@ function finish() {
 }
 function renderKeywordBoard(){
   $('keyword-screen').querySelector('h2').innerHTML='<span>100개의 아이디어로 동아의 미래를 완성해요</span>';
-  $('keyword-screen').querySelector('.keyword-guide').textContent='완성한 아이디어만 CI로 나타나요 · 조각을 눌러 크게 확인해요';
+  $('keyword-screen').querySelector('.keyword-guide').textContent='미완성은 윤곽으로 · 모든 조각을 눌러 사업 아이디어를 확인해요';
   renderPuzzle($('collected-letters'),game,(index,origin)=>openPuzzleKeyword($('keyword-detail'),game,index,origin));
   const litLetters=game.keywordCounts.flat().filter(count=>count>0).length;
   $('letter-summary').textContent=`CI 퍼즐 ${game.completedKeywords.length} / 100조각 완성 · ${litLetters}글자 수집 · +${game.keywordBonus}점`;

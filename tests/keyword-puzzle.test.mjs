@@ -31,16 +31,19 @@ test('rendered pieces use the supplied CI and open exactly their own keyword wit
     const game=new Game(1);game.completedKeywords=[0,99];const container=new Node('div'),opened=[];
     renderPuzzle(container,game,index=>opened.push(index));
     const board=container.children[0],defs=board.children[0],groups=board.children.filter(node=>node.attrs.role==='button');
-    assert.equal(groups.length,2);assert.equal(defs.children[0].attrs.href,CI_URL);assert.equal(CI_URL,'/assets/Ci.png');
-    assert.ok(groups.every(group=>group.attrs.class==='puzzle-piece complete'));
-    assert.ok(groups.every(group=>group.children.every(node=>node.tag!=='text')));
-    assert.equal(board.children.at(-1).textContent,'무궁의 건강, 100년의 신뢰');
-    assert.equal(defs.children.length,3);
-    groups[0].events.click();groups[1].events.click();assert.deepEqual(opened,[0,99]);
+    assert.equal(groups.length,100);assert.equal(defs.children[0].children[1].attrs.href,CI_URL);assert.equal(CI_URL,'/assets/Ci.png');
+    assert.equal(groups.filter(group=>group.attrs.class==='puzzle-piece complete').length,2);
+    assert.ok(groups[0].children.every(node=>node.tag!=='text'));
+    assert.ok(groups[1].children.every(node=>node.tag!=='use'));
+    assert.equal(groups[1].children.filter(node=>node.tag==='text').length,2);
+    assert.equal(defs.children[0].children.at(-1).textContent,'무궁의 건강, 100년의 신뢰');
+    assert.equal(board.children.filter(node=>node.tag==='text').length,0);
+    assert.equal(defs.children.length,101);
+    groups[0].events.click();groups[99].events.click();assert.deepEqual(opened,[0,99]);
     let prevented=0,stopped=0;const event={key:'ArrowRight',preventDefault(){prevented++;},stopPropagation(){stopped++;}};
     groups[0].events.keydown(event);assert.equal(groups[1].attrs.tabindex,'0');assert.equal(groups[0].attrs.tabindex,'-1');
-    groups[1].events.keydown({...event,code:'Space',repeat:false});assert.deepEqual(opened,[0,99,99]);
-    groups[1].events.keydown({...event,code:'Space',repeat:true});assert.deepEqual(opened,[0,99,99]);
+    groups[1].events.keydown({...event,code:'Space',repeat:false});assert.deepEqual(opened,[0,99,1]);
+    groups[1].events.keydown({...event,code:'Space',repeat:true});assert.deepEqual(opened,[0,99,1]);
     assert.equal(prevented,3);assert.equal(stopped,3);
   }finally{globalThis.document=previous;}
 });

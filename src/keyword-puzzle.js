@@ -24,16 +24,26 @@ function svg(name,attrs={}){
 }
 export function renderPuzzle(container,game,open){
   container.replaceChildren();container.className='ci-puzzle';
-  const board=svg('svg',{viewBox:'-2 -2 1004 1180',role:'group','aria-label':'완성한 사업 아이디어로 나타나는 동아 CI 퍼즐'});
-  const defs=svg('defs'),art=svg('image',{id:'puzzle-ci-art',href:CI_URL,x:0,y:0,width:1000,height:1000,preserveAspectRatio:'xMidYMid meet'});defs.append(art);board.append(defs);
+  const board=svg('svg',{viewBox:'-2 -2 1004 1004',role:'group','aria-label':'CI와 무궁의 건강, 100년의 신뢰 문구를 완성하는 아이디어 퍼즐'});
+  const defs=svg('defs'),art=svg('g',{id:'puzzle-ci-art'});
+  art.append(svg('rect',{x:0,y:0,width:1000,height:1000,fill:'#fff'}));
+  art.append(svg('image',{href:CI_URL,x:80,y:0,width:840,height:840,preserveAspectRatio:'xMidYMid meet'}));
+  const wordmark=svg('text',{x:500,y:945,'text-anchor':'middle',class:'ci-wordmark'});
+  wordmark.textContent='무궁의 건강, 100년의 신뢰';art.append(wordmark);
+  defs.append(art);board.append(defs);
   const pieces=[],visibleIndices=[];
   KEYWORDS.forEach((keyword,index)=>{
     const {x,y,path}=puzzlePiece(index),state=puzzleState(game,index),company=companyForKeyword(index);
-    if(!state.complete)return;
     const clip=svg('clipPath',{id:`keyword-clip-${index}`,clipPathUnits:'userSpaceOnUse'});clip.append(svg('path',{d:path}));defs.append(clip);
-    const group=svg('g',{class:'puzzle-piece complete',tabindex:pieces.length===0?0:-1,role:'button','aria-label':`${index+1}. ${company.name}, ${keyword}, 완성`,'aria-haspopup':'dialog'});
-    group.append(svg('use',{href:'#puzzle-ci-art','clip-path':`url(#keyword-clip-${index})`,class:'puzzle-art'}));
+    const group=svg('g',{class:`puzzle-piece ${state.complete?'complete':'incomplete'}`,tabindex:pieces.length===0?0:-1,role:'button','aria-label':`${index+1}. ${company.name}, ${keyword}, ${state.complete?'완성':'미완성'}`,'aria-haspopup':'dialog'});
+    if(state.complete)group.append(svg('use',{href:'#puzzle-ci-art','clip-path':`url(#keyword-clip-${index})`,class:'puzzle-art'}));
     group.append(svg('path',{d:path,class:'puzzle-outline'}));
+    const tooltip=svg('title');tooltip.textContent=`${company.name} · ${keyword} · ${state.complete?'완성':'미완성'}`;group.append(tooltip);
+    if(!state.complete){
+      const number=svg('text',{x:x+50,y:y+39,'text-anchor':'middle',class:'puzzle-number','aria-hidden':'true'});number.textContent=String(index+1).padStart(2,'0');
+      const name=svg('text',{x:x+50,y:y+66,'text-anchor':'middle',class:'puzzle-keyword','aria-hidden':'true'});name.textContent=[...keyword].slice(0,4).join('');
+      group.append(number,name);
+    }
     const select=()=>open(index,group);
     group.addEventListener('click',select);
     group.addEventListener('focus',()=>pieces.forEach(piece=>piece.setAttribute('tabindex',piece===group?'0':'-1')));
@@ -51,8 +61,6 @@ export function renderPuzzle(container,game,open){
     });
     pieces.push(group);visibleIndices.push(index);board.append(group);
   });
-  const wordmark=svg('text',{x:500,y:1120,'text-anchor':'middle',class:'ci-wordmark'});
-  wordmark.textContent='무궁의 건강, 100년의 신뢰';board.append(wordmark);
   container.append(board);
 }
 export function openPuzzleKeyword(dialog,game,index,origin){
@@ -69,11 +77,10 @@ export function openPuzzleKeyword(dialog,game,index,origin){
   }
   dialog.querySelector('[data-puzzle-theme]').textContent=company.theme;
   dialog.querySelector('[data-puzzle-description]').textContent=IDEA_DESCRIPTIONS[index];
-  const completed=[...game.completedKeywords].sort((a,b)=>a-b),slot=completed.indexOf(index);
-  dialog.querySelector('[data-puzzle-prev]').disabled=slot<=0;
-  dialog.querySelector('[data-puzzle-next]').disabled=slot>=completed.length-1;
-  dialog.querySelector('[data-puzzle-prev]').onclick=()=>{if(slot>0)openPuzzleKeyword(dialog,game,completed[slot-1]);};
-  dialog.querySelector('[data-puzzle-next]').onclick=()=>{if(slot<completed.length-1)openPuzzleKeyword(dialog,game,completed[slot+1]);};
+  dialog.querySelector('[data-puzzle-prev]').disabled=index===0;
+  dialog.querySelector('[data-puzzle-next]').disabled=index===99;
+  dialog.querySelector('[data-puzzle-prev]').onclick=()=>{if(index>0)openPuzzleKeyword(dialog,game,index-1);};
+  dialog.querySelector('[data-puzzle-next]').onclick=()=>{if(index<99)openPuzzleKeyword(dialog,game,index+1);};
   if(!dialog.open)dialog.showModal();
   if(origin)dialog.onclose=()=>origin.focus();
   dialog.getAnimations().forEach(animation=>animation.cancel());

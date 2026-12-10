@@ -8,7 +8,11 @@
 .puzzle-piece .puzzle-art{filter:none}
 .puzzle-outline{fill:transparent;stroke:#697488;stroke-width:1.5;stroke-linejoin:round;pointer-events:all}
 .puzzle-piece.complete .puzzle-outline{stroke:#e8b9ad;stroke-width:2}
-.ci-wordmark{font-family:'Malgun Gothic',system-ui,sans-serif;font-size:54px;font-weight:800;letter-spacing:2px;fill:#b8b9bd}
+.ci-wordmark{font-family:'Malgun Gothic',system-ui,sans-serif;font-size:48px;font-weight:800;letter-spacing:2px;fill:#777}
+.puzzle-piece.incomplete .puzzle-outline{fill:#ffffff05;stroke:#8290a6;stroke-width:1.6}
+.puzzle-piece.incomplete text{fill:#a8b4c6;font-family:'Malgun Gothic',sans-serif;pointer-events:none}
+.puzzle-number{font-size:19px;font-weight:700;opacity:.8}
+.puzzle-keyword{font-size:18px;font-weight:600;letter-spacing:-.5px}
 .puzzle-piece:is(:hover,:focus-visible) .puzzle-outline{stroke:#ffe0a1;stroke-width:5;filter:drop-shadow(0 0 4px #fff7)}
 #keyword-screen .keyword-guide{font-size:11px;color:#d0d9e5;line-height:1.5}
 #keyword-screen #letter-summary{line-height:1.5;color:#f0dbbc}

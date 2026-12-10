@@ -2,16 +2,19 @@
 
 The user-supplied public/assets/Ci.png is used without redrawing or editing the
 image. SVG clips divide it into 100 interlocking pieces on a 10×10 board, one
-piece per original keyword ID. Only completed keywords are rendered, in their
-original colors, with no checkmarks or number labels. Incomplete pieces are
-absent, including hit targets and keyboard stops. Partial collection does not
-unlock a piece. Clicking a completed piece opens the full keyword, company,
+piece per original keyword ID. Completed keywords show the original artwork,
+with no checkmarks or number labels. Incomplete pieces show only a neutral
+outline, number and short keyword label; their SVG nodes contain no artwork
+reference, so the unrevealed image cannot show through. All pieces are clickable
+and keyboard accessible. Partial collection does not unlock artwork. Clicking
+any piece opens the full keyword, company,
 collected-letter highlights, business theme and a keyword-specific short
 explanation from src/idea-descriptions.js. The letter-count/activation line and
-the former disclaimer paragraph are removed. Popup navigation explores completed
-keywords only. Arrow keys move between visible pieces, Enter/Space opens a piece,
-Escape closes the dialog. The CI's aspect ratio is unchanged, with a separate
-gray bold wordmark beneath: 무궁의 건강, 100년의 신뢰.
+the former disclaimer paragraph are removed. Popup navigation explores all
+100 keywords. Arrow keys move between pieces, Enter/Space opens a piece,
+Escape closes the dialog. The CI's aspect ratio is unchanged. CI and the gray
+bold wordmark, 무궁의 건강, 100년의 신뢰, are composed inside one SVG artwork
+group before clipping, so the wordmark is revealed by the puzzle too.
 The heading is a single line in bold KERIS KEDU, 32px (28px on short displays),
 with horizontal fitting for narrow screens to prevent wrapping or clipping.
 Reduced-motion settings remove the popup scale animation.
