@@ -12,6 +12,16 @@ test('each supplied year has its own background and every year after 2032 keeps 
   for(const year of [2033,2034,2035,2040,2100,12026])assert.equal(backgroundForLevel(year-2026),'year2035');
 });
 
+test('background blur is scoped and restored before gameplay is drawn',()=>{
+  const stack=[],filters=[];
+  const ctx={filter:'none',save(){stack.push(this.filter);},restore(){this.filter=stack.pop();},fillRect(){},strokeRect(){}};
+  const renderer={ctx,assets:{year2027:{}},lastStage:1,stagePulse:0,
+    cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);}};
+  Renderer.prototype.background.call(renderer,'playing',{level:1},R.step,1);
+  assert.match(filters[0],/blur\(3px\)/);assert.match(filters[1],/opacity\(0.35\)/);
+  assert.equal(ctx.filter,'none');assert.equal(stack.length,0);
+});
+
 test('sunset, spotlights, stars and future drones activate at their requested years',()=>{
   for(let year=2026;year<=2045;year++){
     const era=eraForLevel(year-2026);assert.equal(era.year,year);
@@ -25,12 +35,15 @@ test('music accelerates across and within years then keeps a bounded tempo',()=>
   }
   assert.equal(musicStep(10000),30/174);
 });
-test('future years reset the field without ending, losing lives or collected letters',()=>{
+test('future years preserve the field, position and active effects without stopping',()=>{
   for(const score of [22000,30000,38000,102000]){
     const g=new Game(1);g.spawn=999;g.score=score-1;g.peak=score-1;g.level=levelForScore(score-1);g.lives=3;
-    g.keywordCounts[0][0]=1;g.items=[{type:'bulb',bulbColor:'yellow',x:g.x,y:R.basketY,speed:100}];g.update();
+    g.shift(1);g.x=g.target;g.fallEffect={color:'blue',until:2};
+    g.keywordCounts[0][0]=1;g.items=[{type:'bulb',bulbColor:'yellow',x:g.x,y:R.basketY,speed:100},{type:'trash',x:0,y:100,speed:100}];g.update();
     assert.equal(g.level,levelForScore(score));assert.equal(g.done,false);assert.equal(g.lives,3);
-    assert.equal(g.items.length,0);assert.equal(g.keywordCounts[0][0],1);
+    assert.equal(g.items.length,1);assert.equal(g.keywordCounts[0][0],1);
+    assert.equal(g.lane,3);assert.equal(g.x,g.target);assert.equal(g.fallEffect.color,'blue');
+    assert.ok(g.items[0].y>100);assert.equal(g.spawn,999-R.step);
     assert.equal(g.events.filter(e=>e.type==='level').length,1);
     assert.ok(difficulty(g.level+1).score>g.peak);assert.ok(stageProgress(g.peak,g.level)<1);
   }

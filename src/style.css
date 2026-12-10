@@ -295,4 +295,6 @@ h2{letter-spacing:0}
 #journey-marker img{display:block;width:100%;height:100%;object-fit:contain}
 .game-shell:is([data-mode=playing],[data-mode=countdown])[data-era=night] :is(#score,.hud-top>div:first-child>small,.journey-heading,#journey-label){color:#fff6e9;text-shadow:0 1px 4px #14243e}
 .game-shell[data-era=night] .journey-years{filter:brightness(1.7);text-shadow:0 1px 3px #14243e}
+.game-shell[data-mode=playing] #announcement{top:140px;left:50%;right:auto;translate:-50% 0;width:max-content;max-width:100%;padding:6px 14px;border-radius:30px;background:#26354bd9;border:1px solid #fff8;font-size:20px;line-height:1.3;letter-spacing:.3px;text-shadow:0 1px 3px #152239;-webkit-text-stroke:.3px currentColor;box-shadow:0 3px 12px #10233b30}
+.game-shell[data-mode=playing] #announcement:empty{display:none}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-years{font-size:8px}

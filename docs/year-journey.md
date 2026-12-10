@@ -3,7 +3,9 @@
 2026 starts at 0 points. Arrival thresholds: 2027 at 1500, 2028 at 4000,
 2029 at 8000, 2030 at 14000, 2031 at 18000, 2032 at 22000.
 Every additional 8000 points advances one more year. Lives, score and collected
-letters persist. A year transition shows the shared keyword board and countdown.
+letters persist. A year transition changes the background immediately and shows
+a small arrival notification for 1.9 seconds. It does not stop play, reset falling
+items, move the player, cancel effects or open a keyword board/countdown.
 The game ends only when lives are exhausted. Rendering and tempo are bounded
 even when the year continues indefinitely.
 
@@ -15,6 +17,8 @@ No previous background blending, sunset tint or generated future building is
 applied over these images. Moving spotlights remain from 2030; falling stars
 replace rain from 2032; animated drones and lasers remain from 2033.
 Reduced-motion settings disable falling backgrounds, trails and moving lighting.
+Backdrop-only blur (3px) and reduced saturation improve pickup contrast;
+background effects are subdued. Canvas filters are restored before gameplay.
 
 Previous asset (retained, no longer used): public/assets/hq-beyond-2032.png, created using built-in image generation
 in edit mode with hq-cyber-2032-v12.png as reference. Prompt: transform the

@@ -31,7 +31,6 @@ export class Game {
     this.fallEffect=null;
     this.bulbSpawnCount = 0;
     this.stageStartedAt = 0;
-    this.pendingStageReset = false;
     this.nextPetalAt = 9;
     this.jumpStartedAt=-1;this.jumpUntil=0;
     Object.assign(this, { seed, rng: random(seed), time: 0, score: 0, peak: 0, lives: R.lives, combo: 0, maxCombo: 0, bonus: 0, caught: 0, hits: 0, level: 0, lane: 2, dashUntil: 0, dashDirection: 0, sweepUntil: 0, sweepFromX: 187.5, x: 187.5, target: 187.5, items: [], events: [], spawn: .4, id: 0, protectedUntil: 0, done: false, inputs: [] });
@@ -165,14 +164,16 @@ export class Game {
     const level = levelForScore(this.peak);
     if (level > this.level) {
       const summary={level:this.level,keywords:this.completedKeywords.slice(this.stageKeywordStartCount),points:this.score-this.stageScoreStart,keywordBonus:this.keywordBonus-this.stageKeywordBonusStart};
-      this.stageSummaries.push(summary);this.level=level;this.pendingStageReset=true;this.events.push({type:'level',level,summary});
+      this.stageSummaries.push(summary);this.level=level;
+      this.stageStartedAt=this.time;this.stageKeywordStartCount=this.completedKeywords.length;
+      this.stageScoreStart=this.score;this.stageKeywordBonusStart=this.keywordBonus;
+      this.events.push({type:'level',level,summary});
     }
   }
   restartStage(){
     this.items=[];this.spawn=.55;this.stageStartedAt=this.time;
     this.x=LANES[2];this.target=LANES[2];this.lane=2;
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
-    this.pendingStageReset=false;
     this.fallEffect=null;
     this.jumpStartedAt=-1;this.jumpUntil=0;
     this.pattern=null;this.stageKeywordStartCount=this.completedKeywords.length;this.stageScoreStart=this.score;this.stageKeywordBonusStart=this.keywordBonus;
@@ -197,7 +198,7 @@ export class Game {
       this.nextPetalAt=this.time+(this.spawnItem('petal',.2)?10:1);
     }
     this.items = this.items.filter(item => {
-      if (this.done || this.pendingStageReset) return false;
+      if (this.done) return false;
       const oldY = item.y; item.y += item.speed * dt*multiplier;
       if(!isPickup(item.type) && this.time<this.dashUntil && Math.abs(this.x-oldX)>.1 && oldY>=R.basketY-100 && oldY<=R.footY &&
         item.x>=Math.min(oldX,this.x)-R.basketHalf && item.x<=Math.max(oldX,this.x)+R.basketHalf){
@@ -236,6 +237,5 @@ export class Game {
       if (item.y > R.height + 20) return false;
       return true;
     });
-    if(this.pendingStageReset && !this.done)this.restartStage();
   }
 }

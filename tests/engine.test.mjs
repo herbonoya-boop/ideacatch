@@ -291,15 +291,16 @@ test('walking, distant hazards and actual hits do not announce a slide dodge',()
     assert.equal(dodges,0);
   }
 });
-test('stage advance clears the field and retains progress without a time limit',()=>{
+test('year advance retains falling items and progress without interrupting play',()=>{
   const game=new Game(1);game.time=40;game.score=1499;game.peak=1499;game.spawn=999;game.lives=2;
-  game.items=[{type:'bulb',x:game.x,y:R.basketY,speed:145,keywordIndex:0,letterIndex:0},{type:'poop',x:game.x,y:R.basketY,speed:145}];
+  game.nextPetalAt=999;
+  game.items=[{type:'bulb',x:game.x,y:R.basketY,speed:145,keywordIndex:0,letterIndex:0},{type:'poop',x:0,y:R.basketY,speed:145}];
   game.update();
-  assert.equal(game.level,1);assert.equal(game.items.length,0);assert.equal(game.lives,2);
+  assert.equal(game.level,1);assert.equal(game.items.length,1);assert.equal(game.lives,2);
   assert.equal(game.keywordCounts[0][0],1);assert.equal(game.score,1509);
   assert.equal(game.stageStartedAt,game.time);assert.equal(game.lane,2);
   assert.equal(game.events.filter(event=>event.type==='level').length,1);
-  assert.equal(game.done,false);assert.equal(game.spawn,.55);
+  assert.equal(game.done,false);assert.equal(game.spawn,999-R.step);
   game.time=game.stageStartedAt+600;game.spawn=999;game.update();
   assert.equal(game.done,false);
 });

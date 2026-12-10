@@ -56,9 +56,9 @@ function setMode(value) {
   $('intro').hidden = mode !== 'intro';
   $('hud').hidden = !['playing', 'countdown'].includes(mode);
   $('result').hidden = mode !== 'result';
-  $('keyword-screen').hidden = !['keywords','stage-result'].includes(mode);
+  $('keyword-screen').hidden = mode!=='keywords';
   $('countdown').hidden = mode !== 'countdown';
-  document.querySelector('footer').hidden = ['playing','countdown','keywords','stage-result'].includes(mode);
+  document.querySelector('footer').hidden = ['playing','countdown','keywords'].includes(mode);
 }
 function begin() {
   if (!renderer.assets) return;
@@ -289,40 +289,25 @@ function events() {
       ],{duration:1100,easing:'ease-out',fill:'forwards'});
       audio.effect('keyword');
     } else if (event.type === 'level') {
-      $('announcement').textContent = `${difficulty(event.level).year}년 도착!\n미래를 향해, 계속!`;
+      $('announcement').textContent = `${difficulty(event.level).year}년도 도달!`;
       $('announcement').getAnimations().forEach(animation=>animation.cancel());
-      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('announcement').animate([
-        {opacity:0,transform:'scale(.65) translateY(12px)'},
-        {opacity:1,transform:'scale(1.18) translateY(0)',offset:.25},
-        {opacity:1,transform:'scale(1)',offset:.8},
-        {opacity:0,transform:'translateY(-16px)'},
-      ],{duration:1700,easing:'ease-out'});
-      stagePause = 0;
-      accumulator = 0;
-      controls.reset();
-      renderer.particles=[];renderer.catches=[];
-      showStageSummary(event.summary);
-      announceUntil = game.time + .1;audio.effect('stage');
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      $('announcement').animate(reduced?[{opacity:1},{opacity:1,offset:.85},{opacity:0}]:[
+        {opacity:0,transform:'translateY(6px)'},
+        {opacity:1,transform:'translateY(0)',offset:.15},
+        {opacity:1,transform:'translateY(0)',offset:.8},
+        {opacity:0,transform:'translateY(-6px)'},
+      ],{duration:1900,easing:'ease-out',fill:'forwards'});
+      announceUntil = game.time + 2;audio.effect('stage');
     }
   }
-}
-function showStageSummary(summary){
-  $('keyword-toast').getAnimations().forEach(animation=>animation.cancel());$('keyword-toast').style.opacity='0';
-  renderKeywordBoard();
-  $('keyword-screen').querySelector('h2').textContent=`${difficulty(game.level).year}년 도착!`;
-  $('letter-summary').prepend(`${difficulty(game.level).year}년 도착! · ${difficulty(summary.level).year}년에 ${summary.keywords.length}개 완성 · `);
-  $('show-scoreboard').textContent=`${difficulty(game.level).year}년 출발 →`;
-  setMode('stage-result');sync();$('show-scoreboard').focus({preventScroll:true});
-}
-function continueStage(){
-  controls.reset();count=0;accumulator=0;setMode('countdown');setCountdownNumber(3);audio.effect('count');
 }
 function showQuickStart(){if(renderer.assets)$('quick-start').showModal();}
 $('start').onclick = showQuickStart;
 $('retry').onclick = showQuickStart;
 $('confirm-start').onclick=()=>{$('quick-start').close();begin();};
 $('cancel-start').onclick=()=>$('quick-start').close();
-$('show-scoreboard').onclick = () => {if(mode==='stage-result')continueStage();else setMode('result');};
+$('show-scoreboard').onclick = () => setMode('result');
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro'); renderer.resetEffects(); };
 $('help').onclick = () => $('instructions').showModal();
@@ -366,7 +351,6 @@ window.addEventListener('keydown', event => {
     spaceHeld=true;
     if(dialog===$('quick-start'))$('confirm-start').click();
     else if(mode==='intro')showQuickStart();
-    else if(mode==='stage-result')continueStage();
     else if(mode==='keywords')setMode('result');
     else if(mode==='result')showQuickStart();
     else if(mode==='playing' && stagePause<=0)controls.keyDown('Space');
