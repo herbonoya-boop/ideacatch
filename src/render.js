@@ -215,6 +215,7 @@ export class Renderer {
   }
   bulb(item,time){
     const c=this.ctx,key=item.rainbow?'rainbow':item.bulbColor||'yellow';
+    if(['red','blue','black'].includes(key)){this.star(item,time,key);return;}
     const colors={yellow:['#fff0a6','#edbc46'],red:['#ffc0af','#df645b'],blue:['#c3eeff','#569fda'],black:['#777184','#302c3e'],rainbow:['#ffb5c6','#b29bdf']};
     const [light,dark]=colors[key]||colors.yellow;
     c.save();c.translate(item.x,item.y);c.rotate((item.rotation||0)*.35+Math.sin(time*2+(item.id||0))*.045);
@@ -245,6 +246,15 @@ export class Renderer {
     }
     c.restore();
   }
+  star(item,time,key){
+    const c=this.ctx,colors={red:['#ffb6a7','#ee365c'],blue:['#b5f2ff','#237bdf'],black:['#77768b','#171828']};
+    c.save();c.translate(item.x,item.y);c.rotate(Math.sin(time*3+(item.id||0))*.13);
+    const fill=c.createLinearGradient(-14,-17,14,17);fill.addColorStop(0,colors[key][0]);fill.addColorStop(1,colors[key][1]);
+    c.fillStyle=fill;c.strokeStyle=key==='black'?'#b9b7d1':'#fff4ef';c.lineWidth=1.6;c.shadowColor=colors[key][0];c.shadowBlur=10;
+    c.beginPath();for(let n=0;n<10;n++){const angle=-Math.PI/2+n*Math.PI/5,r=n%2?8:18;const x=Math.cos(angle)*r,y=Math.sin(angle)*r;if(n===0)c.moveTo(x,y);else c.lineTo(x,y);}c.closePath();c.fill();c.stroke();c.shadowBlur=0;
+    c.strokeStyle='#fff';c.lineWidth=2;c.lineCap='round';c.beginPath();
+    if(key==='black'){c.moveTo(-3,-4);c.lineTo(-3,4);c.moveTo(3,-4);c.lineTo(3,4);}else{const s=key==='red'?1:-1;c.moveTo(-4,s*3);c.lineTo(0,-s*2);c.lineTo(4,s*3);}c.stroke();c.restore();
+  }
   petal(item,time){
     const c=this.ctx;c.save();c.translate(item.x+Math.sin(time*2+item.id)*3,item.y);c.rotate(Math.sin(time*2+item.id)*.2);
     c.shadowColor='#ff9dc5';c.shadowBlur=12;c.fillStyle='#ee91b6';c.strokeStyle='#fff0f7';c.lineWidth=1.5;
@@ -254,12 +264,17 @@ export class Renderer {
   }
 
   burst(e) {
+    if(e.type==='miss'){
+      this.shards??=[];
+      for(let n=0;n<10;n++)this.shards.push({x:e.x,y:e.y,age:0,vx:Math.cos(n*Math.PI/5)*(30+n*6),vy:-55-(n%4)*24,spin:n%2?5:-5,rotation:n,color:n%2?'#fff1b5':'#e9b54d'});
+      this.shards=this.shards.slice(-100);
+    }
     if(e.type==='hit' || e.type==='miss')this.feedbackFlash={age:0,color:'#d57988'};
     if (e.type === 'catch') {
       this.catches.push({ x: e.x, basketX: e.x, y: e.y ?? R.basketY, age: 0,bulbColor:e.bulbColor,rainbow:e.rainbow,keywordIndex:e.keywordIndex });
       if (this.catches.length > 16) this.catches.shift();
     }
-    this.particles.push({ x: e.basketX ?? e.x, y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'miss' ? '꽃잎 -0.5' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? '#b97c16' : '#c46970', catch: e.type === 'catch' });
+    this.particles.push({ x: e.basketX ?? e.x, y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'miss' ? '−10 · 꽃잎 −0.5' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? '#b97c16' : '#c46970', catch: e.type === 'catch' });
     if (this.particles.length > 30) this.particles.shift();
   }
   dodge(event){
@@ -291,6 +306,7 @@ export class Renderer {
     if (mode === 'playing' || mode === 'countdown') {
       this.lanes(game);
       this.redDisco(game,time);
+      this.stageRush(game,time);
       this.groundSweep(game);
       // Draw the mascot first so bulbs descend visibly into the basket opening.
       if (game.time < game.dashUntil && this.assets) {
@@ -324,6 +340,7 @@ export class Renderer {
       }
     }
     this.catchEffects(dt);
+    this.drawShards(dt);
     this.drawConfetti(dt);
     const c = this.ctx;
     if(this.feedbackFlash){
@@ -346,6 +363,21 @@ export class Renderer {
     }
     c.globalAlpha = 1;
     this.particles = this.particles.filter(p => p.age < 1);
+  }
+  drawShards(dt){
+    const c=this.ctx;
+    for(const p of this.shards??[]){p.age+=dt;p.vy+=260*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.rotation+=p.spin*dt;
+      c.save();c.globalAlpha=Math.max(0,1-p.age/.55);c.translate(p.x,p.y);c.rotate(p.rotation);c.fillStyle=p.color;c.beginPath();c.moveTo(-4,3);c.lineTo(0,-5);c.lineTo(4,2);c.closePath();c.fill();c.restore();}
+    this.shards=(this.shards??[]).filter(p=>p.age<.55);
+  }
+  stageRush(game,time){
+    if(game.level<3 || this.reducedMotion)return;
+    const c=this.ctx;c.save();
+    // Keep the catch lanes readable: moving club lights stay at the edges.
+    for(let n=0;n<4;n++){const x=n%2?R.width:0,y=210+Math.sin(time*.9+n)*95;
+      const glow=c.createRadialGradient(x,y,0,x,y,170);const color=n%2?'#9c85ff':'#ff8dc8';glow.addColorStop(0,color+'25');glow.addColorStop(1,color+'00');c.fillStyle=glow;c.fillRect(0,100,R.width,R.height-100);}
+    c.strokeStyle='#e1e5ff';c.lineWidth=1.2;
+    for(let n=0;n<18+(game.level-3)*10;n++){const x=n%2?R.width-7-(n*17)%36:7+(n*17)%36,y=140+(time*(430+game.level*65)+n*49)%390;c.globalAlpha=.13+(n%3)*.04;c.beginPath();c.moveTo(x,y);c.lineTo(x,y+24+game.level*5);c.stroke();}c.restore();
   }
   redDisco(game,time){
     if(game.scoreMultiplier()===1)return;
@@ -437,7 +469,7 @@ export class Renderer {
     }
     c.restore();
   }
-  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0; }
+  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0; }
   catchEffects(dt) {
     const c = this.ctx;
     for (const effect of this.catches) {

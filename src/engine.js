@@ -135,7 +135,7 @@ export class Game {
     if (item.type === 'bulb') {
       if(['red','blue','black'].includes(item.bulbColor)){
         const boost=item.bulbColor==='red'?Math.min(R.maxRedMultiplier,this.scoreMultiplier()*2):1;
-        this.fallEffect={color:item.bulbColor,until:this.time+2,scoreMultiplier:boost};
+        this.fallEffect={color:item.bulbColor,until:this.time+(item.bulbColor==='black'?1:2),scoreMultiplier:boost};
       }
       const multiplier=this.scoreMultiplier();
       const duplicate=!item.rainbow && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]>0?5:0;
@@ -228,7 +228,12 @@ export class Game {
         item.dodgeShown=true;
         this.events.push({type:'dodge',x:this.x,y:R.footY-95,sweep:item.dodgeSweep});
       }
-      if (item.y > R.height + 20) { if (item.type === 'bulb') this.losePetal('miss', item); return false; }
+      const idea=item.type==='bulb' && !['red','blue','black'].includes(item.bulbColor);
+      if (idea && item.y >= R.footY+12) {
+        this.losePetal('miss',item,10,R.footY+12);
+        return false;
+      }
+      if (item.y > R.height + 20) return false;
       return true;
     });
     if(this.pendingStageReset && !this.done)this.restartStage();

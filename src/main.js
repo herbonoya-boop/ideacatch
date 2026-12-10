@@ -262,7 +262,7 @@ function events() {
       }
       comboPopup({combo:game.combo,extra:0});
       popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!',black:'시간 멈춰!'}[event.color];
-      popup.querySelector('span').textContent='2초 동안 적용';audio.effect('effect');
+      popup.querySelector('span').textContent=`${event.color==='black'?1:2}초 동안 적용`;audio.effect('effect');
     } else if(event.type==='dodge'){
       renderer.dodge(event);audio.effect('dodge');
     } else if(event.type==='heal'){
