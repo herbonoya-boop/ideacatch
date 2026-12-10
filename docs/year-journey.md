@@ -8,8 +8,9 @@ The game ends only when lives are exhausted. Rendering and tempo are bounded
 even when the year continues indefinitely.
 
 Backgrounds: 2026 retains courtyard-ci-v13.png. 2027–2032 use the matching
-user-provided PNG in public/assets/background (2030 uses 30_background (2).png).
-Every year from 2033 onward uses 35_background.png without further replacement.
+depth-retouched PNG in public/assets/background/depth (2030 uses 30_background.png).
+Original user-provided images remain unchanged in the parent background folder.
+Every year from 2033 onward uses depth/35_background.png without further replacement.
 No previous background blending, sunset tint or generated future building is
 applied over these images. Moving spotlights remain from 2030; falling stars
 replace rain from 2032; animated drones and lasers remain from 2033.

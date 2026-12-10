@@ -54,13 +54,13 @@ export class Renderer {
       loadImage('/assets/character/mujin-headfirst-v12.png'),
       loadImage('/assets/flower-sprite.png'),
       loadImage('/assets/trash-sprite.png'),
-      loadImage('/assets/background/27_background.png'),
-      loadImage('/assets/background/28_background.png'),
-      loadImage('/assets/background/29_background.png'),
-      loadImage('/assets/background/30_background (2).png'),
-      loadImage('/assets/background/31_background.png'),
-      loadImage('/assets/background/32_background.png'),
-      loadImage('/assets/background/35_background.png'),
+      loadImage('/assets/background/depth/27_background.png'),
+      loadImage('/assets/background/depth/28_background.png'),
+      loadImage('/assets/background/depth/29_background.png'),
+      loadImage('/assets/background/depth/30_background.png'),
+      loadImage('/assets/background/depth/31_background.png'),
+      loadImage('/assets/background/depth/32_background.png'),
+      loadImage('/assets/background/depth/35_background.png'),
     ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035 }; });
     this.resize();
     this.observer = new ResizeObserver(() => this.resize());
