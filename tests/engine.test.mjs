@@ -70,10 +70,11 @@ test('hazards below the basket do not gain the expanded bulb body collision', ()
 });
 
 import { levelForScore, difficulty, difficultyForScore, LEVELS } from '../src/config.js';
-test('stage thresholds grow progressively and cap at five stages',()=>{
-  for(const [score,level] of [[0,0],[1499,0],[1500,1],[3999,1],[4000,2],[7999,2],[8000,3],[13999,3],[14000,4],[30000,4]])assert.equal(levelForScore(score),level);
-  for(let level=1;level<5;level++)assert.ok(difficulty(level).speed>difficulty(level-1).speed);
-  assert.deepEqual(difficulty(10),difficulty(4));
+test('annual thresholds continue past 2032 without ending the game',()=>{
+  for(const [score,level] of [[0,0],[1499,0],[1500,1],[3999,1],[4000,2],[7999,2],[8000,3],[13999,3],[14000,4],[18000,5],[22000,6],[29999,6],[30000,7],[38000,8],[102000,16]]){
+    assert.equal(levelForScore(score),level);assert.equal(difficulty(level).year,2026+level);
+  }
+  for(let level=1;level<10;level++)assert.ok(difficulty(level).speed>difficulty(level-1).speed);
   const game=new Game(1);game.score=1499;game.peak=1499;
   game.collect({type:'bulb',x:game.x});assert.equal(game.level,1);
   game.collect({type:'poop',x:game.x});assert.equal(game.level,1);
@@ -304,9 +305,10 @@ test('stage advance clears the field and retains progress without a time limit',
 });
 test('score journey starts in 2026 and reaches 2032 at the configured goal',()=>{
   assert.deepEqual(journeyProgress(0),{progress:0,percent:0,year:2026});
-  assert.deepEqual(journeyProgress(6000),{progress:.5,percent:50,year:2029});
-  for(let level=0;level<5;level++)assert.equal(journeyProgress(LEVELS[level].score).percent,level*20);
+  assert.deepEqual(journeyProgress(8000),{progress:.5,percent:50,year:2029});
+  for(let level=0;level<7;level++)assert.equal(journeyProgress(LEVELS[level].score).percent,Math.round(level/6*100));
   assert.deepEqual(journeyProgress(R.journeyTarget),{progress:1,percent:100,year:2032});
   assert.equal(journeyProgress(R.journeyTarget+1000).progress,1);
+  assert.deepEqual(journeyProgress(38000),{progress:1,percent:100,year:2034});
   assert.equal(journeyProgress(-10).progress,0);
 });

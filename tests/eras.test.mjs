@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {eraForLevel} from '../src/eras.js';
+import {musicStep} from '../src/audio.js';
+import {Game} from '../src/engine.js';
+import {difficulty,levelForScore,stageProgress,R} from '../src/config.js';
+import {Renderer} from '../src/render.js';
+
+test('sunset, spotlights, stars and future drones activate at their requested years',()=>{
+  for(let year=2026;year<=2045;year++){
+    const era=eraForLevel(year-2026);assert.equal(era.year,year);
+    assert.equal(era.sunset,year>=2027 && year<2030);assert.equal(era.spotlights,year>=2030);
+    assert.equal(era.stars,year>=2032);assert.equal(era.drones,year>2032);assert.equal(era.lasers,year>2032);
+  }
+});
+test('music accelerates across and within years then keeps a bounded tempo',()=>{
+  for(let n=0;n<9;n++){
+    assert.ok(musicStep(n+1)<musicStep(n,1));assert.ok(musicStep(n,.8)<musicStep(n,.2));
+  }
+  assert.equal(musicStep(10000),30/174);
+});
+test('future years reset the field without ending, losing lives or collected letters',()=>{
+  for(const score of [22000,30000,38000,102000]){
+    const g=new Game(1);g.spawn=999;g.score=score-1;g.peak=score-1;g.level=levelForScore(score-1);g.lives=3;
+    g.keywordCounts[0][0]=1;g.items=[{type:'bulb',bulbColor:'yellow',x:g.x,y:R.basketY,speed:100}];g.update();
+    assert.equal(g.level,levelForScore(score));assert.equal(g.done,false);assert.equal(g.lives,3);
+    assert.equal(g.items.length,0);assert.equal(g.keywordCounts[0][0],1);
+    assert.equal(g.events.filter(e=>e.type==='level').length,1);
+    assert.ok(difficulty(g.level+1).score>g.peak);assert.ok(stageProgress(g.peak,g.level)<1);
+  }
+});
+test('rendering distant future years stays bounded and produces stars instead of rain',()=>{
+  let stars=0,drones=0,lights=0,lines=0;
+  const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{if(k==='lineTo')lines++;}),set:(o,k,v)=>(o[k]=v,true)});
+  const renderer={ctx,reducedMotion:false,futureLights:era=>{lights++;stars+=Number(era.stars);},drones:()=>drones++};
+  Renderer.prototype.cyberEffects.call(renderer,10000,10);
+  assert.equal(stars,1);assert.equal(drones,1);assert.equal(lights,1);assert.ok(lines<200);
+});
+
+test('full canvas draw handles every annual era and distant future with finite geometry',()=>{
+  const gradient={addColorStop(offset){assert.ok(Number.isFinite(offset) && offset>=0 && offset<=1);}};
+  const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{
+    for(const value of args)if(typeof value==='number')assert.ok(Number.isFinite(value),`${k}: invalid coordinate`);
+    if(k==='createLinearGradient' || k==='createRadialGradient')return gradient;
+  }),set:(o,k,v)=>(o[k]=v,true)});
+  const assets=new Proxy({}, {get:()=>({width:1024,height:1536})});
+  const renderer=Object.assign(Object.create(Renderer.prototype),{ctx,assets,selected:'mugung',reducedMotion:false});
+  for(const level of [0,1,2,3,4,5,6,7,8,10000])for(const reducedMotion of [false,true]){
+    renderer.resetEffects();renderer.reducedMotion=reducedMotion;
+    const game=new Game(1);game.level=level;game.peak=difficulty(level).score;game.time=10;
+    game.items=[{type:'bulb',bulbColor:'yellow',x:100,y:200,speed:450,letter:'꿈'},
+      {type:'trash',x:200,y:300,speed:450},{type:'petal',x:250,y:350,speed:220,id:3}];
+    renderer.draw(game,'playing',10,R.step);
+  }
+});

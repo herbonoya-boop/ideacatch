@@ -1,5 +1,6 @@
 import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } from './config.js';
 import { KEYWORDS } from './keywords.js';
+import {eraForLevel} from './eras.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -52,20 +53,21 @@ export class Renderer {
       loadImage('/assets/mugung-headfirst-v12.png'),
       loadImage('/assets/mujin-headfirst-v12.png'),
       loadImage('/assets/hq-cyber-2032-v12.png'),
-      loadImage('/assets/select-mugung-v11.png'),
-      loadImage('/assets/select-mujin-v11.png'),
       loadImage('/assets/flower-sprite.png'),
       loadImage('/assets/trash-sprite.png'),
-    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,shadeMugung,shadeMujin,flower,trash]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,shadeMugung,shadeMujin,flower,trash }; });
+      loadImage('/assets/hq-beyond-2032.png'),
+    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,flower,trash,beyond]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin, future,flower,trash,beyond }; });
     this.resize();
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
   }
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 3)*1.04;
     this.canvas.width = Math.round(this.canvas.clientWidth * dpr);
     this.canvas.height = Math.round(this.canvas.clientHeight * dpr);
     this.ctx.setTransform(this.canvas.width / R.width, 0, 0, this.canvas.height / R.height, 0, 0);
+    this.ctx.imageSmoothingEnabled=true;
+    this.ctx.imageSmoothingQuality='high';
   }
   ellipse(x, y, rx, ry, color) {
     const c = this.ctx;
@@ -100,9 +102,10 @@ export class Renderer {
       const level = game.level;
       if (level !== this.lastStage) { this.lastStage = level; this.stagePulse = 1; }
       this.stagePulse = Math.max(0,this.stagePulse-dt);
-      this.visualBlend += (level/4-this.visualBlend)*Math.min(1,dt*2.5);
+      this.visualBlend += (Math.min(1,level/6)-this.visualBlend)*Math.min(1,dt*2.5);
       this.cover(this.assets.stage,1+this.stagePulse*.025);
       if(level>0){c.save();c.globalAlpha=this.visualBlend;this.cover(this.assets.future,1+this.stagePulse*.025);c.restore();}
+      if(level>6 && this.assets.beyond){this.cover(this.assets.beyond,1+this.stagePulse*.025);}
       c.fillStyle=`rgba(255,255,255,${.25-this.visualBlend*.16})`;c.fillRect(0,0,R.width,R.height);
       // Each era shifts the building light and sky tint without obscuring the CI.
       const eraTints=[['#ffffff00','#ffffff00'],['#d8f6bc20','#93d9b52b'],['#9ce9ed30','#54c8d82e'],['#9baffe38','#7460d53a'],['#b587ec40','#287bc845']];
@@ -173,8 +176,8 @@ export class Renderer {
     const height = image.height * R.width / image.width;
     c.fillStyle = '#eed4c1'; c.fillRect(0, 0, R.width, R.height);
     c.drawImage(image, 0, 0, R.width, height);
-    const shade=this.selected==='mujin'?this.assets.shadeMujin:this.assets.shadeMugung;
-    c.save();c.globalAlpha=.45;c.drawImage(shade,0,0,R.width,height);c.restore();
+    // The selected artwork already contains the inactive mascot treatment.
+    // A second mismatched full-image overlay softened faces and doubled edges.
     const fade = c.createLinearGradient(0, height - 18, 0, height + 45);
     fade.addColorStop(0, '#eed4c100'); fade.addColorStop(1, '#eed4c1');
     c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
@@ -307,7 +310,7 @@ export class Renderer {
   celebrateKeyword(index){
     if(this.reducedMotion)return;
     const colors=['#f0a2bd','#ffe188','#91d8bf','#88c9e9','#bfa7ec'];
-    const count=12+this.lastStage*2;
+    const count=12+Math.min(this.lastStage,8)*2;
     for(let n=0;n<count;n++){
       const angle=-Math.PI+(n/count)*Math.PI,speed=35+(n%5)*9;
       this.confetti.push({x:R.width/2,y:180,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,color:colors[(n+index)%colors.length],rotation:n*.7,spin:n%2?4:-4});
@@ -356,7 +359,7 @@ export class Renderer {
       }
       this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil);
       for (const item of game.items) {
-        if(item.type==='bulb'&&item.speedBand==='fast')for(let n=1;n<=3;n++)this.ellipse(item.x,item.y-15-n*7,2.5,4,'#ffd37b66');
+        this.itemTrail(item,game);
         const needed=item.type==='bulb' && item.bulbColor==='yellow' && game.keywordCounts[item.keywordIndex]?.[item.letterIndex]===0;
         this.item({...item,needed}, time);
       }
@@ -393,7 +396,7 @@ export class Renderer {
     this.shards=(this.shards??[]).filter(p=>p.age<.55);
   }
   stageRush(game,time){
-    if(game.level<3 || this.reducedMotion)return;
+    if(game.level<3 || game.level>=6 || this.reducedMotion)return;
     const c=this.ctx;c.save();
     // Keep the catch lanes readable: moving club lights stay at the edges.
     for(let n=0;n<4;n++){const x=n%2?R.width:0,y=210+Math.sin(time*.9+n)*95;
@@ -422,7 +425,7 @@ export class Renderer {
   }
   lanes(game) {
     const c = this.ctx;
-    const theme=STAGE_THEMES[game.level];
+    const theme=STAGE_THEMES[Math.min(4,game.level)];
     const floor=c.createLinearGradient(0,470,0,R.height);
     floor.addColorStop(0,'#ffffff00');floor.addColorStop(1,`${theme.floor}9c`);
     c.fillStyle=floor;c.fillRect(0,470,R.width,R.height-470);
@@ -482,14 +485,57 @@ export class Renderer {
   }
   cyberEffects(level,time) {
     if(!level)return;
-    const c=this.ctx;c.save();c.globalAlpha=.08+level*.025;c.strokeStyle='#74e8eb';c.lineWidth=1;
+    const era=eraForLevel(level),tier=Math.min(level,8),c=this.ctx;
+    if(era.sunset){
+      const sky=c.createLinearGradient(0,0,0,R.height);sky.addColorStop(0,'#8c579e40');sky.addColorStop(.35,'#ff9c7275');sky.addColorStop(.7,'#f5c08c30');sky.addColorStop(1,'#f7ac6e20');c.fillStyle=sky;c.fillRect(0,0,R.width,R.height);
+      c.save();c.globalAlpha=.2;this.ellipse(285,235,48,48,'#ffe7b5');c.restore();
+    }
+    if(era.spotlights)this.futureLights(era,time);
+    c.save();c.globalAlpha=.08+tier*.025;c.strokeStyle='#74e8eb';c.lineWidth=1;
     for(let x=-160;x<560;x+=45){c.beginPath();c.moveTo(R.width/2+(x-R.width/2)*.25,430);c.lineTo(x,667);c.stroke();}
-    for(let i=0;!this.reducedMotion && i<level*8;i++){
-      const x=(i*83+29)%R.width,y=170+(time*(110+level*85)+i*71)%490;
-      c.globalAlpha=.07+level*.025;c.strokeStyle=STAGE_THEMES[level].rain;c.lineWidth=i%3?1:1.5;
-      c.beginPath();c.moveTo(x,y);c.lineTo(x-2-level*.8,y+12+level*10);c.stroke();
+    for(let i=0;!this.reducedMotion && i<tier*6;i++){
+      const x=(i*83+29)%R.width,y=140+(time*(era.stars?80:110+tier*50)+i*71)%440;
+      c.globalAlpha=era.stars?.3:.07+tier*.02;
+      c.strokeStyle=era.stars?'#fff0bd':STAGE_THEMES[Math.min(4,level)].rain;c.lineWidth=era.stars?1.5:1;
+      c.beginPath();
+      if(era.stars){
+        const sx=x-Math.sin(time*.4+i)*12;c.moveTo(sx-3,y);c.lineTo(sx+3,y);c.moveTo(sx,y-3);c.lineTo(sx,y+3);
+        if(i%6===0){c.moveTo(sx,y);c.lineTo(sx+15,y-32);}
+      }else{c.moveTo(x,y);c.lineTo(x-2-tier*.8,y+12+tier*10);}
+      c.stroke();
     }
     c.restore();
+    if(era.drones)this.drones(time);
+  }
+  futureLights(era,time){
+    const c=this.ctx,t=this.reducedMotion?0:time;c.save();
+    for(let n=0;n<4;n++){
+      const x=n%2?R.width-25:25,angle=Math.sin(t*.5+n*1.7)*.55;
+      c.save();c.translate(x,445);c.rotate(angle);
+      const beam=c.createLinearGradient(0,0,0,-370);beam.addColorStop(0,n%2?'#9e9fff35':'#ffcadb35');beam.addColorStop(1,'#d4f5ff00');c.fillStyle=beam;
+      c.beginPath();c.moveTo(-3,0);c.lineTo(-65,-370);c.lineTo(65,-370);c.lineTo(3,0);c.closePath();c.fill();c.restore();
+    }
+    if(era.lasers){
+      c.lineWidth=1.3;
+      for(let n=0;n<6;n++){const x=n%2?R.width-10:10;c.strokeStyle=n%2?'#9fffea':'#e6a4ff';c.globalAlpha=.18;
+        c.beginPath();c.moveTo(x,410+n*5);c.lineTo(R.width/2+Math.sin(t*.7+n)*230,160+n*15);c.stroke();}
+    }c.restore();
+  }
+  drones(time){
+    const c=this.ctx,t=this.reducedMotion?0:time;
+    for(let n=0;n<3;n++){
+      const x=((t*(n%2?-15:19)+n*157+R.width*100)%(R.width+65))-30,y=220+n*63+Math.sin(t*.8+n)*8;
+      c.save();c.translate(x,y);c.globalAlpha=.75;c.strokeStyle='#c7edff';c.lineWidth=1.5;
+      c.beginPath();c.moveTo(-13,-3);c.lineTo(13,-3);c.moveTo(-9,-7);c.lineTo(-5,3);c.moveTo(9,-7);c.lineTo(5,3);c.stroke();
+      this.rect(-6,-4,12,7,3,'#778da5');this.ellipse(-13,-5,7,1.5,'#a8eaff');this.ellipse(13,-5,7,1.5,'#a8eaff');this.ellipse(0,3,2,1,'#9fffe7');c.restore();
+    }
+  }
+  itemTrail(item,game){
+    if(this.reducedMotion || game.fallMultiplier()===0 || (item.speed<260 && item.speedBand!=='fast'))return;
+    const c=this.ctx,color=item.type==='trash'?'#b9c9e5':item.type==='poop'?'#d5b69a':item.bulbColor==='red'?'#ff99ac':item.bulbColor==='blue'?'#93dbff':'#ffe89a';
+    const length=Math.min(65,28+item.speed*.06),width=item.type==='bulb'?9:11;
+    c.save();const tail=c.createLinearGradient(0,item.y-length,0,item.y-8);tail.addColorStop(0,color+'00');tail.addColorStop(.6,color+'38');tail.addColorStop(1,color+'90');c.fillStyle=tail;
+    c.beginPath();c.moveTo(item.x,item.y-length);c.lineTo(item.x-width,item.y-8);c.quadraticCurveTo(item.x,item.y+2,item.x+width,item.y-8);c.closePath();c.fill();c.restore();
   }
   resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0; }
   catchEffects(dt) {

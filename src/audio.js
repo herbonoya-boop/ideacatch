@@ -1,3 +1,5 @@
+import {eraForLevel} from './eras.js';
+export const musicStep=(level,progress=0)=>30/Math.min(174,eraForLevel(level).bpm+Math.max(0,Math.min(1,progress))*6);
 export class Audio{
  constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08}
  async toggle(){this.enabled=!this.enabled;if(this.enabled){try{this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();this.next=this.ctx.currentTime;return true}catch{this.enabled=false}}return this.enabled}
@@ -14,5 +16,18 @@ export class Audio{
    notes.forEach((frequency,index)=>this.tone(frequency,.22,.045,'sine',t+index*.075));
   }else this.tone(kind==='level'?880:440,.12,.04);
  }
- tick(active,level=0){if(!this.enabled||!this.ctx||document.hidden)return;const t=this.ctx.currentTime;if(this.next<t-.5)this.next=t;const melody=[523,659,784,659,587,659,880,784,523,659,784,988,880,784,659,587];if(this.next<t+.1){this.tone(melody[this.beat%melody.length],.22,this.bgmVolume,'sine',Math.max(t,this.next));if(this.beat%4===0)this.tone([131,175,147,196][Math.floor(this.beat/4)%4],.4,this.bgmVolume,'triangle',Math.max(t,this.next));this.beat++;this.next+=active?Math.max(.16,.25-level*.02):.4}}
+ tick(active,level=0,progress=0){
+  if(!this.enabled||!this.ctx||document.hidden)return;
+  const t=this.ctx.currentTime;if(this.next<t-.5)this.next=t;
+  const melody=[523,659,784,659,587,659,880,784,523,659,784,988,880,784,659,587];
+  if(this.next<t+.1){
+   const at=Math.max(t,this.next),step=active?musicStep(level,progress):.4;
+   this.tone(melody[this.beat%melody.length],step*.8,this.bgmVolume,level>=4?'triangle':'sine',at);
+   if(this.beat%4===0)this.tone([131,175,147,196][Math.floor(this.beat/4)%4],step*1.5,this.bgmVolume,'triangle',at);
+   if(active && level>=1 && this.beat%2===0)this.tone(65,.08,.035,'sine',at);
+   if(active && level>=4)this.tone(this.beat%2?4200:2100,.025,.004,'square',at);
+   if(active && level>=6 && this.beat%2)this.tone(melody[this.beat%16]*2,.06,.009,'sine',at);
+   this.beat++;this.next+=step;
+  }
+ }
 }

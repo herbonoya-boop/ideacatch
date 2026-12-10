@@ -67,7 +67,7 @@ export class Game {
   spawnItem(type, delay = 0) {
     const level=difficultyForScore(this.peak,this.level);
     const fallFactor=level.minFall+this.rng()*(level.maxFall-level.minFall);
-    const speed=type==='petal'?150+this.level*20:Math.min(500,145*level.speed*fallFactor);
+    const speed=type==='petal'?150+Math.min(this.level,8)*20:Math.min(500,145*level.speed*fallFactor);
     let y=-22-speed*delay,arrival=(R.basketY-y)/speed;
     // Route every bulb after the previous arrival, rather than allowing faster
     // bulbs to overtake into an impossible simultaneous multi-lane catch.

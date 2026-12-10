@@ -10,19 +10,28 @@ export const R = {
 export const LEVELS = [
   {score:0,year:2026,speed:1,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,name:'새로운 출발',color:'#51ba83'},
   {score:1500,year:2027,speed:1.4,interval:1.25,bulb:.85,minFall:.72,maxFall:1.4,name:'변화의 시작',color:'#99bc5c'},
-  {score:4000,year:2029,speed:1.95,interval:1.2,bulb:.78,minFall:.65,maxFall:1.55,name:'디지털 도약',color:'#e5bb47'},
-  {score:8000,year:2030,speed:2.65,interval:1.15,bulb:.7,minFall:.62,maxFall:1.7,name:'미래를 연결하다',color:'#ee8d48'},
-  {score:14000,year:2032,speed:3.5,interval:1.1,bulb:.65,minFall:.6,maxFall:1.85,name:'무궁무진한 미래',color:'#e9656b'},
+  {score:4000,year:2028,speed:1.95,interval:1.2,bulb:.78,minFall:.65,maxFall:1.55,name:'디지털 도약',color:'#e5bb47'},
+  {score:8000,year:2029,speed:2.65,interval:1.15,bulb:.7,minFall:.62,maxFall:1.7,name:'미래를 연결하다',color:'#ee8d48'},
+  {score:14000,year:2030,speed:3.5,interval:1.1,bulb:.65,minFall:.6,maxFall:1.85,name:'빛으로 연결된 미래',color:'#e9656b'},
+  {score:18000,year:2031,speed:3.65,interval:1.06,bulb:.65,minFall:.6,maxFall:1.9,name:'새로운 가능성',color:'#be84e9'},
+  {score:22000,year:2032,speed:3.8,interval:1.02,bulb:.65,minFall:.6,maxFall:1.95,name:'동아 100년, 무궁무진한 미래',color:'#81d9ef'},
 ];
+export const FUTURE_YEAR_POINTS=8000;
 export const bonus = n => ({3:5,5:10,10:30,15:50}[n] || (n>=20 && n%5===0 ? 100 : 0));
-export const levelForScore = score => Math.max(0,LEVELS.findLastIndex(level=>score>=level.score));
-export const difficulty = level => LEVELS[Math.max(0,Math.min(4,level))];
+export const levelForScore = score => score>=R.journeyTarget?6+Math.floor((score-R.journeyTarget)/FUTURE_YEAR_POINTS):Math.max(0,LEVELS.findLastIndex(level=>score>=level.score));
+export function difficulty(level){
+  const index=Math.max(0,Math.floor(level));
+  if(index<LEVELS.length)return LEVELS[index];
+  const extra=index-6;
+  return {...LEVELS[6],score:R.journeyTarget+extra*FUTURE_YEAR_POINTS,year:2026+index,
+    speed:3.8+Math.min(1,extra*.08),interval:Math.max(.8,1.02-extra*.015),name:'그 너머의 미래',color:extra%2?'#c39aff':'#81d9ef'};
+}
 export function stageProgress(score,level=levelForScore(score),target=R.journeyTarget){
-  const start=difficulty(level).score,end=LEVELS[level+1]?.score??target;
+  const start=difficulty(level).score,end=difficulty(level+1).score;
   return Math.max(0,Math.min(1,(score-start)/(end-start)));
 }
 export function difficultyForScore(score,level=levelForScore(score)){
-  const base=difficulty(level),next=LEVELS[level+1];
+  const base=difficulty(level),next=difficulty(level+1);
   const progress=stageProgress(score,level);
   // Reach most of the next tier gradually; retain a small step-up at the transition.
   const blend=progress*.85;
@@ -37,7 +46,7 @@ export function difficultyForScore(score,level=levelForScore(score)){
 export const characterBasketY = id => R.basketY-(id==='mujin'?10:0);
 export function journeyProgress(score,target=R.journeyTarget) {
   const level=levelForScore(score);
-  const progress=(level+stageProgress(score,level,target))/LEVELS.length;
+  const progress=Math.min(1,(level+stageProgress(score,level,target))/6);
   return {progress,percent:Math.round(progress*100),year:difficulty(levelForScore(score)).year};
 }
 export function playerGeometry(game) {

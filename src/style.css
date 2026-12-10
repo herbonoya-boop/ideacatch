@@ -293,3 +293,6 @@ h2{letter-spacing:0}
 .life-petal img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #b85b7b40)}
 .life-petal.half img{clip-path:inset(0 50% 0 0)}
 #journey-marker img{display:block;width:100%;height:100%;object-fit:contain}
+.game-shell:is([data-mode=playing],[data-mode=countdown])[data-era=night] :is(#score,.hud-top>div:first-child>small,.journey-heading,#journey-label){color:#fff6e9;text-shadow:0 1px 4px #14243e}
+.game-shell[data-era=night] .journey-years{filter:brightness(1.7);text-shadow:0 1px 3px #14243e}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-years{font-size:8px}

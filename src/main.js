@@ -1,5 +1,5 @@
 import './style.css';
-import { R, LEVELS, difficulty, journeyProgress } from './config.js';
+import { R, difficulty, journeyProgress, stageProgress } from './config.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
 import { COMPANY_CLUSTERS, companyForKeyword, REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
 import { Game } from './engine.js';
@@ -82,7 +82,7 @@ function setCountdownNumber(value){
   if($('countdown').dataset.value===`${game.level}:${value}`)return;
   $('countdown').dataset.value=`${game.level}:${value}`;
   const stack=document.createElement('div');stack.className='countdown-stack';
-  const title=document.createElement('span');title.className='countdown-stage';title.textContent=`스테이지 ${game.level+1}!`;
+  const title=document.createElement('span');title.className='countdown-stage';title.textContent=`${difficulty(game.level).year}년 출발!`;
   const numeral=document.createElement('strong');numeral.className='countdown-number';numeral.textContent=value;
   stack.append(title,numeral);$('countdown').replaceChildren(stack);
 }
@@ -103,6 +103,7 @@ function sync() {
   $('fall-effect-status').textContent=effect?`${effect.color==='red'?`FEVER · 획득 점수 ×${boost}`:{blue:'낙하 감속',black:'낙하 정지'}[effect.color]} · ${Math.max(0,effect.until-game.time).toFixed(1)}초`:'';
   $('fall-effect-status').dataset.effect=effect?.color??'';
   document.querySelector('.game-shell').dataset.stage = game.level;
+  document.querySelector('.game-shell').dataset.era = game.level>=4?'night':game.level>=1?'sunset':'day';
   $('score').textContent = number(game.score);
   $('petal-lives').setAttribute('aria-label', `남은 꽃잎 ${game.lives}개`);
   $('life-count').textContent = `${game.lives} / ${R.lives}`;
@@ -117,11 +118,11 @@ function sync() {
     const path = $('journey-progress');
     path.style.strokeDashoffset = 100 * (1 - journey.progress);
     $('journey-marker').style.left = `${3.75+92.5*journey.progress}%`;
-    $('journey-label').textContent = journey.progress === 1 ? '2032년 도착!' : `${journey.year}년 · ${journey.percent}%`;
+    $('journey-label').textContent = journey.year>=2032 ? `${journey.year}년 · 미래는 계속!` : `${journey.year}년 · ${journey.percent}%`;
     $('journey-title').textContent = `2026년에서 2032년으로, 현재 ${journey.percent}% 진행`;
   }
-  const nextScore=LEVELS[game.level+1]?.score??R.journeyTarget;
-  $('level').textContent = `STAGE ${game.level + 1}/5 · ${number(nextScore)}점 목표`;
+  const next=difficulty(game.level+1);
+  $('level').textContent = `${difficulty(game.level).year}년 · ${next.year}년까지 ${number(Math.max(0,next.score-game.peak))}점`;
   $('combo').textContent = game.combo >= 2 ? `${game.combo} COMBO${game.combo >= 15 ? ' · FEVER' : ''}` : '';
   const focus=keywordProgress(game);
   const signature=focus?`${focus.index}:${game.keywordCounts[focus.index].map(count=>count>0?1:0).join('')}`:'empty';
@@ -165,7 +166,7 @@ function finish() {
     catch { storageOK = false; }
   }
   $('result-title').textContent = game.lives === 0 ? '잠깐 쉬어 가도 괜찮아요' : '멋지게 모았어요!';
-  $('result-name').textContent = `${characterNames[game.character]} · LV.${game.level + 1} ${difficulty(game.level).name} · ${game.time.toFixed(1)}초 도전`;
+  $('result-name').textContent = `${characterNames[game.character]} · ${difficulty(game.level).year}년 도착 · ${difficulty(game.level).name}`;
   $('final-score').textContent = number(game.score);
   $('caught').textContent = game.caught;
   $('max-combo').textContent = game.maxCombo;
@@ -177,6 +178,7 @@ function finish() {
   audio.effect('end');
 }
 function renderKeywordBoard(){
+  $('keyword-screen').querySelector('h2').innerHTML='동아 100년을 위한<br>아이디어 키워드';
   const letters=$('collected-letters');letters.replaceChildren();
   const clusterBodies=new Map();
   COMPANY_CLUSTERS.forEach(company=>{
@@ -287,7 +289,7 @@ function events() {
       ],{duration:1100,easing:'ease-out',fill:'forwards'});
       audio.effect('keyword');
     } else if (event.type === 'level') {
-      $('announcement').textContent = `스테이지 ${event.level + 1}!\n${difficulty(event.level).year} · SPEED UP!`;
+      $('announcement').textContent = `${difficulty(event.level).year}년 도착!\n미래를 향해, 계속!`;
       $('announcement').getAnimations().forEach(animation=>animation.cancel());
       if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('announcement').animate([
         {opacity:0,transform:'scale(.65) translateY(12px)'},
@@ -307,8 +309,9 @@ function events() {
 function showStageSummary(summary){
   $('keyword-toast').getAnimations().forEach(animation=>animation.cancel());$('keyword-toast').style.opacity='0';
   renderKeywordBoard();
-  $('letter-summary').prepend(`스테이지 ${summary.level+1} 완료 · 이번 단계 ${summary.keywords.length}개 완성 · `);
-  $('show-scoreboard').textContent=`스테이지 ${game.level+1} 시작 →`;
+  $('keyword-screen').querySelector('h2').textContent=`${difficulty(game.level).year}년 도착!`;
+  $('letter-summary').prepend(`${difficulty(game.level).year}년 도착! · ${difficulty(summary.level).year}년에 ${summary.keywords.length}개 완성 · `);
+  $('show-scoreboard').textContent=`${difficulty(game.level).year}년 출발 →`;
   setMode('stage-result');sync();$('show-scoreboard').focus({preventScroll:true});
 }
 function continueStage(){
@@ -392,7 +395,7 @@ function frame(ms) {
   const dt = last ? Math.min((ms - last) / 1000, .25) : 0;
   last = ms;
   if (!document.hidden) {
-    audio.tick(mode === 'playing',game.level);
+    audio.tick(mode === 'playing',game.level,stageProgress(game.peak,game.level));
     if (mode === 'countdown') {
       const before = Math.floor(count); count += dt;
       if (count >= 3) { setMode('playing'); accumulator = 0;$('announcement').textContent=''; audio.effect('level'); }
