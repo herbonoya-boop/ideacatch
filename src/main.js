@@ -179,12 +179,18 @@ function finish() {
   audio.effect('end');
 }
 function renderKeywordBoard(){
-  $('keyword-screen').querySelector('h2').innerHTML='100개의 아이디어로<br>동아의 미래를 완성해요';
-  $('keyword-screen').querySelector('.keyword-guide').textContent='밝은 조각은 완성한 아이디어 · 조각을 눌러 크게 확인해요';
+  $('keyword-screen').querySelector('h2').innerHTML='<span>100개의 아이디어로 동아의 미래를 완성해요</span>';
+  $('keyword-screen').querySelector('.keyword-guide').textContent='완성한 아이디어만 CI로 나타나요 · 조각을 눌러 크게 확인해요';
   renderPuzzle($('collected-letters'),game,(index,origin)=>openPuzzleKeyword($('keyword-detail'),game,index,origin));
   const litLetters=game.keywordCounts.flat().filter(count=>count>0).length;
   $('letter-summary').textContent=`CI 퍼즐 ${game.completedKeywords.length} / 100조각 완성 · ${litLetters}글자 수집 · +${game.keywordBonus}점`;
 }
+function fitKeywordHeading(){
+  const heading=$('keyword-screen').querySelector('h2'),text=heading.querySelector('span');
+  if(!text || $('keyword-screen').hidden)return;
+  text.style.transform=`scaleX(${Math.min(1,heading.clientWidth/Math.max(1,text.scrollWidth))})`;
+}
+new ResizeObserver(()=>requestAnimationFrame(fitKeywordHeading)).observe($('keyword-screen'));
 function showCompanyIdeas(company){
   $('company-title').textContent=`${company.name}의 미래 아이디어`;
   $('company-theme').textContent=company.theme;

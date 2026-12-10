@@ -12,7 +12,7 @@ test('100 keyword pieces cover the 10 by 10 board and have finite interlocking p
   assert.deepEqual([pieces[0].x,pieces[0].y,pieces[99].x,pieces[99].y],[0,0,900,900]);
   assert.throws(()=>puzzlePiece(-1),RangeError);assert.throws(()=>puzzlePiece(100),RangeError);
 });
-test('partial words stay dark until their keyword is fully completed',()=>{
+test('partial words do not unlock a visible piece until their keyword is fully completed',()=>{
   const game=new Game(1);assert.equal(puzzleState(game,0).complete,false);
   game.keywordCounts[0][0]=3;assert.equal(puzzleState(game,0).collected,1);assert.equal(puzzleState(game,0).complete,false);
   game.keywordCounts[0]=game.keywordCounts[0].map(()=>1);game.completedKeywords.push(0);
@@ -30,15 +30,17 @@ test('rendered pieces use the supplied CI and open exactly their own keyword wit
   try{
     const game=new Game(1);game.completedKeywords=[0,99];const container=new Node('div'),opened=[];
     renderPuzzle(container,game,index=>opened.push(index));
-    const board=container.children[0],defs=board.children[0],groups=board.children.slice(1);
-    assert.equal(groups.length,100);assert.equal(defs.children[0].attrs.href,CI_URL);assert.equal(CI_URL,'/assets/Ci.png');
-    assert.match(groups[0].attrs.class,/complete/);assert.doesNotMatch(groups[1].attrs.class,/complete/);
-    assert.equal(defs.children.length,101);
-    groups[0].events.click();groups[99].events.click();assert.deepEqual(opened,[0,99]);
+    const board=container.children[0],defs=board.children[0],groups=board.children.filter(node=>node.attrs.role==='button');
+    assert.equal(groups.length,2);assert.equal(defs.children[0].attrs.href,CI_URL);assert.equal(CI_URL,'/assets/Ci.png');
+    assert.ok(groups.every(group=>group.attrs.class==='puzzle-piece complete'));
+    assert.ok(groups.every(group=>group.children.every(node=>node.tag!=='text')));
+    assert.equal(board.children.at(-1).textContent,'무궁의 건강, 100년의 신뢰');
+    assert.equal(defs.children.length,3);
+    groups[0].events.click();groups[1].events.click();assert.deepEqual(opened,[0,99]);
     let prevented=0,stopped=0;const event={key:'ArrowRight',preventDefault(){prevented++;},stopPropagation(){stopped++;}};
     groups[0].events.keydown(event);assert.equal(groups[1].attrs.tabindex,'0');assert.equal(groups[0].attrs.tabindex,'-1');
-    groups[1].events.keydown({...event,code:'Space',repeat:false});assert.deepEqual(opened,[0,99,1]);
-    groups[1].events.keydown({...event,code:'Space',repeat:true});assert.deepEqual(opened,[0,99,1]);
+    groups[1].events.keydown({...event,code:'Space',repeat:false});assert.deepEqual(opened,[0,99,99]);
+    groups[1].events.keydown({...event,code:'Space',repeat:true});assert.deepEqual(opened,[0,99,99]);
     assert.equal(prevented,3);assert.equal(stopped,3);
   }finally{globalThis.document=previous;}
 });

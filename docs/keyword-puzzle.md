@@ -2,11 +2,16 @@
 
 The user-supplied public/assets/Ci.png is used without redrawing or editing the
 image. SVG clips divide it into 100 interlocking pieces on a 10×10 board, one
-piece per original keyword ID. Completed keywords show their original colors;
-all others remain dark and desaturated. Partial collection does not unlock a
-piece. Clicking any piece opens the full keyword, company, collected letters
-and business theme. Popup navigation can explore every keyword. Arrow keys
-move through puzzle pieces, Enter/Space opens a piece, Escape closes the dialog.
+piece per original keyword ID. Only completed keywords are rendered, in their
+original colors, with no checkmarks or number labels. Incomplete pieces are
+absent, including hit targets and keyboard stops. Partial collection does not
+unlock a piece. Clicking a completed piece opens the full keyword, company,
+collected letters and business theme. Popup navigation explores completed
+keywords only. Arrow keys move between visible pieces, Enter/Space opens a piece,
+Escape closes the dialog. The CI's aspect ratio is unchanged, with a separate
+gray bold wordmark beneath: 무궁의 건강, 100년의 신뢰.
+The heading is a single line in bold KERIS KEDU, 32px (28px on short displays),
+with horizontal fitting for narrow screens to prevent wrapping or clipping.
 Reduced-motion settings remove the popup scale animation.
 
 Life changes: five whole lives initially, one lost per miss or unprotected hazard

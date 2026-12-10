@@ -23,27 +23,35 @@ function svg(name,attrs={}){
 }
 export function renderPuzzle(container,game,open){
   container.replaceChildren();container.className='ci-puzzle';
-  const board=svg('svg',{viewBox:'-2 -2 1004 1004',role:'group','aria-label':'100개 사업 아이디어로 완성하는 동아 CI 퍼즐'});
+  const board=svg('svg',{viewBox:'-2 -2 1004 1180',role:'group','aria-label':'완성한 사업 아이디어로 나타나는 동아 CI 퍼즐'});
   const defs=svg('defs'),art=svg('image',{id:'puzzle-ci-art',href:CI_URL,x:0,y:0,width:1000,height:1000,preserveAspectRatio:'xMidYMid meet'});defs.append(art);board.append(defs);
-  const pieces=[];
+  const pieces=[],visibleIndices=[];
   KEYWORDS.forEach((keyword,index)=>{
     const {x,y,path}=puzzlePiece(index),state=puzzleState(game,index),company=companyForKeyword(index);
+    if(!state.complete)return;
     const clip=svg('clipPath',{id:`keyword-clip-${index}`,clipPathUnits:'userSpaceOnUse'});clip.append(svg('path',{d:path}));defs.append(clip);
-    const group=svg('g',{class:`puzzle-piece${state.complete?' complete':''}`,tabindex:index===0?0:-1,role:'button','aria-label':`${index+1}. ${company.name}, ${keyword}, ${state.complete?'완성':`${state.collected}/${state.total}글자 수집`}`,'aria-haspopup':'dialog'});
+    const group=svg('g',{class:'puzzle-piece complete',tabindex:pieces.length===0?0:-1,role:'button','aria-label':`${index+1}. ${company.name}, ${keyword}, 완성`,'aria-haspopup':'dialog'});
     group.append(svg('use',{href:'#puzzle-ci-art','clip-path':`url(#keyword-clip-${index})`,class:'puzzle-art'}));
     group.append(svg('path',{d:path,class:'puzzle-outline'}));
-    const label=svg('text',{x:x+50,y:y+57,'text-anchor':'middle','aria-hidden':'true'});label.textContent=state.complete?'✓':String(index+1).padStart(2,'0');group.append(label);
     const select=()=>open(index,group);
     group.addEventListener('click',select);
     group.addEventListener('focus',()=>pieces.forEach(piece=>piece.setAttribute('tabindex',piece===group?'0':'-1')));
     group.addEventListener('keydown',event=>{
       if(['Enter','Space'].includes(event.code)){event.preventDefault();event.stopPropagation();if(!event.repeat)select();return;}
       const moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-10,ArrowDown:10};
-      let next=event.key==='Home'?0:event.key==='End'?99:moves[event.key]!==undefined?Math.max(0,Math.min(99,index+moves[event.key])):null;
+      let next=event.key==='Home'?0:event.key==='End'?pieces.length-1:null;
+      if(moves[event.key]!==undefined){
+        const delta=moves[event.key],target=index+delta;
+        const candidates=visibleIndices.map((value,slot)=>({value,slot})).filter(item=>delta>0?item.value>index:item.value<index);
+        next=candidates.reduce((best,item)=>best===null || Math.abs(item.value-target)<Math.abs(visibleIndices[best]-target)?item.slot:best,null);
+        if(next===null)next=visibleIndices.indexOf(index);
+      }
       if(next!==null){event.preventDefault();event.stopPropagation();pieces[next].focus();}
     });
-    pieces.push(group);board.append(group);
+    pieces.push(group);visibleIndices.push(index);board.append(group);
   });
+  const wordmark=svg('text',{x:500,y:1120,'text-anchor':'middle',class:'ci-wordmark'});
+  wordmark.textContent='무궁의 건강, 100년의 신뢰';board.append(wordmark);
   container.append(board);
 }
 export function openPuzzleKeyword(dialog,game,index,origin){
@@ -60,10 +68,11 @@ export function openPuzzleKeyword(dialog,game,index,origin){
   }
   dialog.querySelector('[data-puzzle-theme]').textContent=company.theme;
   dialog.querySelector('[data-puzzle-progress]').textContent=`${state.collected} / ${state.total}글자 · ${state.complete?'CI 퍼즐 조각 활성화':'완성하면 이 조각에 색이 돌아와요'}`;
-  dialog.querySelector('[data-puzzle-prev]').disabled=index===0;
-  dialog.querySelector('[data-puzzle-next]').disabled=index===99;
-  dialog.querySelector('[data-puzzle-prev]').onclick=()=>openPuzzleKeyword(dialog,game,index-1);
-  dialog.querySelector('[data-puzzle-next]').onclick=()=>openPuzzleKeyword(dialog,game,index+1);
+  const completed=[...game.completedKeywords].sort((a,b)=>a-b),slot=completed.indexOf(index);
+  dialog.querySelector('[data-puzzle-prev]').disabled=slot<=0;
+  dialog.querySelector('[data-puzzle-next]').disabled=slot>=completed.length-1;
+  dialog.querySelector('[data-puzzle-prev]').onclick=()=>{if(slot>0)openPuzzleKeyword(dialog,game,completed[slot-1]);};
+  dialog.querySelector('[data-puzzle-next]').onclick=()=>{if(slot<completed.length-1)openPuzzleKeyword(dialog,game,completed[slot+1]);};
   if(!dialog.open)dialog.showModal();
   if(origin)dialog.onclose=()=>origin.focus();
   dialog.getAnimations().forEach(animation=>animation.cancel());

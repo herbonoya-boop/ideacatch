@@ -1,14 +1,14 @@
 /* A single source CI image, clipped into 100 interlocking pieces. */
 #keyword-screen{background:radial-gradient(ellipse at top,#3c4c66,#121e30);padding:18px 14px max(12px,env(safe-area-inset-bottom))}
+#keyword-screen h2{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;flex-shrink:0;overflow:hidden;font-family:'KERIS KEDU',sans-serif;font-size:32px;font-weight:900;font-synthesis:weight;line-height:1.4;letter-spacing:-.5px;color:#fff1de;text-shadow:0 2px 5px #101a3040}
+#keyword-screen h2>span{display:block;flex:none;white-space:nowrap;transform-origin:center}
 #keyword-screen #collected-letters.ci-puzzle{display:flex;align-items:center;justify-content:center;grid-template:none;gap:0;flex:1;min-height:0;max-height:none;padding:5px;overflow:hidden}
 .ci-puzzle>svg{display:block;width:100%;height:100%;min-height:0;overflow:visible;filter:drop-shadow(0 6px 15px #0005)}
 .puzzle-piece{cursor:pointer;outline:none}
-.puzzle-piece .puzzle-art{filter:grayscale(1) brightness(.22)}
-.puzzle-piece.complete .puzzle-art{filter:none}
+.puzzle-piece .puzzle-art{filter:none}
 .puzzle-outline{fill:transparent;stroke:#697488;stroke-width:1.5;stroke-linejoin:round;pointer-events:all}
 .puzzle-piece.complete .puzzle-outline{stroke:#e8b9ad;stroke-width:2}
-.puzzle-piece text{font:700 22px system-ui,sans-serif;fill:#bec9db;stroke:#172333;stroke-width:2;paint-order:stroke;pointer-events:none}
-.puzzle-piece.complete text{font-size:29px;fill:#6c413b;stroke:#fff;stroke-width:3}
+.ci-wordmark{font-family:'Malgun Gothic',system-ui,sans-serif;font-size:54px;font-weight:800;letter-spacing:2px;fill:#b8b9bd}
 .puzzle-piece:is(:hover,:focus-visible) .puzzle-outline{stroke:#ffe0a1;stroke-width:5;filter:drop-shadow(0 0 4px #fff7)}
 #keyword-screen .keyword-guide{font-size:11px;color:#d0d9e5;line-height:1.5}
 #keyword-screen #letter-summary{line-height:1.5;color:#f0dbbc}
@@ -28,4 +28,4 @@
 .puzzle-popup-nav button{flex:1;border:1px solid #526b88;background:#ffffff0c;color:#d8e7f7;border-radius:10px;font-size:11px;padding:12px 6px}
 .puzzle-popup-nav button:disabled{opacity:.3;cursor:default}
 #keyword-detail .primary{font-size:16px;padding:13px;margin-top:16px}
-@media(max-height:650px){#keyword-screen{padding:10px;gap:5px}#keyword-screen h2{font-size:17px}#keyword-screen .keyword-guide{font-size:10px;margin:0}#keyword-detail{padding:15px}#keyword-detail .puzzle-popup-company{margin-top:10px}#keyword-detail [data-puzzle-word]{font-size:25px;margin:8px 0}}
+@media(max-height:650px){#keyword-screen{padding:10px;gap:5px}#keyword-screen h2{font-size:28px}#keyword-screen .keyword-guide{font-size:10px;margin:0}#keyword-detail{padding:15px}#keyword-detail .puzzle-popup-company{margin-top:10px}#keyword-detail [data-puzzle-word]{font-size:25px;margin:8px 0}}
