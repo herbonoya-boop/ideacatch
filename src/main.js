@@ -86,7 +86,7 @@ function setCountdownNumber(value){
   const numeral=document.createElement('strong');numeral.className='countdown-number';numeral.textContent=value;
   stack.append(title,numeral);$('countdown').replaceChildren(stack);
 }
-const petalSvg = '<svg viewBox="0 0 34 36" aria-hidden="true"><path d="M17 33C12 26 1 22 2 12C3 3 13-1 23 4C34 10 28 26 17 33Z" fill="#e88cac" stroke="#c76992" stroke-width="1.2"/><path d="M17 30L16 9M17 25L9 16M17 22L24 13" fill="none" stroke="#ffc8d9" stroke-width="1.3" stroke-linecap="round"/></svg>';
+const petalSvg = '<img src="/assets/flower-sprite.png" alt="" aria-hidden="true">';
 const petals = Array.from({length:R.lives}, () => {
   const petal = document.createElement('span');
   petal.className = 'life-petal'; petal.innerHTML = petalSvg;

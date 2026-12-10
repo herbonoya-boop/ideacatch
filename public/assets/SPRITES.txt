@@ -1,0 +1,9 @@
+Source files copied without modification:
+flower.png: user-provided flower original.
+trash.png: user-provided trash bag original.
+
+Game assets: flower-sprite.png and trash-sprite.png.
+Created with the built-in image generation editor (background-extraction).
+Prompts: Remove only the plain white background, replace with transparent alpha;
+preserve the flower/bag silhouette, colors, lighting and details; no redesign,
+no added objects or text; centered full object game sprite.
