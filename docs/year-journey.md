@@ -4,7 +4,7 @@
 2029 at 8000, 2030 at 14000, 2031 at 18000, 2032 at 22000.
 Every additional 8000 points advances one more year. Lives, score and collected
 letters persist. A year transition changes the background immediately and shows
-a small arrival notification for 1.9 seconds. It does not stop play, reset falling
+a centered arrival notification for 1.9 seconds. It does not stop play, reset falling
 items, move the player, cancel effects or open a keyword board/countdown.
 The game ends only when lives are exhausted. Rendering and tempo are bounded
 even when the year continues indefinitely.

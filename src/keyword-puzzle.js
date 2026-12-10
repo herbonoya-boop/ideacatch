@@ -1,5 +1,6 @@
 import {KEYWORDS,isKeywordLetter} from './keywords.js';
 import {companyForKeyword} from './company-clusters.js';
+import {IDEA_DESCRIPTIONS} from './idea-descriptions.js';
 const NS='http://www.w3.org/2000/svg';
 export const CI_URL='/assets/Ci.png';
 export function puzzlePiece(index){
@@ -67,7 +68,7 @@ export function openPuzzleKeyword(dialog,game,index,origin){
     title.append(glyph);
   }
   dialog.querySelector('[data-puzzle-theme]').textContent=company.theme;
-  dialog.querySelector('[data-puzzle-progress]').textContent=`${state.collected} / ${state.total}글자 · ${state.complete?'CI 퍼즐 조각 활성화':'완성하면 이 조각에 색이 돌아와요'}`;
+  dialog.querySelector('[data-puzzle-description]').textContent=IDEA_DESCRIPTIONS[index];
   const completed=[...game.completedKeywords].sort((a,b)=>a-b),slot=completed.indexOf(index);
   dialog.querySelector('[data-puzzle-prev]').disabled=slot<=0;
   dialog.querySelector('[data-puzzle-next]').disabled=slot>=completed.length-1;

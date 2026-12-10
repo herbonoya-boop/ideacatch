@@ -6,7 +6,9 @@ piece per original keyword ID. Only completed keywords are rendered, in their
 original colors, with no checkmarks or number labels. Incomplete pieces are
 absent, including hit targets and keyboard stops. Partial collection does not
 unlock a piece. Clicking a completed piece opens the full keyword, company,
-collected letters and business theme. Popup navigation explores completed
+collected-letter highlights, business theme and a keyword-specific short
+explanation from src/idea-descriptions.js. The letter-count/activation line and
+the former disclaimer paragraph are removed. Popup navigation explores completed
 keywords only. Arrow keys move between visible pieces, Enter/Space opens a piece,
 Escape closes the dialog. The CI's aspect ratio is unchanged, with a separate
 gray bold wordmark beneath: 무궁의 건강, 100년의 신뢰.

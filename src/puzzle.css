@@ -22,8 +22,7 @@
 #keyword-detail .gathered{color:#ffe0a3;text-shadow:0 0 12px #ffd88150}
 #keyword-detail .uncollected{color:#c3cbd7}
 #keyword-detail .puzzle-popup-theme{font-size:12px;color:#b3c7dd;margin:8px 0}
-#keyword-detail .puzzle-popup-progress{font-size:12px;color:#ffe1b4;line-height:1.6}
-#keyword-detail .puzzle-popup-note{font-size:10px;color:#9fb1c8;line-height:1.6;margin:18px 0}
+#keyword-detail .puzzle-popup-description{font-size:16px;color:#ecf2fb;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;margin:14px 0;padding:14px 12px;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff20;text-align:left}
 .puzzle-popup-nav{display:flex;gap:8px}
 .puzzle-popup-nav button{flex:1;border:1px solid #526b88;background:#ffffff0c;color:#d8e7f7;border-radius:10px;font-size:11px;padding:12px 6px}
 .puzzle-popup-nav button:disabled{opacity:.3;cursor:default}
