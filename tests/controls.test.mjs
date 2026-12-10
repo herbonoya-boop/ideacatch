@@ -4,6 +4,19 @@ import { Game } from '../src/engine.js';
 import { LaneControl } from '../src/controls.js';
 import { R, LANES } from '../src/config.js';
 
+test('space jumps with either diagonal key order and a held key cannot jump again after landing',()=>{
+  for(const first of ['Space','ArrowLeft']){
+    const game=new Game(1),control=new LaneControl(game);game.spawn=999;
+    control.keyDown(first,false,0);control.keyDown(first==='Space'?'ArrowLeft':'Space',false,20);
+    assert.equal(game.lane,1);assert.equal(game.jumpUntil,R.jumpDuration);
+    for(let n=0;n<30;n++)game.update();
+    control.keyDown('Space',true,500);control.keyDown('Space',false,510);
+    assert.equal(game.jumpUntil,R.jumpDuration);
+    control.keyUp('Space');control.keyDown('Space',false,600);
+    assert.ok(game.jumpUntil>game.time);
+  }
+});
+
 test('on-screen buttons double-tap into a visibly faster slide', () => {
   const game = new Game(1), control = new LaneControl(game);
   control.button(1, 0);
@@ -58,7 +71,7 @@ test('two same-direction taps within the window dash two lanes total', () => {
 });
 test('hold, slow taps, opposite directions and space do not trigger a dash', () => {
   const game = new Game(1), control = new LaneControl(game);
-  assert.equal(control.keyDown('Space'), false);
+  assert.equal(control.keyDown('Unassigned'), false);
   control.keyDown('ArrowRight', false, 0);
   control.keyDown('ArrowRight', true, 20);
   assert.equal(game.lane, 3);

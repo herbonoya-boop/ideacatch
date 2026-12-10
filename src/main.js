@@ -352,7 +352,23 @@ for (const [id, direction] of [['move-left', -1], ['move-right', 1]]) {
 const jumpButton=$('move-jump');
 const jump=()=>{if(mode==='playing' && stagePause<=0)controls.jump();};
 clearPointerStates.push(bindPress(jumpButton,jump));
+let spaceHeld=false;
 window.addEventListener('keydown', event => {
+  if(event.code==='Space' || event.key===' '){
+    if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    const dialog=document.querySelector('dialog[open]');
+    if(dialog && dialog!==$('quick-start'))return;
+    event.preventDefault();
+    if(event.repeat || spaceHeld)return;
+    spaceHeld=true;
+    if(dialog===$('quick-start'))$('confirm-start').click();
+    else if(mode==='intro')showQuickStart();
+    else if(mode==='stage-result')continueStage();
+    else if(mode==='keywords')setMode('result');
+    else if(mode==='result')showQuickStart();
+    else if(mode==='playing' && stagePause<=0)controls.keyDown('Space');
+    return;
+  }
   if (mode === 'intro' && !$('instructions').open && !$('quick-start').open && ['ArrowLeft','ArrowRight'].includes(event.code)) {
     event.preventDefault();
     if (!event.repeat) selectCharacter(event.code === 'ArrowLeft' ? 'mugung' : 'mujin');
@@ -361,10 +377,11 @@ window.addEventListener('keydown', event => {
   if (mode === 'playing' && stagePause <= 0 && controls.keyDown(event.code || event.key, event.repeat)) event.preventDefault();
 });
 window.addEventListener('keyup', event => {
+  if(event.code==='Space' || event.key===' '){spaceHeld=false;event.preventDefault();controls.keyUp('Space');}
   controls.keyUp(event.code || event.key);
 
 });
-window.addEventListener('blur', () => {controls.reset();clearPointerStates.forEach(clear=>clear());});
+window.addEventListener('blur', () => {spaceHeld=false;controls.reset();clearPointerStates.forEach(clear=>clear());});
 // Only local practice pauses while hidden; official sessions need server-time rules.
 document.addEventListener('visibilitychange', () => {
   last = 0; accumulator = 0; controls.reset();
