@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { Renderer, STAGE_THEMES } from '../src/render.js';
 import { R } from '../src/config.js';
 
-test('time-stop pickups and their catch animation route to the timer instead of a star',()=>{
-  const calls=[];
-  const renderer={timer:(item,time)=>calls.push([item,time]),star:()=>assert.fail('time-stop should not draw a star')};
-  const item={type:'bulb',bulbColor:'black',x:20,y:100};
-  Renderer.prototype.bulb.call(renderer,item,3);
-  assert.deepEqual(calls,[[item,3]]);
+test('red and blue pickups render as stars',()=>{
+  const calls=[],renderer={star:(item,time)=>calls.push([item,time])};
+  for(const bulbColor of ['red','blue']){
+    const item={type:'bulb',bulbColor,x:20,y:100};Renderer.prototype.bulb.call(renderer,item,3);
+    assert.deepEqual(calls.at(-1),[item,3]);
+  }
 });
 
 test('triple tap uses prone head-first artwork mirrored into the travel direction',()=>{

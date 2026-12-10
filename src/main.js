@@ -1,7 +1,9 @@
 import './style.css';
+import './puzzle.css';
 import { R, difficulty, journeyProgress, stageProgress } from './config.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
-import { COMPANY_CLUSTERS, companyForKeyword, REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
+import {companyForKeyword} from './company-clusters.js';
+import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
 import { Game } from './engine.js';
 import { Renderer } from './render.js';
 import { Audio } from './audio.js';
@@ -100,7 +102,7 @@ function sync() {
   const boost=game.scoreMultiplier();
   $('score-multiplier').hidden=boost===1;$('score-multiplier').textContent=`×${boost}`;
   document.querySelector('.game-shell').dataset.redBoost=boost>1?'active':'';
-  $('fall-effect-status').textContent=effect?`${effect.color==='red'?`FEVER · 획득 점수 ×${boost}`:{blue:'낙하 감속',black:'낙하 정지'}[effect.color]} · ${Math.max(0,effect.until-game.time).toFixed(1)}초`:'';
+  $('fall-effect-status').textContent=effect?`${effect.color==='red'?`FEVER · 획득 점수 ×${boost}`:{blue:'낙하 감속'}[effect.color]} · ${Math.max(0,effect.until-game.time).toFixed(1)}초`:'';
   $('fall-effect-status').dataset.effect=effect?.color??'';
   document.querySelector('.game-shell').dataset.stage = game.level;
   document.querySelector('.game-shell').dataset.era = game.level>=4?'night':game.level>=1?'sunset':'day';
@@ -110,7 +112,6 @@ function sync() {
   petals.forEach((petal,index) => {
     const remaining=game.lives-index;
     petal.classList.toggle('lost',remaining<=0);
-    petal.classList.toggle('half',remaining>0 && remaining<1);
   });
   if (lastJourneyScore !== game.peak) {
     lastJourneyScore = game.peak;
@@ -178,42 +179,11 @@ function finish() {
   audio.effect('end');
 }
 function renderKeywordBoard(){
-  $('keyword-screen').querySelector('h2').innerHTML='동아 100년을 위한<br>아이디어 키워드';
-  const letters=$('collected-letters');letters.replaceChildren();
-  const clusterBodies=new Map();
-  COMPANY_CLUSTERS.forEach(company=>{
-    const card=document.createElement('section');card.className='company-cluster';card.style.setProperty('--company-color',company.color);
-    const heading=document.createElement('button');heading.type='button';heading.className='company-heading';heading.textContent=company.name;
-    heading.setAttribute('aria-label',`${company.name} 미래 아이디어 자세히 보기`);
-    heading.onclick=()=>showCompanyIdeas(company);card.append(heading);
-    const theme=document.createElement('p');theme.className='company-theme';theme.textContent=company.theme;card.append(theme);
-    const progress=document.createElement('small');progress.className='company-progress';
-    progress.textContent=`${company.indices.filter(index=>game.completedKeywords.includes(index)).length} / ${company.indices.length} 완성`;card.append(progress);
-    const body=document.createElement('div');body.className='company-words';card.append(body);
-    clusterBodies.set(company.id,body);letters.append(card);
-  });
-  KEYWORDS.forEach((keyword,keywordIndex)=>{
-    if(!REPRESENTATIVE_KEYWORD_INDICES.includes(keywordIndex))return;
-    const row=document.createElement('div');row.className=`keyword-row${game.completedKeywords.includes(keywordIndex)?' complete':''}`;
-    const number=document.createElement('small');number.textContent=String(keywordIndex+1).padStart(3,'0');row.append(number);
-    const word=document.createElement('div');word.className='keyword-word';
-    let index=0;
-    for(const letter of keyword){
-      const tile=document.createElement('span');
-      if(!isKeywordLetter(letter)){tile.className='keyword-punctuation';tile.textContent=letter;}
-      else{
-        const count=game.keywordCounts[keywordIndex][index++];
-        tile.className=`keyword-letter${count?' lit':''}`;tile.textContent=letter;
-        tile.setAttribute('aria-label',`${letter} ${count?'획득':'미획득'}`);
-        tile.style.setProperty('--letter-delay',`${Math.min(index*35,300)}ms`);
-      }
-      word.append(tile);
-    }
-    row.append(word);clusterBodies.get(companyForKeyword(keywordIndex).id).append(row);
-  });
-  const litKeywords=game.keywordCounts.filter(counts=>counts.some(count=>count>0)).length;
+  $('keyword-screen').querySelector('h2').innerHTML='100개의 아이디어로<br>동아의 미래를 완성해요';
+  $('keyword-screen').querySelector('.keyword-guide').textContent='밝은 조각은 완성한 아이디어 · 조각을 눌러 크게 확인해요';
+  renderPuzzle($('collected-letters'),game,(index,origin)=>openPuzzleKeyword($('keyword-detail'),game,index,origin));
   const litLetters=game.keywordCounts.flat().filter(count=>count>0).length;
-  $('letter-summary').textContent=`${litKeywords}개 키워드 · ${litLetters}글자 점등 · ${game.completedKeywords.length}개 완성 (+${game.keywordBonus}점)`;
+  $('letter-summary').textContent=`CI 퍼즐 ${game.completedKeywords.length} / 100조각 완성 · ${litLetters}글자 수집 · +${game.keywordBonus}점`;
 }
 function showCompanyIdeas(company){
   $('company-title').textContent=`${company.name}의 미래 아이디어`;
@@ -266,8 +236,8 @@ function events() {
         continue;
       }
       comboPopup({combo:game.combo,extra:0});
-      popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!',black:'시간 멈춰!'}[event.color];
-      popup.querySelector('span').textContent=`${event.color==='black'?1:2}초 동안 적용`;audio.effect('effect');
+      popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!'}[event.color];
+      popup.querySelector('span').textContent='2초 동안 적용';audio.effect('effect');
     } else if(event.type==='dodge'){
       renderer.dodge(event);audio.effect('dodge');
     } else if(event.type==='heal'){

@@ -1,7 +1,7 @@
 ﻿import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../src/render.js', import.meta.url), 'utf8');
-const urls = [...source.matchAll(/loadImage\(['"]([^'"]+)['"]\)/g)].map(match => match[1]);
+const urls = [...source.matchAll(/loadImage\(['"]([^'"]+)['"]\)/g)].map(match => match[1]).concat('/assets/Ci.png');
 if (!urls.length) throw new Error('No game image assets found in renderer');
 const pngSignature = Buffer.from([137,80,78,71,13,10,26,10]);
 for (const path of urls) {

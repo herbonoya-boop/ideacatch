@@ -58,7 +58,7 @@ export class Game {
   }
   fallMultiplier(){
     if(!this.fallEffect || this.time>=this.fallEffect.until)return 1;
-    return {red:1.35,blue:.6,black:0}[this.fallEffect.color]??1;
+    return {red:1.35,blue:.6}[this.fallEffect.color]??1;
   }
   scoreMultiplier(){
     return this.fallEffect?.color==='red' && this.time<this.fallEffect.until?Math.min(R.maxRedMultiplier,this.fallEffect.scoreMultiplier??2):1;
@@ -90,7 +90,7 @@ export class Game {
     y=R.basketY-arrival*speed;
     const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
     const roll=this.rng();
-    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.1?'red':roll<.2?'blue':roll<.27 && this.level>=2?'black':'yellow';
+    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.27?'blue':'yellow';
     let keywordIndex=null,letterIndex=null;
     if(bulbColor==='yellow' || rainbow){
       this.keywordPool=this.keywordPool.filter(index=>!this.completedKeywords.includes(index));
@@ -132,9 +132,9 @@ export class Game {
       return;
     }
     if (item.type === 'bulb') {
-      if(['red','blue','black'].includes(item.bulbColor)){
+      if(['red','blue'].includes(item.bulbColor)){
         const boost=item.bulbColor==='red'?Math.min(R.maxRedMultiplier,this.scoreMultiplier()*2):1;
-        this.fallEffect={color:item.bulbColor,until:this.time+(item.bulbColor==='black'?1:2),scoreMultiplier:boost};
+        this.fallEffect={color:item.bulbColor,until:this.time+2,scoreMultiplier:boost};
       }
       const multiplier=this.scoreMultiplier();
       const duplicate=!item.rainbow && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]>0?5:0;
@@ -147,7 +147,7 @@ export class Game {
       this.score += points; this.bonus += extra;this.duplicateBonus+=duplicate;this.riskBonus+=(10+extra+duplicate)*(multiplier-1); this.caught++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate,multiplier,needed:!duplicate,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
-      if(['red','blue','black'].includes(item.bulbColor)){
+      if(['red','blue'].includes(item.bulbColor)){
         this.events.push({type:'fallEffect',color:item.bulbColor,multiplier});
       }
       if(this.keywordCounts[item.keywordIndex]?.every(count=>count>0) && !this.completedKeywords.includes(item.keywordIndex)){
@@ -229,7 +229,7 @@ export class Game {
         item.dodgeShown=true;
         this.events.push({type:'dodge',x:this.x,y:R.footY-95,sweep:item.dodgeSweep});
       }
-      const idea=item.type==='bulb' && !['red','blue','black'].includes(item.bulbColor);
+      const idea=item.type==='bulb' && !['red','blue'].includes(item.bulbColor);
       if (idea && item.y >= R.footY+12) {
         this.losePetal('miss',item,10,R.footY+12);
         return false;

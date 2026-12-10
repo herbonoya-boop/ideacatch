@@ -1,0 +1,31 @@
+/* A single source CI image, clipped into 100 interlocking pieces. */
+#keyword-screen{background:radial-gradient(ellipse at top,#3c4c66,#121e30);padding:18px 14px max(12px,env(safe-area-inset-bottom))}
+#keyword-screen #collected-letters.ci-puzzle{display:flex;align-items:center;justify-content:center;grid-template:none;gap:0;flex:1;min-height:0;max-height:none;padding:5px;overflow:hidden}
+.ci-puzzle>svg{display:block;width:100%;height:100%;min-height:0;overflow:visible;filter:drop-shadow(0 6px 15px #0005)}
+.puzzle-piece{cursor:pointer;outline:none}
+.puzzle-piece .puzzle-art{filter:grayscale(1) brightness(.22)}
+.puzzle-piece.complete .puzzle-art{filter:none}
+.puzzle-outline{fill:transparent;stroke:#697488;stroke-width:1.5;stroke-linejoin:round;pointer-events:all}
+.puzzle-piece.complete .puzzle-outline{stroke:#e8b9ad;stroke-width:2}
+.puzzle-piece text{font:700 22px system-ui,sans-serif;fill:#bec9db;stroke:#172333;stroke-width:2;paint-order:stroke;pointer-events:none}
+.puzzle-piece.complete text{font-size:29px;fill:#6c413b;stroke:#fff;stroke-width:3}
+.puzzle-piece:is(:hover,:focus-visible) .puzzle-outline{stroke:#ffe0a1;stroke-width:5;filter:drop-shadow(0 0 4px #fff7)}
+#keyword-screen .keyword-guide{font-size:11px;color:#d0d9e5;line-height:1.5}
+#keyword-screen #letter-summary{line-height:1.5;color:#f0dbbc}
+#keyword-detail{width:min(490px,calc(100vw - 28px));padding:22px;background:linear-gradient(145deg,#263c54,#17263e);border:1px solid #92a6bc;color:#ecf3ff;text-align:center;max-height:92svh}
+#keyword-detail::backdrop{background:#0b1829bf;backdrop-filter:blur(7px)}
+.puzzle-popup-top{display:flex;justify-content:space-between;align-items:center;font:700 10px system-ui;letter-spacing:2px;color:#b1c4dd}
+.puzzle-close{width:36px;height:36px;border-radius:50%;background:#ffffff14;color:#fff;font-size:25px;line-height:1}
+#keyword-detail .puzzle-popup-company{font-size:16px;font-weight:900;margin:18px 0 8px}
+#keyword-detail .puzzle-popup-status{font-size:11px;color:#c8d5e6;margin:0}
+#keyword-detail [data-puzzle-word]{font-family:'KERIS KEDU',sans-serif;font-size:clamp(25px,6vw,36px);line-height:1.55;letter-spacing:0;margin:15px 0;word-break:keep-all;overflow-wrap:anywhere;color:#c3cbd7}
+#keyword-detail .gathered{color:#ffe0a3;text-shadow:0 0 12px #ffd88150}
+#keyword-detail .uncollected{color:#c3cbd7}
+#keyword-detail .puzzle-popup-theme{font-size:12px;color:#b3c7dd;margin:8px 0}
+#keyword-detail .puzzle-popup-progress{font-size:12px;color:#ffe1b4;line-height:1.6}
+#keyword-detail .puzzle-popup-note{font-size:10px;color:#9fb1c8;line-height:1.6;margin:18px 0}
+.puzzle-popup-nav{display:flex;gap:8px}
+.puzzle-popup-nav button{flex:1;border:1px solid #526b88;background:#ffffff0c;color:#d8e7f7;border-radius:10px;font-size:11px;padding:12px 6px}
+.puzzle-popup-nav button:disabled{opacity:.3;cursor:default}
+#keyword-detail .primary{font-size:16px;padding:13px;margin-top:16px}
+@media(max-height:650px){#keyword-screen{padding:10px;gap:5px}#keyword-screen h2{font-size:17px}#keyword-screen .keyword-guide{font-size:10px;margin:0}#keyword-detail{padding:15px}#keyword-detail .puzzle-popup-company{margin-top:10px}#keyword-detail [data-puzzle-word]{font-size:25px;margin:8px 0}}

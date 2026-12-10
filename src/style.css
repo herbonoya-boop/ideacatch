@@ -139,7 +139,6 @@ h2{letter-spacing:0}
 #journey-marker::after{display:none}
 #journey-marker svg{display:block;width:100%;height:100%}
 .game-shell[data-mode=countdown] #announcement{top:34%;font-size:26px;opacity:1}
-.life-petal.half svg{clip-path:inset(0 50% 0 0)}
 .rules-list h3{font-size:15px;color:#4c7556;margin:20px 0 8px}
 .rules-list ul{margin:0;padding-left:19px;font-size:12px;line-height:1.7;color:#66745e}
 .rules-list li{margin:5px 0;padding-left:2px}
@@ -287,11 +286,7 @@ h2{letter-spacing:0}
 /* Stage breaks reuse the final company keyword board at the same size. */
 .game-shell[data-mode=stage-result]{width:min(100vw,1100px);height:100svh;min-height:0;margin:0;border:0;border-radius:0}
 .game-shell[data-mode=stage-result] #letter-summary{line-height:1.5}
-.bulb-legend i[data-color=black]{clip-path:none;border-radius:50%;background:#f2f8ff;border:3px solid #34455e;width:16px;height:16px;overflow:visible}
-.bulb-legend i[data-color=black]::before{content:'';position:absolute;width:6px;height:3px;left:2px;top:-6px;background:#71839d;border-radius:1px}
-.bulb-legend i[data-color=black]::after{display:block!important;width:4px;height:5px;left:4px;top:1px;bottom:auto;background:none;border-left:1.5px solid #354c70;border-bottom:1.5px solid #354c70;border-radius:0}
 .life-petal img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 1px 1px #b85b7b40)}
-.life-petal.half img{clip-path:inset(0 50% 0 0)}
 #journey-marker img{display:block;width:100%;height:100%;object-fit:contain}
 .game-shell:is([data-mode=playing],[data-mode=countdown])[data-era=night] :is(#score,.hud-top>div:first-child>small,.journey-heading,#journey-label){color:#fff6e9;text-shadow:0 1px 4px #14243e}
 .game-shell[data-era=night] .journey-years{filter:brightness(1.7);text-shadow:0 1px 3px #14243e}

@@ -104,7 +104,7 @@ test('falling speeds vary within each stage and final stage is dramatically fast
   assert.ok(Math.max(...last)<=500);
 });
 
-test('ten missed bulbs remove five petals in halves and end the run once',()=>{
+test('five missed bulbs remove five whole lives and end the run once',()=>{
   const game=new Game(1);game.spawn=999;
   assert.equal(game.lives,5);
   for(let remaining=R.lives-R.damage;remaining>=0;remaining-=R.damage){
@@ -119,11 +119,11 @@ test('ten missed bulbs remove five petals in halves and end the run once',()=>{
   assert.equal(new Game(1).lives,5);
 });
 test('both hazard kinds cost one petal with protection while misses still cost a petal',()=>{
-  const game=new Game(1);game.spawn=999;game.lives=1.5;
-  game.collect({type:'poop',x:game.x});assert.equal(game.lives,1);
-  game.collect({type:'trash',x:game.x});assert.equal(game.lives,1);
+  const game=new Game(1);game.spawn=999;game.lives=3;
+  game.collect({type:'poop',x:game.x});assert.equal(game.lives,2);
+  game.collect({type:'trash',x:game.x});assert.equal(game.lives,2);
   game.items=[{type:'bulb',x:0,y:R.height+21,speed:145}];
-  game.update();assert.equal(game.lives,.5);
+  game.update();assert.equal(game.lives,1);
   game.time=.7;game.collect({type:'trash',x:game.x});
   assert.equal(game.lives,0);assert.equal(game.done,true);
 });
@@ -156,7 +156,7 @@ test('hazards leave at least three lanes open in the same landing window',()=>{
 });
 test('late-stage routes vary across lanes with travel time and a bounded pending queue',()=>{
   for(const level of [2,3,4])for(const seed of [1,17,42,99]){
-    const game=new Game(seed);game.level=level;game.peak=LEVELS[level].score;
+    const game=new Game(seed);game.level=level;game.peak=difficulty(level).score;
     for(let n=0;n<50;n++)game.spawnItem('bulb',n%3*.32);
     const bulbs=game.items.filter(item=>item.type==='bulb');
     assert.ok(bulbs.length>=5 && bulbs.length<20);
@@ -228,25 +228,17 @@ test('red and blue bulbs change falling speed for two seconds and replace each o
   for(let n=0;n<122;n++)game.update();assert.equal(game.fallMultiplier(),1);
   assert.ok(game.keywordCounts.flat().every(count=>count===0));
 });
-test('black bulbs freeze items and new spawns but allow character movement',()=>{
-  const game=new Game(1);game.spawn=0;game.items=[{type:'poop',x:0,y:100,speed:100}];
-  game.collect({type:'bulb',bulbColor:'black',x:game.x});game.shift(1);game.update();
-  assert.equal(game.items[0].y,100);assert.equal(game.items.length,1);assert.ok(game.x>187.5);
-  assert.equal(game.fallMultiplier(),0);
-  for(let n=0;n<122;n++)game.update();assert.equal(game.fallMultiplier(),1);assert.ok(game.items[0].y>100);
-  game.restartStage();assert.equal(game.fallEffect,null);
-});
-test('all five bulb colors actually spawn and effect bulbs contain no keyword letter',()=>{
+test('all four pickup colors actually spawn and effect bulbs contain no keyword letter',()=>{
   const game=new Game(42),colors=new Set();game.level=2;game.peak=LEVELS[2].score;
   for(let n=0;n<200;n++){
     game.items=[];game.spawnItem('bulb');const item=game.items[0];colors.add(item.bulbColor);
-    if(['red','blue','black'].includes(item.bulbColor)){assert.equal(item.keywordIndex,null);assert.equal(item.letter,'');}
+    if(['red','blue'].includes(item.bulbColor)){assert.equal(item.keywordIndex,null);assert.equal(item.letter,'');}
   }
-  assert.deepEqual([...colors].sort(),['black','blue','rainbow','red','yellow']);
+  assert.deepEqual([...colors].sort(),['blue','rainbow','red','yellow']);
 });
-test('black bulbs are excluded from stages one and two',()=>{
-  for(const level of [0,1]){
-    const game=new Game(42);game.level=level;game.peak=LEVELS[level].score;
+test('removed timer never spawns in any era',()=>{
+  for(const level of [0,1,2,4,6,7,15]){
+    const game=new Game(42);game.level=level;game.peak=difficulty(level).score;
     for(let n=0;n<300;n++){
       game.items=[];game.spawnItem('bulb');assert.notEqual(game.items[0].bulbColor,'black');
     }
@@ -268,11 +260,12 @@ test('recovery petals spawn only when damaged and are spaced out',()=>{
   game.lives=2;game.update();assert.equal(game.items.filter(item=>item.type==='petal').length,1);
   game.items=[];game.update();assert.equal(game.items.length,0);
 });
-test('healing adds a full petal to fractional lives and clamps at five',()=>{
-  const game=new Game(1);game.lives=1.5;
-  game.collect({type:'petal',x:game.x});assert.equal(game.lives,2.5);
-  game.lives=4.5;game.collect({type:'petal',x:game.x});assert.equal(game.lives,5);
+test('healing restores one whole lost life and clamps at five',()=>{
+  const game=new Game(1);game.losePetal('miss',{x:0});assert.equal(game.lives,4);
+  game.collect({type:'petal',x:game.x});assert.equal(game.lives,5);
+  game.collect({type:'petal',x:game.x});assert.equal(game.lives,5);
 });
+
 test('sliding away from a nearby hazard emits one dodge popup after it clears the body',()=>{
   for(const type of ['poop','trash']){
     const game=new Game(1);game.spawn=999;
