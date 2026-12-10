@@ -283,3 +283,7 @@ h2{letter-spacing:0}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) #combo{font-size:13px;line-height:18px;min-height:18px;margin-top:2px}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) #score-multiplier{position:static;display:inline-block;vertical-align:middle;font-size:10px;margin:0 3px 0 0;padding:1px 3px}
 @media(max-width:350px){.game-shell:is([data-mode=playing],[data-mode=countdown]) .life-petal{width:16px}.game-shell:is([data-mode=playing],[data-mode=countdown]) #score{font-size:22px}.game-shell:is([data-mode=playing],[data-mode=countdown]) #life-count{display:none}}
+
+/* Stage breaks reuse the final company keyword board at the same size. */
+.game-shell[data-mode=stage-result]{width:min(100vw,1100px);height:100svh;min-height:0;margin:0;border:0;border-radius:0}
+.game-shell[data-mode=stage-result] #letter-summary{line-height:1.5}

@@ -56,9 +56,8 @@ function setMode(value) {
   $('intro').hidden = mode !== 'intro';
   $('hud').hidden = !['playing', 'countdown'].includes(mode);
   $('result').hidden = mode !== 'result';
-  $('keyword-screen').hidden = mode !== 'keywords';
+  $('keyword-screen').hidden = !['keywords','stage-result'].includes(mode);
   $('countdown').hidden = mode !== 'countdown';
-  $('stage-summary').hidden=mode!=='stage-result';
   document.querySelector('footer').hidden = ['playing','countdown','keywords','stage-result'].includes(mode);
 }
 function begin() {
@@ -156,6 +155,28 @@ function finish() {
   });
   $('rank-note').textContent=board.me?.rank>100?'이번 기록은 TOP 100 밖입니다. 내 순위는 위에 표시됩니다.':'이 브라우저의 최근 5,000개 연습 기록 기준입니다.';
   if(!board.saved)$('rank-note').textContent+=' 기록 저장을 사용할 수 없어 이번 순위는 일시적으로 표시됩니다.';
+  renderKeywordBoard();
+  $('show-scoreboard').textContent='스코어보드 보기 →';
+  setMode('keywords'); controls.reset();
+  const record = game.score > best;
+  if (record) {
+    best = game.score;
+    try { localStorage.setItem('idea-catch:practice-best', String(best)); }
+    catch { storageOK = false; }
+  }
+  $('result-title').textContent = game.lives === 0 ? '잠깐 쉬어 가도 괜찮아요' : '멋지게 모았어요!';
+  $('result-name').textContent = `${characterNames[game.character]} · LV.${game.level + 1} ${difficulty(game.level).name} · ${game.time.toFixed(1)}초 도전`;
+  $('final-score').textContent = number(game.score);
+  $('caught').textContent = game.caught;
+  $('max-combo').textContent = game.maxCombo;
+  $('bonus').textContent = number(game.bonus);
+  $('keyword-bonus').textContent = `키워드 ${game.completedKeywords.length}개 완성 · +${number(game.keywordBonus)}점`;
+  $('extra-bonus').textContent=`중복 글자 +${number(game.duplicateBonus)}점 · 빨강 추가 +${number(game.riskBonus)}점 (총점에 포함)`;
+  $('record').textContent = record ? 'NEW BEST · 나의 연습 최고기록!' : `나의 최고기록 ${number(best)}점`;
+  $('save-note').textContent = storageOK ? '이 브라우저에 연습 기록을 저장했어요. 공식 랭킹은 추후 연결됩니다.' : '브라우저 저장을 사용할 수 없어 이번 기록은 저장되지 않았어요.';
+  audio.effect('end');
+}
+function renderKeywordBoard(){
   const letters=$('collected-letters');letters.replaceChildren();
   const clusterBodies=new Map();
   COMPANY_CLUSTERS.forEach(company=>{
@@ -191,24 +212,6 @@ function finish() {
   const litKeywords=game.keywordCounts.filter(counts=>counts.some(count=>count>0)).length;
   const litLetters=game.keywordCounts.flat().filter(count=>count>0).length;
   $('letter-summary').textContent=`${litKeywords}개 키워드 · ${litLetters}글자 점등 · ${game.completedKeywords.length}개 완성 (+${game.keywordBonus}점)`;
-  setMode('keywords'); controls.reset();
-  const record = game.score > best;
-  if (record) {
-    best = game.score;
-    try { localStorage.setItem('idea-catch:practice-best', String(best)); }
-    catch { storageOK = false; }
-  }
-  $('result-title').textContent = game.lives === 0 ? '잠깐 쉬어 가도 괜찮아요' : '멋지게 모았어요!';
-  $('result-name').textContent = `${characterNames[game.character]} · LV.${game.level + 1} ${difficulty(game.level).name} · ${game.time.toFixed(1)}초 도전`;
-  $('final-score').textContent = number(game.score);
-  $('caught').textContent = game.caught;
-  $('max-combo').textContent = game.maxCombo;
-  $('bonus').textContent = number(game.bonus);
-  $('keyword-bonus').textContent = `키워드 ${game.completedKeywords.length}개 완성 · +${number(game.keywordBonus)}점`;
-  $('extra-bonus').textContent=`중복 글자 +${number(game.duplicateBonus)}점 · 빨강 추가 +${number(game.riskBonus)}점 (총점에 포함)`;
-  $('record').textContent = record ? 'NEW BEST · 나의 연습 최고기록!' : `나의 최고기록 ${number(best)}점`;
-  $('save-note').textContent = storageOK ? '이 브라우저에 연습 기록을 저장했어요. 공식 랭킹은 추후 연결됩니다.' : '브라우저 저장을 사용할 수 없어 이번 기록은 저장되지 않았어요.';
-  audio.effect('end');
 }
 function showCompanyIdeas(company){
   $('company-title').textContent=`${company.name}의 미래 아이디어`;
@@ -303,54 +306,20 @@ function events() {
 }
 function showStageSummary(summary){
   $('keyword-toast').getAnimations().forEach(animation=>animation.cancel());$('keyword-toast').style.opacity='0';
-  $('stage-summary-title').textContent=`스테이지 ${summary.level+1} 완료!`;
-  $('stage-summary-count').textContent=`${summary.keywords.length}개 완성!`;
-  $('stage-summary-bonus').textContent=`키워드 보너스 +${number(summary.keywordBonus)}점`;
-  $('stage-summary-points').textContent=`이번 스테이지 획득 점수 ${number(summary.points)}점`;
-  const list=$('stage-summary-keywords');list.replaceChildren();
-  list.hidden=summary.keywords.length===0;
-  for(const index of summary.keywords){
-    const item=document.createElement('li');
-    const info=companyForKeyword(index);item.style.setProperty('--company-color',info.color);
-    const company=document.createElement('small');company.textContent=info.name;
-    const word=document.createElement('strong');word.textContent=KEYWORDS[index];
-    const badge=document.createElement('span');badge.className='stage-complete-badge';badge.textContent='완성';
-    item.append(company,word,badge);list.append(item);
-  }
-  $('stage-summary-empty').hidden=summary.keywords.length>0;
-  $('next-stage').textContent=`스테이지 ${game.level+1} 시작 →`;
-  setMode('stage-result');sync();fitStageSummary();$('next-stage').focus({preventScroll:true});
+  renderKeywordBoard();
+  $('letter-summary').prepend(`스테이지 ${summary.level+1} 완료 · 이번 단계 ${summary.keywords.length}개 완성 · `);
+  $('show-scoreboard').textContent=`스테이지 ${game.level+1} 시작 →`;
+  setMode('stage-result');sync();$('show-scoreboard').focus({preventScroll:true});
 }
-let summaryFitFrame=0;
-function fitStageSummary(){
-  if(mode!=='stage-result')return;
-  const list=$('stage-summary-keywords'),items=[...list.children];
-  if(!items.length)return;
-  const maxColumns=Math.min(items.length,list.clientWidth>=600?4:list.clientWidth>=380?3:2);
-  // Try larger type first; measure the actual words so none are clipped.
-  for(let size=25;size>=5;size--){
-    list.style.setProperty('--summary-word-size',`${size}px`);
-    list.style.setProperty('--summary-company-size',`${Math.max(6,Math.round(size*.55))}px`);
-    list.style.setProperty('--summary-item-padding',`${size>=19?10:size>=12?6:3}px`);
-    for(let columns=1;columns<=maxColumns;columns++){
-      const rows=Math.ceil(items.length/columns);
-      list.style.gridTemplateColumns=`repeat(${columns},minmax(0,1fr))`;
-      list.style.gridTemplateRows=`repeat(${rows},minmax(0,1fr))`;
-      const fits=items.every(item=>item.scrollHeight<=item.clientHeight+1 && [...item.querySelectorAll('small,strong')].every(text=>text.scrollHeight<=text.clientHeight+1 && text.scrollWidth<=text.clientWidth+1));
-      if(fits)return;
-    }
-  }
+function continueStage(){
+  controls.reset();count=0;accumulator=0;setMode('countdown');setCountdownNumber(3);audio.effect('count');
 }
-new ResizeObserver(()=>{
-  cancelAnimationFrame(summaryFitFrame);summaryFitFrame=requestAnimationFrame(fitStageSummary);
-}).observe($('stage-summary'));
-$('next-stage').onclick=()=>{if(mode!=='stage-result')return;controls.reset();count=0;accumulator=0;setMode('countdown');setCountdownNumber(3);audio.effect('count');};
 function showQuickStart(){if(renderer.assets)$('quick-start').showModal();}
 $('start').onclick = showQuickStart;
 $('retry').onclick = showQuickStart;
 $('confirm-start').onclick=()=>{$('quick-start').close();begin();};
 $('cancel-start').onclick=()=>$('quick-start').close();
-$('show-scoreboard').onclick = () => setMode('result');
+$('show-scoreboard').onclick = () => {if(mode==='stage-result')continueStage();else setMode('result');};
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro'); renderer.resetEffects(); };
 $('help').onclick = () => $('instructions').showModal();
