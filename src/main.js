@@ -354,11 +354,16 @@ $('show-scoreboard').onclick = () => setMode('result');
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro'); renderer.resetEffects(); };
 $('help').onclick = () => $('instructions').showModal();
+function renderSound(enabled=false){
+  $('sound').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${enabled?'<path d="M16 8c3 2 3 6 0 8M19 5c5 4 5 10 0 14"/>':'<path d="m17 9 5 6m0-6-5 6"/>'}</svg>`;
+  $('sound').setAttribute('aria-pressed',String(enabled));
+  $('sound').setAttribute('aria-label',enabled?'소리 끄기':'소리 켜기');
+  $('sound').title=enabled?'소리 끄기':'소리 켜기';
+}
+renderSound();
 $('sound').onclick = async () => {
   const enabled = await audio.toggle();
-  $('sound').textContent = enabled ? '소리 ON' : '소리 OFF';
-  $('sound').setAttribute('aria-pressed', String(enabled));
-  $('sound').setAttribute('aria-label', enabled ? '소리 끄기' : '소리 켜기');
+  renderSound(enabled);
 };
 const canvas = $('scene');
 function pointerX(event) {

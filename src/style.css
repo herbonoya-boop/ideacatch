@@ -248,3 +248,38 @@ h2{letter-spacing:0}
 
 .bulb-legend i:is([data-color=red],[data-color=blue],[data-color=black]){width:17px;height:17px;border:0;border-radius:0;clip-path:polygon(50% 0,61% 34%,98% 36%,69% 58%,79% 95%,50% 74%,21% 95%,31% 58%,2% 36%,39% 34%)}
 .bulb-legend i:is([data-color=red],[data-color=blue],[data-color=black])::after{display:none}.fair-siren{font-size:22px;vertical-align:middle}.quick-fair,.fair-play-guide{border:1px solid #e8a0ae;background:#fff0f3;border-radius:12px;padding:10px}.quick-fair strong,.fair-play-guide strong{font-size:17px;color:#b44766}
+
+/* Compact in-game HUD: keep all persistent information above the falling field. */
+#sound{width:40px;height:40px;padding:10px;display:grid;place-items:center}
+#sound svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.game-shell:is([data-mode=playing],[data-mode=countdown]){--hud-top:max(10px,env(safe-area-inset-top))}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) header{top:var(--hud-top);left:auto;right:12px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .brand{display:none}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #hud{inset:var(--hud-top) 12px 0}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .hud-top{position:relative;height:40px;display:block}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .hud-top>div:first-child{position:absolute;left:0;top:0;min-width:0;padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none;max-width:32%;text-shadow:0 1px 3px #fff}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .hud-top>div:first-child>small{font-size:8px;line-height:10px;letter-spacing:1px;color:#52725c}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #score{font-size:25px;line-height:28px;letter-spacing:-1px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .hud-top>.hud-right{position:absolute;left:50%;top:3px;transform:translateX(-50%);min-width:0;padding:0;justify-content:center}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .petal-lives{height:30px;padding:2px 5px;gap:2px;background:#fffdf57a;border:0}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .life-petal{width:19px;height:23px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #life-count{font-size:8px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-panel{margin:3px 0 0;padding:0}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-heading{font-size:9px;line-height:12px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-years{font-size:9px;line-height:11px;margin-top:1px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-track{height:15px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .journey-road{height:15px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .road-base,.game-shell:is([data-mode=playing],[data-mode=countdown]) #journey-progress{stroke-width:5}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #journey-marker{width:15px;height:18px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #focus-card{margin-top:2px;padding:3px 7px 4px;border:0;border-radius:8px;background:#ffffef75;box-shadow:none;display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .focus-heading{font-size:8px;line-height:11px;gap:4px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .focus-heading small{font-size:8px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #focus-word{font-size:11px;line-height:15px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) .focus-track{height:2px;margin-top:2px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #focus-card #keyword-toast{padding:2px 7px;border-radius:8px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #keyword-toast small{font-size:8px;line-height:10px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #keyword-toast strong{font-size:11px;line-height:14px;margin:0}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #keyword-toast>span{font-size:13px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #combo{font-size:13px;line-height:18px;min-height:18px;margin-top:2px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #score-multiplier{position:static;display:inline-block;vertical-align:middle;font-size:10px;margin:0 3px 0 0;padding:1px 3px}
+@media(max-width:350px){.game-shell:is([data-mode=playing],[data-mode=countdown]) .life-petal{width:16px}.game-shell:is([data-mode=playing],[data-mode=countdown]) #score{font-size:22px}.game-shell:is([data-mode=playing],[data-mode=countdown]) #life-count{display:none}}
