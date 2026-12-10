@@ -17,8 +17,9 @@ No previous background blending, sunset tint or generated future building is
 applied over these images. Moving spotlights remain from 2030; falling stars
 replace rain from 2032; animated drones and lasers remain from 2033.
 Reduced-motion settings disable falling backgrounds, trails and moving lighting.
-Backdrop-only blur (3px) and reduced saturation improve pickup contrast;
-background effects are subdued. Canvas filters are restored before gameplay.
+Backgrounds stay sharp at their original color saturation, with no blur or zoom.
+Depth comes from the retouched perspective. A light 6–8% overlay separates
+gameplay, and background effects use 55% opacity. Filters restore before gameplay.
 
 Previous asset (retained, no longer used): public/assets/hq-beyond-2032.png, created using built-in image generation
 in edit mode with hq-cyber-2032-v12.png as reference. Prompt: transform the

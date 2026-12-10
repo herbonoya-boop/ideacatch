@@ -12,13 +12,13 @@ test('each supplied year has its own background and every year after 2032 keeps 
   for(const year of [2033,2034,2035,2040,2100,12026])assert.equal(backgroundForLevel(year-2026),'year2035');
 });
 
-test('background blur is scoped and restored before gameplay is drawn',()=>{
+test('background remains sharp and effect opacity is restored before gameplay is drawn',()=>{
   const stack=[],filters=[];
   const ctx={filter:'none',save(){stack.push(this.filter);},restore(){this.filter=stack.pop();},fillRect(){},strokeRect(){}};
   const renderer={ctx,assets:{year2027:{}},lastStage:1,stagePulse:0,
     cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);}};
   Renderer.prototype.background.call(renderer,'playing',{level:1},R.step,1);
-  assert.match(filters[0],/blur\(3px\)/);assert.match(filters[1],/opacity\(0.35\)/);
+  assert.equal(filters[0],'none');assert.equal(filters[1],'opacity(0.55)');
   assert.equal(ctx.filter,'none');assert.equal(stack.length,0);
 });
 

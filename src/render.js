@@ -107,11 +107,11 @@ export class Renderer {
       const level = game.level;
       if (level !== this.lastStage) { this.lastStage = level; this.stagePulse = 1; }
       this.stagePulse = Math.max(0,this.stagePulse-dt);
-      // Filter only the backdrop. Restore before drawing any gameplay objects.
-      c.save();c.filter='blur(3px) saturate(0.68)';
-      this.cover(this.assets[backgroundForLevel(level)],1.025);c.restore();
-      c.fillStyle=level<4?'rgba(250,248,240,.22)':'rgba(10,20,40,.24)';c.fillRect(0,0,R.width,R.height);
-      c.save();c.filter='blur(1px) opacity(0.35)';this.cyberEffects(level,time);c.restore();
+      // Perspective comes from the retouched composition, not defocusing.
+      c.save();c.filter='none';
+      this.cover(this.assets[backgroundForLevel(level)],1);c.restore();
+      c.fillStyle=level<4?'rgba(250,248,240,.06)':'rgba(10,20,40,.08)';c.fillRect(0,0,R.width,R.height);
+      c.save();c.filter='opacity(0.55)';this.cyberEffects(level,time);c.restore();
       if(this.stagePulse>0){c.save();c.globalAlpha=this.stagePulse*.65;c.strokeStyle=difficulty(level).color;c.lineWidth=5;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();}
     }
   }
