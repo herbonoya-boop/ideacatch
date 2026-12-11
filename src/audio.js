@@ -74,7 +74,8 @@ export class Audio{
  tick(active,level=0,progress=0){
   if(!this.enabled||!this.ctx||document.hidden||this.musicStopped){this.pauseMusic();return;}
   if(this.music && !this.music.error && !this.musicFailed){
-   this.music.playbackRate=active?Math.min(1.16,1+Math.min(level,10)*.014+Math.max(0,Math.min(1,progress))*.01):1;
+   const rate=active?Math.min(1.16,1+Math.min(level,10)*.014+Math.max(0,Math.min(1,progress))*.01):1;
+   if(Math.abs((this.music.playbackRate??1)-rate)>.0001)this.music.playbackRate=rate;
    if(this.music.paused && !this.musicStarting)this.startMusic();
    return;
   }

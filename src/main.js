@@ -30,6 +30,8 @@ popup.id = 'combo-popup';
 popup.setAttribute('role', 'status');
 popup.setAttribute('aria-live', 'polite');
 $('hud').append(popup);
+$('hud').append($('petal-lives'));
+$('fall-effect-status').hidden=true;
 try { best = Math.max(0, Number(localStorage.getItem('idea-catch:practice-best')) || 0); }
 catch { storageOK = false; }
 
@@ -101,13 +103,14 @@ const petals = Array.from({length:R.lives}, () => {
 });
 let lastJourneyScore = -1;
 let lastFocusSignature='';
+let lastHudState='';
 function sync() {
-  const effect=game.fallEffect && game.time<game.fallEffect.until?game.fallEffect:null;
   const boost=game.scoreMultiplier();
+  const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}`;
+  if(hudState===lastHudState)return;
+  lastHudState=hudState;
   $('score-multiplier').hidden=boost===1;$('score-multiplier').textContent=`×${boost}`;
   document.querySelector('.game-shell').dataset.redBoost=boost>1?'active':'';
-  $('fall-effect-status').textContent=effect?`${effect.color==='red'?`FEVER · 획득 점수 ×${boost}`:{blue:'낙하 감속'}[effect.color]} · ${Math.max(0,effect.until-game.time).toFixed(1)}초`:'';
-  $('fall-effect-status').dataset.effect=effect?.color??'';
   document.querySelector('.game-shell').dataset.stage = game.level;
   document.querySelector('.game-shell').dataset.era = game.level>=4?'night':game.level>=1?'sunset':'day';
   $('score').textContent = number(game.score);

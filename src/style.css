@@ -316,3 +316,6 @@ h2{letter-spacing:0}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) .score-card>small{font-size:8px;line-height:1;letter-spacing:1.2px;color:#52715e}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) #score{font-size:34px;line-height:1.15;letter-spacing:-1px;font-variant-numeric:tabular-nums}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) .hud-top>.hud-right{max-width:none}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #hud>#petal-lives{position:absolute;top:auto;right:auto;bottom:85px;left:50%;transform:translateX(-50%);height:35px;gap:7px;padding:4px 12px;background:#fffaf1e8;border:1px solid #fff9;border-radius:22px;box-shadow:0 2px 8px #35203b25;pointer-events:none}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #hud>#petal-lives .life-petal{width:23px;height:27px}
+.game-shell:is([data-mode=playing],[data-mode=countdown]) #hud>#petal-lives #life-count{display:block;font-size:11px;color:#a25b79}

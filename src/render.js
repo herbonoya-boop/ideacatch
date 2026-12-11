@@ -3,6 +3,7 @@ import { KEYWORDS } from './keywords.js';
 import {eraForLevel,backgroundForLevel} from './eras.js';
 import {weatherParticles} from './weather.js';
 import {drawCatchPopup} from './catch-popup.js';
+import {canvasMetrics} from './viewport.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -21,7 +22,14 @@ export const STAGE_THEMES=[
 function loadImage(url) {
   return new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => resolve(image);
+    image.onload = async () => {
+      const sprite=url.includes('/character/') && !url.includes('title');
+      if(sprite && typeof createImageBitmap==='function' && Math.max(image.width,image.height)>512){
+        const scale=512/Math.max(image.width,image.height);
+        try{resolve(await createImageBitmap(image,{resizeWidth:Math.round(image.width*scale),resizeHeight:Math.round(image.height*scale),resizeQuality:'high'}));return;}catch{}
+      }
+      resolve(image);
+    };
     image.onerror = () => reject(new Error(`이미지를 불러오지 못했습니다: ${url}`));
     image.src = url;
   });
@@ -69,9 +77,8 @@ export class Renderer {
     this.observer.observe(canvas);
   }
   resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 3)*1.04;
-    this.canvas.width = Math.round(this.canvas.clientWidth * dpr);
-    this.canvas.height = Math.round(this.canvas.clientHeight * dpr);
+    const metrics=canvasMetrics(this.canvas.clientWidth||R.width,this.canvas.clientHeight||R.height,devicePixelRatio||1);
+    this.canvas.width=metrics.width;this.canvas.height=metrics.height;this.spriteAspect=metrics.spriteAspect;
     this.ctx.setTransform(this.canvas.width / R.width, 0, 0, this.canvas.height / R.height, 0, 0);
     this.ctx.imageSmoothingEnabled=true;
     this.ctx.imageSmoothingQuality='high';
@@ -238,9 +245,8 @@ export class Renderer {
     c.save();
     c.translate(x + shake, R.basketY-jumpOffset({time,jumpStartedAt,jumpUntil}));
     if(dropping)c.translate(0,Math.sin(this.yearDropAge/.65*Math.PI)*12);
-    const age = this.catches.length ? this.catches[this.catches.length - 1].age : 1;
-    const pulse = age < .25 ? Math.sin(age / .25 * Math.PI) : 0;
-    c.scale(1 + pulse * .12, 1 + pulse * .08);
+    // Keep sprite proportions on tall/short screens without catch-time squash.
+    c.scale(this.spriteAspect??1,1);
     // Move very slightly in the travel direction, keeping basket collision aligned.
     if (time >= dashUntil) c.rotate(Math.max(-.025, Math.min(.025, direction * .0003)));
     if (hit) c.globalAlpha = .72;
@@ -386,7 +392,7 @@ export class Renderer {
         for (const [offset, opacity] of [[40, .12], [22, .28]]) {
           c.save(); c.globalAlpha = opacity * fade;
           const trailX=game.x-direction*offset;
-          c.save();c.translate(trailX,R.basketY);if(pose.mirror)c.scale(-1,1);
+          c.save();c.translate(trailX,R.basketY);c.scale(this.spriteAspect??1,1);if(pose.mirror)c.scale(-1,1);
           this.drawPose(pose);c.restore();
           this.basket(trailX+geometry.basketOffset,R.basketY+geometry.basketY-characterBasketY(this.selected),geometry.basketWidth);
           c.restore();
