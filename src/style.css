@@ -142,6 +142,12 @@ h2{letter-spacing:0}
 .game-shell[data-character=mujin] .character-picker button[aria-pressed=true] span{background:linear-gradient(#efc78e,#dfa65c);text-shadow:0 2px #ad7c43;box-shadow:0 4px 0 #ac7b43,0 7px 16px #83535b40}
 #intro>.catchphrase{font-size:clamp(14px,4.3vw,19px);margin:12px 0 7px;color:#4a735b;white-space:nowrap}
 #intro h1{margin:5px 0 8px;line-height:1.12}
+#intro h1,#intro h1 em{font-family:'HS Jiptokki',sans-serif;font-weight:900;font-size:48px;line-height:1.08;letter-spacing:0;font-style:normal}
+#intro h1 em{display:inline-block;color:#d95285;-webkit-text-stroke:3px #fffdf7;paint-order:stroke fill;text-shadow:0 4px 0 #a64a70,0 7px 0 #f5bacf,0 10px 14px #713f5b30}
+.game-shell[data-character=mujin] #intro h1 em{color:#c3872e;text-shadow:0 4px 0 #8b602b,0 7px 0 #f4d5a7,0 10px 14px #71533730}
+#intro>.catchphrase{font-family:'Gunhami Talks',sans-serif;color:#42644f;text-shadow:0 2px 0 #fffdf7}
+@media(max-height:700px){#intro h1,#intro h1 em{font-size:42px}}
+@media(max-width:340px),(max-height:600px){#intro h1,#intro h1 em{font-size:38px}}
 #intro .english{margin:10px 0 0;letter-spacing:3px}
 .fair-play-notice{margin:5px auto 7px;max-width:310px;padding:7px 10px;border-radius:12px;background:#fffdf5d9;color:#6c6559;font-size:10px;line-height:1.55;text-align:center}
 .fair-play-notice strong{color:#527452;font-size:11px}
