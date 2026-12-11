@@ -1,0 +1,3 @@
+User-provided PyeongChangPeace-Bold.ttf.
+Copied from the supplied 평창평화체(Windows) folder; original files are preserved.
+Served locally as "PyeongChang Peace" for opening title and final scores.

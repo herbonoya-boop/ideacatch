@@ -23,3 +23,8 @@ console.log('Verified user-provided Gunhami Talks WOFF2.');
 const scoreFont=await readFile(new URL('../public/assets/fonts/HSJiptokki-Black.ttf',import.meta.url));
 if(scoreFont.readUInt32BE(0)!==65536)throw new Error('Invalid HS Jiptokki font asset');
 console.log('Verified user-provided HS Jiptokki score font.');
+const peace=await readFile(new URL('../public/assets/fonts/PyeongChangPeace-Bold.ttf',import.meta.url));
+if(peace.readUInt32BE(0)!==65536)throw new Error('Invalid PyeongChang Peace font asset');
+const bgm=await readFile(new URL('../public/assets/sound/background.mp3',import.meta.url));
+if(bgm.length<1000 || !(bgm.toString('ascii',0,3)==='ID3' || (bgm[0]===255 && (bgm[1]&224)===224)))throw new Error('Invalid background MP3 asset');
+console.log('Verified PyeongChang Peace Bold and user-provided background music.');

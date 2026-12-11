@@ -19,7 +19,7 @@ test('actual pickup and hit events choose distinct sounds',()=>{
 test('synthesized sounds have distinct rising notes, siren, crackle and boing shapes and obey mute',()=>{
   const audio=new Audio(),calls=[];audio.enabled=true;audio.ctx={currentTime:1};
   audio.tone=(...args)=>calls.push(['tone',...args]);audio.sweep=(...args)=>calls.push(['sweep',...args]);audio.crackle=()=>calls.push(['crackle']);
-  audio.effect('catch');assert.equal(calls.length,2);const normalPitch=calls[0][1];calls.length=0;
+  audio.effect('catch');assert.equal(calls.length,2);assert.equal(calls[0][0],'sweep');assert.deepEqual(calls[0][1],[1500,820,420]);const normalPitch=calls[0][1].at(-1);calls.length=0;
   audio.effect('rainbow');assert.equal(calls.length,4);assert.ok(calls[0][1]>normalPitch);calls.length=0;
   audio.effect('speedup');assert.deepEqual(calls[0][1],[620,1120,620,1120]);calls.length=0;
   audio.effect('poop');assert.equal(calls[0][0],'crackle');assert.equal(calls[1][4],'sawtooth');calls.length=0;

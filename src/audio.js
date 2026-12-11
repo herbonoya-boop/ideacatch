@@ -6,8 +6,33 @@ export function soundForGameEvent(event){
  return event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
 }
 export class Audio{
- constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08}
- async toggle(){this.enabled=!this.enabled;if(this.enabled){try{this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();this.next=this.ctx.currentTime;return true}catch{this.enabled=false}}return this.enabled}
+ constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false}
+ async toggle(){
+  this.enabled=!this.enabled;
+  if(this.enabled){
+   try{
+    this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();this.next=this.ctx.currentTime;
+    if(!this.music){this.music=new window.Audio('/assets/sound/background.mp3');this.music.loop=true;this.music.preload='auto';this.music.volume=.16;this.music.preservesPitch=true;}
+    this.musicFailed=false;await this.startMusic();return true;
+   }catch{this.enabled=false;this.pauseMusic();}
+  }else{this.pauseMusic();await this.ctx?.suspend();}
+  return this.enabled;
+ }
+ async startMusic(){
+  if(!this.music || !this.enabled || this.musicStarting)return;
+  this.musicStarting=true;
+  try{await this.music.play();if(!this.enabled || document.hidden)this.music.pause();}
+  catch{this.musicFailed=true;}
+  finally{this.musicStarting=false;}
+ }
+ pauseMusic(){this.music?.pause();}
+ bubble(combo=0){
+  if(!this.enabled||!this.ctx)return;
+  // A quick downward sine chirp makes a wet "plop" without a musical jingle.
+  const pitch=1+Math.min(combo,30)*.004;
+  this.sweep([1500*pitch,820*pitch,420*pitch],.075,.05,'sine');
+  this.tone(1850*pitch,.025,.012,'sine',this.ctx.currentTime+.012);
+ }
  tone(freq,duration=.12,volume=this.sfxVolume,type='sine',at){if(!this.enabled||!this.ctx)return;const t=at??this.ctx.currentTime;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+duration+.01)}
  sweep(frequencies,duration,volume=.04,type='triangle',at){
   if(!this.enabled||!this.ctx)return;
@@ -31,7 +56,7 @@ export class Audio{
   if(!this.enabled||!this.ctx)return;const t=this.ctx.currentTime;
   if(kind==='hit')this.tone(130,.2,.07,'triangle');
   else if(kind==='miss')this.tone(220,.12,.035,'triangle');
-  else if(kind==='catch'){const note=660+Math.min(combo,20)*8;this.tone(note,.075,.045,'triangle');this.tone(note*1.5,.09,.028,'sine',t+.045);}
+  else if(kind==='catch')this.bubble(combo);
   else if(kind==='rainbow')[1046,1318,1568,2093].forEach((note,index)=>this.tone(note,.14,.04,'sine',t+index*.055));
   else if(kind==='speedup')this.sweep([620,1120,620,1120],.34,.035);
   else if(kind==='slowdown'){this.tone(784,.12,.035);this.tone(523,.16,.025,'sine',t+.08);}
@@ -45,7 +70,12 @@ export class Audio{
   }else this.tone(kind==='level'?880:440,.12,.04);
  }
  tick(active,level=0,progress=0){
-  if(!this.enabled||!this.ctx||document.hidden)return;
+  if(!this.enabled||!this.ctx||document.hidden){this.pauseMusic();return;}
+  if(this.music && !this.music.error && !this.musicFailed){
+   this.music.playbackRate=active?Math.min(1.16,1+Math.min(level,10)*.014+Math.max(0,Math.min(1,progress))*.01):1;
+   if(this.music.paused && !this.musicStarting)this.startMusic();
+   return;
+  }
   const t=this.ctx.currentTime;if(this.next<t-.5)this.next=t;
   const melody=[523,659,784,659,587,659,880,784,523,659,784,988,880,784,659,587];
   if(this.next<t+.1){

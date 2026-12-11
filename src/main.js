@@ -353,7 +353,7 @@ window.addEventListener('blur', () => {spaceHeld=false;controls.reset();clearPoi
 // Only local practice pauses while hidden; official sessions need server-time rules.
 document.addEventListener('visibilitychange', () => {
   last = 0; accumulator = 0; controls.reset();
-  if (document.hidden) audio.ctx?.suspend();
+  if (document.hidden) {audio.pauseMusic();audio.ctx?.suspend();}
   else if (audio.enabled) audio.ctx?.resume().catch(() => {});
 });
 function frame(ms) {
@@ -395,7 +395,7 @@ const ciFontReady=document.fonts.load('700 20px "Pretendard"','무궁의 건강 
 const popupFontReady=document.fonts.load('400 38px "Gunhami Talks"','×123 점수 콤보').then(faces=>{
   if(!faces.length)throw new Error('GUNHAMI_FONT_LOAD_FAILED');
 });
-const scoreFontReady=document.fonts.load('900 54px "HS Jiptokki"','최종점수 0123456789').then(faces=>{
+const scoreFontReady=document.fonts.load('700 54px "PyeongChang Peace"','아이디어 캐치캐치 최종점수 0123456789').then(faces=>{
   if(!faces.length)throw new Error('SCORE_FONT_LOAD_FAILED');
 });
 Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady,scoreFontReady]).then(() => {
