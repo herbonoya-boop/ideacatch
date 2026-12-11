@@ -14,6 +14,11 @@ test('supplied BGM loops, accelerates gently, pauses when hidden and obeys mute'
     audio.tick(true,6,.5);assert.ok(audio.music.playbackRate>1 && audio.music.playbackRate<1.16);
     document.hidden=true;audio.tick(true,6);assert.ok(audio.music.paused);
     document.hidden=false;audio.tick(true,6);await Promise.resolve();assert.equal(audio.music.paused,false);
+    audio.music.currentTime=42;audio.stopMusic();assert.ok(audio.music.paused);assert.equal(audio.music.currentTime,0);
+    const plays=audio.music.plays;
+    for(let n=0;n<60;n++)audio.tick(false,6);
+    await audio.startMusic();assert.equal(audio.music.plays,plays,'results cannot restart stopped music');
+    audio.restartMusic();audio.tick(true,0);await Promise.resolve();assert.equal(audio.music.paused,false);
     assert.equal(await audio.toggle(),false);assert.ok(audio.music.paused);assert.equal(audio.ctx.running,false);
     audio.tick(true,9);assert.ok(audio.music.paused);
   }finally{globalThis.window=previousWindow;globalThis.document=previousDocument;}

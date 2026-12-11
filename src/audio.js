@@ -6,7 +6,7 @@ export function soundForGameEvent(event){
  return event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
 }
 export class Audio{
- constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false}
+ constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false;this.musicStopped=false}
  async toggle(){
   this.enabled=!this.enabled;
   if(this.enabled){
@@ -19,13 +19,15 @@ export class Audio{
   return this.enabled;
  }
  async startMusic(){
-  if(!this.music || !this.enabled || this.musicStarting)return;
+  if(!this.music || !this.enabled || this.musicStarting || this.musicStopped)return;
   this.musicStarting=true;
-  try{await this.music.play();if(!this.enabled || document.hidden)this.music.pause();}
+  try{await this.music.play();if(!this.enabled || document.hidden || this.musicStopped)this.music.pause();}
   catch{this.musicFailed=true;}
   finally{this.musicStarting=false;}
  }
  pauseMusic(){this.music?.pause();}
+ stopMusic(){this.musicStopped=true;this.pauseMusic();if(this.music)this.music.currentTime=0;}
+ restartMusic(){this.musicStopped=false;this.beat=0;this.next=this.ctx?.currentTime??0;}
  bubble(combo=0){
   if(!this.enabled||!this.ctx)return;
   // A quick downward sine chirp makes a wet "plop" without a musical jingle.
@@ -70,7 +72,7 @@ export class Audio{
   }else this.tone(kind==='level'?880:440,.12,.04);
  }
  tick(active,level=0,progress=0){
-  if(!this.enabled||!this.ctx||document.hidden){this.pauseMusic();return;}
+  if(!this.enabled||!this.ctx||document.hidden||this.musicStopped){this.pauseMusic();return;}
   if(this.music && !this.music.error && !this.musicFailed){
    this.music.playbackRate=active?Math.min(1.16,1+Math.min(level,10)*.014+Math.max(0,Math.min(1,progress))*.01):1;
    if(this.music.paused && !this.musicStarting)this.startMusic();

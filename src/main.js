@@ -67,6 +67,7 @@ function setMode(value) {
 }
 function begin() {
   if (!renderer.assets) return;
+  audio.restartMusic();
   renderer.selectionAnimation?.cancel();
   renderer.canvas.style.transform='';renderer.selectionTransform=null;
   game = new Game(crypto.getRandomValues(new Uint32Array(1))[0]);
@@ -145,6 +146,7 @@ function sync() {
   }
 }
 function finish() {
+  audio.stopMusic();
   let storage;
   try{storage=localStorage;}catch{storage={getItem(){throw new Error('unavailable')},setItem(){throw new Error('unavailable')}};}
   const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,character:game.character,createdAt:Date.now()});
