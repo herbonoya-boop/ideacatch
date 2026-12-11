@@ -11,11 +11,13 @@ even when the year continues indefinitely.
 Reduced-motion settings use an immediate switch. Every year after 2032 still
 uses the same 2035 image, without unnecessary image transitions.
 
-Falling objects use one-at-a-time steady feeding (about 0.20–0.30 seconds per
+Falling objects use one-at-a-time steady feeding (about 0.25–0.375 seconds per
 attempt, depending on year). Blocked safe-arrival slots retry after 0.08 seconds.
-The feed frequency and safe arrival scheduling are increased by 30% relative
-to the preceding steady-feed cadence. Hazard rolls are adjusted to avoid
-increasing hazard frequency by the same amount.
+The current feed frequency is 20% lower than the preceding 1.3× boosted feed.
+Year difficulty values meet exactly using a smooth interpolation curve, with
+no extra jump at the year boundary. Falling-speed variation is narrower and
+hazards rise from 28% to 52% in the probability factor by 2032, then cap at 68%.
+Wide movement patterns are introduced by a gradually increasing probability.
 The pending arrival queue and hazard separation remain bounded. Rendering uses
 the fractional frame remainder for smooth movement without changing simulation.
 The persistent score card sits below the journey/keyword area at the center.

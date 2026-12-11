@@ -97,10 +97,10 @@ test('falling speeds vary within each stage and final stage is dramatically fast
     for(let n=0;n<80;n++){game.spawn=0;game.items=[];game.update();speeds.push(game.items[0].speed)}
     return speeds;
   };
-  const first=samples(0),last=samples(4);
+  const first=samples(0),last=samples(6);
   assert.ok(new Set(first).size>60);
   assert.ok(Math.max(...last)>Math.max(...first)*2.5);
-  assert.ok(Math.max(...last)/Math.min(...last)>1.5);
+  assert.ok(Math.max(...last)/Math.min(...last)>1.3);
   assert.ok(Math.max(...last)<=500);
 });
 

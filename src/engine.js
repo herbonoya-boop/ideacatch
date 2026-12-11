@@ -81,7 +81,7 @@ export class Game {
     if(!lanes.length)return false;
     let x;
     if(type==='bulb'){
-      if(!this.pattern || this.pattern.step>=this.pattern.lanes.length)this.pattern=createPattern(this.level,this.rng);
+      if(!this.pattern || this.pattern.step>=this.pattern.lanes.length)this.pattern=createPattern(this.level,this.rng,level.progress);
       const desired=LANES[this.pattern.lanes[this.pattern.step]];
       x=lanes.reduce((best,lane)=>Math.abs(lane-desired)<Math.abs(best-desired)?lane:best,lanes[0]);
     }else x=lanes[Math.floor(this.rng()*lanes.length)];

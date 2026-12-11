@@ -47,9 +47,9 @@ test('fractional-frame rendering smooths falling positions without changing simu
   assert.equal(drawn[0].y,102.5);assert.equal(game.items[0].y,100);assert.equal(game.time,0);
 });
 
-test('pickup supply frequency is increased by exactly thirty percent at every era',()=>{
+test('pickup supply frequency is twenty percent lower than the preceding boosted feed',()=>{
   for(const level of [0,1,4,6,10,100]){
-    const era=difficulty(level),previous=Math.max(.26,era.interval*.3);
-    assert.ok(Math.abs(previous/spawnInterval(era)-1.3)<1e-10);
+    const era=difficulty(level),previous=Math.max(.26,era.interval*.3)/1.3;
+    assert.ok(Math.abs(previous/spawnInterval(era)-.8)<1e-10);
   }
 });

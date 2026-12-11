@@ -5,17 +5,17 @@ export const R = {
   edgeMargin:20,speed:1360,dashSpeed:6400,dashDuration:.14,
   sweepSpeed:12000,sweepDuration:.18,doubleTapMs:330,protection:.6,
   jumpDuration:.4,jumpHeight:64,
-  maxRedMultiplier:8,spawnBoost:1.3,
+  maxRedMultiplier:8,spawnBoost:1.3*.8,
 };
 export const spawnInterval=level=>Math.max(.26,level.interval*.3)/R.spawnBoost;
 export const LEVELS = [
-  {score:0,year:2026,speed:1,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,name:'새로운 출발',color:'#51ba83'},
-  {score:1500,year:2027,speed:1.4,interval:1.25,bulb:.85,minFall:.72,maxFall:1.4,name:'변화의 시작',color:'#99bc5c'},
-  {score:4000,year:2028,speed:1.95,interval:1.2,bulb:.78,minFall:.65,maxFall:1.55,name:'디지털 도약',color:'#e5bb47'},
-  {score:8000,year:2029,speed:2.65,interval:1.15,bulb:.7,minFall:.62,maxFall:1.7,name:'미래를 연결하다',color:'#ee8d48'},
-  {score:14000,year:2030,speed:3.5,interval:1.1,bulb:.65,minFall:.6,maxFall:1.85,name:'빛으로 연결된 미래',color:'#e9656b'},
-  {score:18000,year:2031,speed:3.65,interval:1.06,bulb:.65,minFall:.6,maxFall:1.9,name:'새로운 가능성',color:'#be84e9'},
-  {score:22000,year:2032,speed:3.8,interval:1.02,bulb:.65,minFall:.6,maxFall:1.95,name:'동아 100년, 무궁무진한 미래',color:'#81d9ef'},
+  {score:0,year:2026,speed:1,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,hazardChance:.28,name:'새로운 출발',color:'#51ba83'},
+  {score:1500,year:2027,speed:1.25,interval:1.25,bulb:.85,minFall:.8,maxFall:1.2,hazardChance:.32,name:'변화의 시작',color:'#99bc5c'},
+  {score:4000,year:2028,speed:1.55,interval:1.2,bulb:.78,minFall:.8,maxFall:1.25,hazardChance:.36,name:'디지털 도약',color:'#e5bb47'},
+  {score:8000,year:2029,speed:1.9,interval:1.15,bulb:.7,minFall:.8,maxFall:1.3,hazardChance:.4,name:'미래를 연결하다',color:'#ee8d48'},
+  {score:14000,year:2030,speed:2.25,interval:1.1,bulb:.65,minFall:.8,maxFall:1.35,hazardChance:.44,name:'빛으로 연결된 미래',color:'#e9656b'},
+  {score:18000,year:2031,speed:2.55,interval:1.06,bulb:.65,minFall:.8,maxFall:1.38,hazardChance:.48,name:'새로운 가능성',color:'#be84e9'},
+  {score:22000,year:2032,speed:2.85,interval:1.02,bulb:.65,minFall:.8,maxFall:1.4,hazardChance:.52,name:'동아 100년, 무궁무진한 미래',color:'#81d9ef'},
 ];
 export const FUTURE_YEAR_POINTS=8000;
 export const bonus = n => ({3:5,5:10,10:30,15:50}[n] || (n>=20 && n%5===0 ? 100 : 0));
@@ -25,7 +25,7 @@ export function difficulty(level){
   if(index<LEVELS.length)return LEVELS[index];
   const extra=index-6;
   return {...LEVELS[6],score:R.journeyTarget+extra*FUTURE_YEAR_POINTS,year:2026+index,
-    speed:3.8+Math.min(1,extra*.08),interval:Math.max(.8,1.02-extra*.015),name:'그 너머의 미래',color:extra%2?'#c39aff':'#81d9ef'};
+    speed:2.85+Math.min(.9,extra*.06),interval:Math.max(.8,1.02-extra*.015),hazardChance:Math.min(.68,.52+extra*.025),name:'그 너머의 미래',color:extra%2?'#c39aff':'#81d9ef'};
 }
 export function stageProgress(score,level=levelForScore(score),target=R.journeyTarget){
   const start=difficulty(level).score,end=difficulty(level+1).score;
@@ -34,14 +34,14 @@ export function stageProgress(score,level=levelForScore(score),target=R.journeyT
 export function difficultyForScore(score,level=levelForScore(score)){
   const base=difficulty(level),next=difficulty(level+1);
   const progress=stageProgress(score,level);
-  // Reach most of the next tier gradually; retain a small step-up at the transition.
-  const blend=progress*.85;
+  // Meet the next year's values exactly, with a gentle slope at both ends.
+  const blend=progress*progress*(3-2*progress);
   return {...base,progress,
     speed:base.speed+(next?next.speed-base.speed:base.speed*.22)*blend,
     interval:base.interval+(next?next.interval-base.interval:-base.interval*.2)*blend,
     minFall:base.minFall+((next?.minFall??base.minFall)-base.minFall)*blend,
     maxFall:base.maxFall+((next?.maxFall??base.maxFall+.15)-base.maxFall)*blend,
-    hazardChance:Math.min(.92,.4+level*.12+progress*.1),
+    hazardChance:base.hazardChance+(next.hazardChance-base.hazardChance)*blend,
   };
 }
 export const characterBasketY = id => R.basketY-(id==='mujin'?10:0);
