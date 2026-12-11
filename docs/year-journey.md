@@ -16,8 +16,13 @@ attempt, depending on year). Blocked safe-arrival slots retry after 0.08 seconds
 The current feed frequency is 20% lower than the preceding 1.3× boosted feed.
 Year difficulty values meet exactly using a smooth interpolation curve, with
 no extra jump at the year boundary. Falling-speed variation is narrower and
-hazards rise from 28% to 52% in the probability factor by 2032, then cap at 68%.
+hazards rise from 24% to 39% in the probability factor by 2032, then cap at 50%.
 Wide movement patterns are introduced by a gradually increasing probability.
+Pickup-only collision grace extends 10 logical pixels beyond the existing
+bulb/body contact bounds, without widening hazard damage. Narrow hazard misses
+and last-moment walking escapes emit one compact 0.75-second 회피 성공! message.
+Later fall-speed targets and wide-route probability were eased further; the
+current pickup supply frequency remains unchanged.
 The pending arrival queue and hazard separation remain bounded. Rendering uses
 the fractional frame remainder for smooth movement without changing simulation.
 The persistent score card sits below the journey/keyword area at the center.

@@ -19,7 +19,7 @@ test('random falling-speed range stays controlled while difficulty rises gradual
   for(let score=0;score<=100000;score+=100){
     const d=difficultyForScore(score);
     assert.ok(d.speed>=lastSpeed && d.hazardChance>=lastHazards && d.interval<=lastInterval);
-    assert.ok(d.maxFall/d.minFall<=1.8);assert.ok(d.hazardChance<=.68);
+    assert.ok(d.maxFall/d.minFall<=1.8);assert.ok(d.hazardChance<=.5);
     lastSpeed=d.speed;lastHazards=d.hazardChance;lastInterval=d.interval;
   }
 });

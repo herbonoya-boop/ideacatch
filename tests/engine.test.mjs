@@ -58,7 +58,7 @@ test('sliding sideways into a bulb below basket height collects it', () => {
 });
 test('nearby bulbs beyond body outline are not collected', () => {
   const game = new Game(1); game.spawn = 999;
-  game.items = [{type:'bulb', x:game.x + R.bodyHalf + R.bulbRadius + 1, y:R.footY - 25, speed:145}];
+  game.items = [{type:'bulb', x:game.x + R.bodyHalf + R.bulbRadius + R.pickupGrace + 1, y:R.footY - 25, speed:145}];
   game.update();
   assert.equal(game.caught, 0);
 });

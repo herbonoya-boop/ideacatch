@@ -200,12 +200,16 @@ export class Game {
     this.items = this.items.filter(item => {
       if (this.done) return false;
       const oldY = item.y; item.y += item.speed * dt*multiplier;
+      if(!isPickup(item.type) && Math.abs(this.x-oldX)>.1 && oldY>=basketY-60 && oldY<=basketY &&
+        item.x>=Math.min(oldX,this.x)-geometry.basketHalf-R.catchPadding && item.x<=Math.max(oldX,this.x)+geometry.basketHalf+R.catchPadding){
+        item.dodgeCandidateAt=this.time;
+      }
       if(!isPickup(item.type) && this.time<this.dashUntil && Math.abs(this.x-oldX)>.1 && oldY>=R.basketY-100 && oldY<=R.footY &&
         item.x>=Math.min(oldX,this.x)-R.basketHalf && item.x<=Math.max(oldX,this.x)+R.basketHalf){
         item.dodgeCandidateAt=this.time;item.dodgeSweep=this.time<this.sweepUntil;
       }
       if (isPickup(item.type)) {
-        const padding = R.bulbRadius;
+        const padding = R.bulbRadius+(item.type==='bulb'?R.pickupGrace:0);
         const t = sweptBox(item.x - oldX, oldY, item.x - this.x, item.y,
           -geometry.half - padding, geometry.top - padding,
           geometry.half + padding, geometry.bottom + padding);
@@ -216,12 +220,17 @@ export class Game {
       } else if (item.y>oldY && oldY <= basketY && item.y >= basketY) {
         const t = (basketY - oldY) / (item.y - oldY);
         const basketX = oldX + (this.x - oldX) * t + geometry.basketOffset;
-        if (Math.abs(item.x - basketX) <= geometry.basketHalf + R.catchPadding) {
+        const distance=Math.abs(item.x-basketX),hitBoundary=geometry.basketHalf+R.catchPadding;
+        if (distance <= hitBoundary) {
           if(this.time<this.jumpUntil){
             if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:true});}
             return true;
           }
           this.collect(item, basketX, basketY); return false;
+        }
+        if(!item.dodgeShown && (distance<=hitBoundary+R.nearMissGap ||
+          (item.dodgeCandidateAt!==undefined && this.time-item.dodgeCandidateAt<1.2))){
+          item.dodgeShown=true;this.events.push({type:'dodge',x:basketX,y:geometry.top-12,nearMiss:true});
         }
       }
       if(!isPickup(item.type) && !item.dodgeShown && item.dodgeCandidateAt!==undefined && this.time-item.dodgeCandidateAt<.85 &&

@@ -304,7 +304,7 @@ export class Renderer {
     if (this.particles.length > 30) this.particles.shift();
   }
   dodge(event){
-    this.particles.push({x:Math.max(85,Math.min(R.width-85,event.x)),y:event.y,age:0,text:event.jump?'점프 회피!':event.sweep?'슬라이드 회피!':'아슬아슬!',color:'#589cb2',catch:false});
+    this.particles.push({x:Math.max(65,Math.min(R.width-65,event.x)),y:event.y,age:0,text:'회피 성공!',color:'#589cb2',catch:false,small:true,duration:.75});
     if(this.particles.length>30)this.particles.shift();
   }
   feedback(kind){this.feedbackFlash={age:0,color:kind==='heal'?'#df9fbd':'#91c2d4'};}
@@ -378,18 +378,18 @@ export class Renderer {
     for (const p of this.particles) {
       p.age += dt;
       c.save();
-      c.globalAlpha = Math.min(1, Math.max(0, (1 - p.age) / .35));
-      c.translate(p.x, p.y - p.age * 62);
-      const pop = p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
+      c.globalAlpha = Math.min(1, Math.max(0, ((p.duration??1) - p.age) / .35));
+      c.translate(p.x, p.y - p.age * (p.small?32:62));
+      const pop = p.small?1:p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
       c.scale(pop, pop);
-      c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.catch ? 30 : 22}px "KERIS KEDU"`;
-      c.strokeStyle = '#ffffff'; c.lineWidth = 5;
+      c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.small?16:p.catch ? 30 : 22}px "KERIS KEDU"`;
+      c.strokeStyle = '#ffffff'; c.lineWidth = p.small?3:5;
       c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;
       c.strokeText(p.text, 0, 0); c.fillText(p.text, 0, 0);
       c.restore();
     }
     c.globalAlpha = 1;
-    this.particles = this.particles.filter(p => p.age < 1);
+    this.particles = this.particles.filter(p => p.age < (p.duration??1));
   }
   drawShards(dt){
     const c=this.ctx;
