@@ -294,7 +294,7 @@ $('cancel-start').onclick=()=>$('quick-start').close();
 $('show-scoreboard').onclick = () => setMode('result');
 bindRunSummary(document,setMode);
 $('show-keywords').onclick = () => setMode('keywords');
-$('home').onclick = () => { setMode('intro'); renderer.resetEffects(); };
+$('home').onclick = () => { setMode('intro');audio.menuMusic(); renderer.resetEffects(); };
 $('help').onclick = () => $('instructions').showModal();
 function renderSound(enabled=false){
   $('sound').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${enabled?'<path d="M16 8c3 2 3 6 0 8M19 5c5 4 5 10 0 14"/>':'<path d="m17 9 5 6m0-6-5 6"/>'}</svg>`;
@@ -302,7 +302,10 @@ function renderSound(enabled=false){
   $('sound').setAttribute('aria-label',enabled?'소리 끄기':'소리 켜기');
   $('sound').title=enabled?'소리 끄기':'소리 켜기';
 }
-renderSound();
+renderSound(true);
+audio.setEnabled(true).then(()=>renderSound(audio.enabled));
+window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true,passive:true});
+window.addEventListener('keydown',()=>audio.unlock(),{capture:true});
 $('sound').onclick = async () => {
   const enabled = await audio.toggle();
   renderSound(enabled);

@@ -1,33 +1,53 @@
 import {eraForLevel} from './eras.js';
 export const musicStep=(level,progress=0)=>30/Math.min(174,eraForLevel(level).bpm+Math.max(0,Math.min(1,progress))*6);
+export const MUSIC_RATES=[1,1.2,1.5,1.7,2];
 export function soundForGameEvent(event){
  if(event.type==='hit')return event.itemType==='poop'?'poop':event.itemType==='trash'?'trash':'hit';
  if(event.type!=='catch')return event.type;
  return event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
 }
 export class Audio{
- constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false;this.musicStopped=false}
- async toggle(){
-  this.enabled=!this.enabled;
+ constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false;this.musicStopped=false;this.musicLoops=0;this.inGame=false;this.needsUnlock=false}
+ async toggle(){return this.setEnabled(!this.enabled,true);}
+ async setEnabled(enabled,fromGesture=false){
+  this.enabled=enabled;
   if(this.enabled){
    try{
-    this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();this.next=this.ctx.currentTime;
-    if(!this.music){this.music=new window.Audio('/assets/sound/background.mp3');this.music.loop=true;this.music.preload='auto';this.music.volume=.16;this.music.preservesPitch=true;}
-    this.musicFailed=false;await this.startMusic();return true;
+    this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();this.ctx.resume().catch(()=>{});this.next=this.ctx.currentTime;
+    if(!this.music){
+     this.music=new window.Audio('/assets/sound/background.mp3');this.music.loop=false;this.music.preload='auto';this.music.volume=.16;this.music.preservesPitch=true;
+     this.music.addEventListener?.('ended',()=>{
+      if(!this.enabled || this.musicStopped)return;
+      if(this.inGame)this.musicLoops=Math.min(4,this.musicLoops+1);
+      this.applyMusicRate();this.startMusic();
+     });
+    }
+    this.musicFailed=false;if(fromGesture)this.needsUnlock=false;await this.startMusic();return true;
    }catch{this.enabled=false;this.pauseMusic();}
   }else{this.pauseMusic();await this.ctx?.suspend();}
   return this.enabled;
  }
  async startMusic(){
-  if(!this.music || !this.enabled || this.musicStarting || this.musicStopped)return;
+  if(!this.music || !this.enabled || this.musicStarting || this.musicStopped || this.needsUnlock)return;
   this.musicStarting=true;
   try{await this.music.play();if(!this.enabled || document.hidden || this.musicStopped)this.music.pause();}
-  catch{this.musicFailed=true;}
+  catch(error){if(error?.name==='NotAllowedError')this.needsUnlock=true;else this.musicFailed=true;}
   finally{this.musicStarting=false;}
  }
  pauseMusic(){this.music?.pause();}
+ unlock(){
+  if(!this.enabled)return;
+  if(this.ctx?.state==='suspended')this.ctx.resume().catch(()=>{});
+  if(this.needsUnlock){this.needsUnlock=false;this.startMusic();}
+ }
+ applyMusicRate(){
+  if(!this.music)return;
+  const rate=this.inGame?MUSIC_RATES[this.musicLoops]:1;
+  if(this.music.playbackRate!==rate)this.music.playbackRate=rate;
+ }
  stopMusic(){this.musicStopped=true;this.pauseMusic();if(this.music)this.music.currentTime=0;}
- restartMusic(){this.musicStopped=false;this.beat=0;this.next=this.ctx?.currentTime??0;}
+ restartMusic(){this.musicStopped=false;this.musicLoops=0;this.beat=0;this.next=this.ctx?.currentTime??0;if(this.music)this.music.currentTime=0;this.applyMusicRate();}
+ menuMusic(){this.inGame=false;this.restartMusic();}
  bubble(combo=0){
   if(!this.enabled||!this.ctx)return;
   // A quick downward sine chirp makes a wet "plop" without a musical jingle.
@@ -72,10 +92,10 @@ export class Audio{
   }else this.tone(kind==='level'?880:440,.12,.04);
  }
  tick(active,level=0,progress=0){
+  this.inGame=active;
   if(!this.enabled||!this.ctx||document.hidden||this.musicStopped){this.pauseMusic();return;}
   if(this.music && !this.music.error && !this.musicFailed){
-   const rate=active?Math.min(1.16,1+Math.min(level,10)*.014+Math.max(0,Math.min(1,progress))*.01):1;
-   if(Math.abs((this.music.playbackRate??1)-rate)>.0001)this.music.playbackRate=rate;
+   this.applyMusicRate();
    if(this.music.paused && !this.musicStarting)this.startMusic();
    return;
   }
