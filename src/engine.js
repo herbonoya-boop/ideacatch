@@ -92,7 +92,7 @@ export class Game {
     y=R.basketY-arrival*speed;
     const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
     const roll=this.rng();
-    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.27?'blue':'yellow';
+    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.225?'blue':'yellow';
     let keywordIndex=null,letterIndex=null;
     if(bulbColor==='yellow' || rainbow){
       const unlocked=availableKeywords(this.level);
