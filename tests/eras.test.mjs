@@ -16,7 +16,7 @@ test('background remains sharp and effect opacity is restored before gameplay is
   const stack=[],filters=[];
   const ctx={filter:'none',save(){stack.push(this.filter);},restore(){this.filter=stack.pop();},fillRect(){},strokeRect(){}};
   const renderer={ctx,assets:{year2027:{}},lastStage:1,stagePulse:0,
-    cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);}};
+    cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);},weather(){}};
   Renderer.prototype.background.call(renderer,'playing',{level:1},R.step,1);
   assert.equal(filters[0],'none');assert.equal(filters[1],'opacity(0.55)');
   assert.equal(ctx.filter,'none');assert.equal(stack.length,0);

@@ -14,3 +14,6 @@ for (const path of urls) {
 const font = await readFile(new URL('../public/assets/fonts/KERISKEDU_R.ttf', import.meta.url));
 if (font.readUInt32BE(0) !== 65536) throw new Error('Invalid KERIS font asset');
 console.log(`Verified ${urls.length} game images and KERIS font.`);
+const pretendard=await readFile(new URL('../public/assets/fonts/Pretendard-Bold.woff2',import.meta.url));
+if(pretendard.toString('ascii',0,4)!=='wOF2')throw new Error('Invalid Pretendard font asset');
+console.log('Verified local Pretendard Bold WOFF2.');

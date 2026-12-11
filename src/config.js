@@ -5,8 +5,9 @@ export const R = {
   edgeMargin:20,speed:1360,dashSpeed:6400,dashDuration:.14,
   sweepSpeed:12000,sweepDuration:.18,doubleTapMs:330,protection:.6,
   jumpDuration:.4,jumpHeight:64,
-  maxRedMultiplier:8,
+  maxRedMultiplier:8,spawnBoost:1.3,
 };
+export const spawnInterval=level=>Math.max(.26,level.interval*.3)/R.spawnBoost;
 export const LEVELS = [
   {score:0,year:2026,speed:1,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,name:'새로운 출발',color:'#51ba83'},
   {score:1500,year:2027,speed:1.4,interval:1.25,bulb:.85,minFall:.72,maxFall:1.4,name:'변화의 시작',color:'#99bc5c'},

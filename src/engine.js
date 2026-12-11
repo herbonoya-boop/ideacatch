@@ -1,4 +1,4 @@
-import { R, bonus, LANES, levelForScore, difficultyForScore, playerGeometry } from './config.js';
+import { R, bonus, LANES, levelForScore, difficultyForScore, playerGeometry,spawnInterval } from './config.js';
 import { KEYWORD_GLYPHS } from './keywords.js';
 import { REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
 import {createPattern,landingGap} from './patterns.js';
@@ -72,7 +72,7 @@ export class Game {
     // bulbs to overtake into an impossible simultaneous multi-lane catch.
     const upcoming=this.items.filter(item=>item.type==='bulb' && item.y<R.basketY);
     const previous=type==='bulb'?upcoming.reduce((last,item)=>!last || (R.basketY-item.y)/item.speed>(R.basketY-last.y)/last.speed?item:last,null):null;
-    if(previous)arrival=Math.max(arrival,(R.basketY-previous.y)/previous.speed+.3);
+    if(previous)arrival=Math.max(arrival,(R.basketY-previous.y)/previous.speed+.3/R.spawnBoost);
     const landingAt=x=>previous?Math.max(arrival,(R.basketY-previous.y)/previous.speed+landingGap(Math.abs(x-previous.x))):arrival;
     const nearbyHazards=this.items.filter(item=>!isPickup(item.type) && Math.abs((R.basketY-item.y)/item.speed-arrival)<.7);
     if(!isPickup(type) && new Set(nearbyHazards.map(item=>item.x)).size>=2)return false;
@@ -188,11 +188,11 @@ export class Game {
     const multiplier=this.fallMultiplier();
     const level = difficultyForScore(this.peak,this.level);if(multiplier>0)this.spawn -= dt;
     if (multiplier>0 && this.spawn <= 0) {
-      this.spawn += level.interval;
-      // Bulb showers and hazards use separate rolls so both grow in volume.
-      const count=this.level>=3?3:2;
-      for(let index=0;index<count;index++)this.spawnItem('bulb',index*.32);
-      if(this.rng()<level.hazardChance)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
+      // Feed a steady stream instead of separated bursts; retry a blocked slot
+      // promptly while preserving safe landing gaps and the bounded queue.
+      const emitted=this.spawnItem('bulb');
+      this.spawn += emitted?spawnInterval(level):.08;
+      if(emitted && this.rng()<level.hazardChance*.32/R.spawnBoost)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
     }
     if(multiplier>0 && this.time>=this.nextPetalAt && this.lives<R.lives && !this.items.some(item=>item.type==='petal')){
       this.nextPetalAt=this.time+(this.spawnItem('petal',.2)?10:1);

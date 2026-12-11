@@ -35,7 +35,8 @@ test('rendered pieces use the supplied CI and open exactly their own keyword wit
     assert.equal(groups.filter(group=>group.attrs.class==='puzzle-piece complete').length,2);
     assert.ok(groups[0].children.every(node=>node.tag!=='text'));
     assert.ok(groups[1].children.every(node=>node.tag!=='use'));
-    assert.equal(groups[1].children.filter(node=>node.tag==='text').length,2);
+    assert.equal(groups[1].children.filter(node=>node.tag==='text').length,1);
+    assert.equal(groups[1].children.find(node=>node.tag==='text').textContent,'02');
     assert.equal(defs.children[0].children.at(-1).textContent,'무궁의 건강, 100년의 신뢰');
     assert.equal(board.children.filter(node=>node.tag==='text').length,0);
     assert.equal(defs.children.length,101);

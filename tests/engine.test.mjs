@@ -130,7 +130,7 @@ test('both hazard kinds cost one petal with protection while misses still cost a
 
 import { journeyProgress } from '../src/config.js';
 import { KEYWORDS, KEYWORD_GLYPHS } from '../src/keywords.js';
-test('showers increase bulbs and both hazards while separating conflicting landing times',()=>{
+test('steady feed emits one pickup per cadence and keeps both hazards separated',()=>{
   for(const level of [0,4]){
     const game=new Game(42);game.level=level;let bulbs=0;const hazards=new Set();
     for(let n=0;n<100;n++){
@@ -141,7 +141,7 @@ test('showers increase bulbs and both hazards while separating conflicting landi
         if(a.x===b.x && (a.type==='bulb')!==(b.type==='bulb'))assert.ok(Math.abs((R.basketY-a.y)/a.speed-(R.basketY-b.y)/b.speed)>=.7-1e-8);
       }
     }
-    assert.equal(bulbs,level===0?200:300);
+    assert.equal(bulbs,100);
     assert.deepEqual([...hazards].sort(),['poop','trash']);
   }
 });
@@ -164,7 +164,8 @@ test('late-stage routes vary across lanes with travel time and a bounded pending
     for(let n=1;n<bulbs.length;n++){
       const a=bulbs[n-1],b=bulbs[n];
       const gap=(R.basketY-b.y)/b.speed-(R.basketY-a.y)/a.speed;
-      assert.ok(gap>=Math.max(.3,.26+Math.abs(a.x-b.x)/R.speed)-1e-8);
+      assert.ok(gap>=Math.max(.3,.26+Math.abs(a.x-b.x)/R.speed)/R.spawnBoost-1e-8);
+      assert.ok(gap>Math.abs(a.x-b.x)/R.speed);
       assert.ok((R.basketY-b.y)/b.speed<=5+1e-8);
       assert.ok(b.speed<=500);
     }

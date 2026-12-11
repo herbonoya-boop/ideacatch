@@ -124,7 +124,6 @@ function sync() {
   }
   const next=difficulty(game.level+1);
   $('level').textContent = `${difficulty(game.level).year}년 · ${next.year}년까지 ${number(Math.max(0,next.score-game.peak))}점`;
-  $('combo').textContent = game.combo >= 2 ? `${game.combo} COMBO${game.combo >= 15 ? ' · FEVER' : ''}` : '';
   const focus=keywordProgress(game);
   const signature=focus?`${focus.index}:${game.keywordCounts[focus.index].map(count=>count>0?1:0).join('')}`:'empty';
   if(signature!==lastFocusSignature){
@@ -370,7 +369,7 @@ function frame(ms) {
       if (game.time > announceUntil) $('announcement').textContent = '';
       sync(); if (game.done) finish();
     }
-    renderer.draw(game, mode, ms / 1000, dt);
+    renderer.draw(game, mode, ms / 1000, dt,mode==='playing'?accumulator:0);
   }
   requestAnimationFrame(frame);
 }
@@ -380,7 +379,10 @@ $('start').textContent = '무궁이와 무진이를 불러오는 중…';
 const fontReady = document.fonts.load('400 20px "KERIS KEDU"', '무궁이 아이디어 캐치 콤보 0123456789').then(faces => {
   if (!faces.length || !document.fonts.check('400 20px "KERIS KEDU"')) throw new Error('FONT_LOAD_FAILED');
 });
-Promise.all([renderer.ready, fontReady]).then(() => {
+const ciFontReady=document.fonts.load('700 20px "Pretendard"','무궁의 건강 100년의 신뢰').then(faces=>{
+  if(!faces.length)throw new Error('PRETENDARD_LOAD_FAILED');
+});
+Promise.all([renderer.ready, fontReady,ciFontReady]).then(() => {
   $('start').disabled = false;
   $('start').innerHTML = '아이디어 모으러 가기 <span>PLAY</span>';
 }).catch(error => {

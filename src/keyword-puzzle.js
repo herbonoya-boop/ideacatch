@@ -38,11 +38,10 @@ export function renderPuzzle(container,game,open){
     const group=svg('g',{class:`puzzle-piece ${state.complete?'complete':'incomplete'}`,tabindex:pieces.length===0?0:-1,role:'button','aria-label':`${index+1}. ${company.name}, ${keyword}, ${state.complete?'완성':'미완성'}`,'aria-haspopup':'dialog'});
     if(state.complete)group.append(svg('use',{href:'#puzzle-ci-art','clip-path':`url(#keyword-clip-${index})`,class:'puzzle-art'}));
     group.append(svg('path',{d:path,class:'puzzle-outline'}));
-    const tooltip=svg('title');tooltip.textContent=`${company.name} · ${keyword} · ${state.complete?'완성':'미완성'}`;group.append(tooltip);
+    const tooltip=svg('title');tooltip.textContent=state.complete?`${company.name} · ${keyword} · 완성`:`${index+1}번 미완성 조각 · 눌러서 아이디어 보기`;group.append(tooltip);
     if(!state.complete){
-      const number=svg('text',{x:x+50,y:y+39,'text-anchor':'middle',class:'puzzle-number','aria-hidden':'true'});number.textContent=String(index+1).padStart(2,'0');
-      const name=svg('text',{x:x+50,y:y+66,'text-anchor':'middle',class:'puzzle-keyword','aria-hidden':'true'});name.textContent=[...keyword].slice(0,4).join('');
-      group.append(number,name);
+      const number=svg('text',{x:x+50,y:y+57,'text-anchor':'middle',class:'puzzle-number','aria-hidden':'true'});number.textContent=String(index+1).padStart(2,'0');
+      group.append(number);
     }
     const select=()=>open(index,group);
     group.addEventListener('click',select);

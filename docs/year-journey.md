@@ -3,11 +3,26 @@
 2026 starts at 0 points. Arrival thresholds: 2027 at 1500, 2028 at 4000,
 2029 at 8000, 2030 at 14000, 2031 at 18000, 2032 at 22000.
 Every additional 8000 points advances one more year. Lives, score and collected
-letters persist. A year transition changes the background immediately and shows
+letters persist. A year transition pulls the background upward over 0.85 seconds and shows
 a centered arrival notification for 1.9 seconds. It does not stop play, reset falling
 items, move the player, cancel effects or open a keyword board/countdown.
 The game ends only when lives are exhausted. Rendering and tempo are bounded
 even when the year continues indefinitely.
+Reduced-motion settings use an immediate switch. Every year after 2032 still
+uses the same 2035 image, without unnecessary image transitions.
+
+Falling objects use one-at-a-time steady feeding (about 0.20–0.30 seconds per
+attempt, depending on year). Blocked safe-arrival slots retry after 0.08 seconds.
+The feed frequency and safe arrival scheduling are increased by 30% relative
+to the preceding steady-feed cadence. Hazard rolls are adjusted to avoid
+increasing hazard frequency by the same amount.
+The pending arrival queue and hazard separation remain bounded. Rendering uses
+the fractional frame remainder for smooth movement without changing simulation.
+The persistent score card sits below the journey/keyword area at the center.
+Weather follows the background season: 2027 uses small white windblown snow;
+2026, 2028 and 2029 use faint pink/gold pollen. These backgrounds do not also
+draw the old rain streaks. Weather particles stay behind pickups, are capped
+at 32 per frame, and are skipped with reduced motion.
 
 Backgrounds: 2026 retains courtyard-ci-v13.png. 2027–2032 use the matching
 depth-retouched PNG in public/assets/background/depth (2030 uses 30_background.png).

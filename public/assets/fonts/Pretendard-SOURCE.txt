@@ -1,0 +1,6 @@
+Pretendard Bold v1.3.9, by Kil Hyung-jin and contributors.
+Official project: https://github.com/orioncactus/pretendard
+Downloaded original:
+https://raw.githubusercontent.com/orioncactus/pretendard/v1.3.9/packages/pretendard/dist/web/static/woff2/Pretendard-Bold.woff2
+License: SIL Open Font License 1.1, copied in Pretendard-LICENSE.txt.
+Used locally for the CI puzzle wordmark; no external font service is required.

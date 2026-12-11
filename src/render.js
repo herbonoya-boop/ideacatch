@@ -1,6 +1,7 @@
 import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } from './config.js';
 import { KEYWORDS } from './keywords.js';
 import {eraForLevel,backgroundForLevel} from './eras.js';
+import {weatherParticles} from './weather.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -105,15 +106,36 @@ export class Renderer {
       c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
     } else {
       const level = game.level;
-      if (level !== this.lastStage) { this.lastStage = level; this.stagePulse = 1; }
+      if (level !== this.lastStage) {
+        const from=backgroundForLevel(this.lastStage),to=backgroundForLevel(level);
+        this.yearTransition=from!==to && !this.reducedMotion?{from,to,age:0}:null;
+        this.lastStage = level; this.stagePulse = 1;
+      }
       this.stagePulse = Math.max(0,this.stagePulse-dt);
       // Perspective comes from the retouched composition, not defocusing.
       c.save();c.filter='none';
-      this.cover(this.assets[backgroundForLevel(level)],1);c.restore();
+      if(this.yearTransition){
+        const transition=this.yearTransition;transition.age+=dt;
+        const progress=Math.min(1,transition.age/.85),eased=1-(1-progress)**3;
+        c.save();c.beginPath();c.rect(0,0,R.width,R.height);c.clip();
+        c.save();c.translate(0,-eased*R.height);this.cover(this.assets[transition.from],1);c.restore();
+        c.save();c.translate(0,(1-eased)*R.height);this.cover(this.assets[transition.to],1);c.restore();
+        c.restore();if(progress===1)this.yearTransition=null;
+      }else this.cover(this.assets[backgroundForLevel(level)],1);
+      c.restore();
       c.fillStyle=level<4?'rgba(250,248,240,.06)':'rgba(10,20,40,.08)';c.fillRect(0,0,R.width,R.height);
       c.save();c.filter='opacity(0.55)';this.cyberEffects(level,time);c.restore();
+      this.weather(eraForLevel(level).weather,time);
       if(this.stagePulse>0){c.save();c.globalAlpha=this.stagePulse*.65;c.strokeStyle=difficulty(level).color;c.lineWidth=5;c.strokeRect(2,2,R.width-4,R.height-4);c.restore();}
     }
+  }
+  weather(kind,time){
+    if(this.reducedMotion || kind==='none')return;
+    const c=this.ctx;c.save();
+    for(const p of weatherParticles(kind,time)){
+      c.globalAlpha=p.alpha;c.save();c.translate(p.x,p.y);c.rotate(p.angle);
+      this.ellipse(0,0,p.radius,p.radius*(kind==='snow'?1:.55),p.color);c.restore();
+    }c.restore();
   }
   pose(time, dashUntil, direction, sweepUntil = 0) {
     if(time<sweepUntil){
@@ -305,7 +327,7 @@ export class Renderer {
     }
     c.restore();this.confetti=this.confetti.filter(piece=>piece.age<.9);
   }
-  draw(game, mode, time, dt) {
+  draw(game, mode, time, dt, remainder=0) {
     this.background(mode,game,dt,time);
     if (mode === 'playing' || mode === 'countdown') {
       this.lanes(game);
@@ -338,9 +360,10 @@ export class Renderer {
       }
       this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil);
       for (const item of game.items) {
-        this.itemTrail(item,game);
+        const visualItem={...item,y:item.y+item.speed*game.fallMultiplier()*Math.max(0,Math.min(R.step,remainder))};
+        this.itemTrail(visualItem,game);
         const needed=item.type==='bulb' && item.bulbColor==='yellow' && game.keywordCounts[item.keywordIndex]?.[item.letterIndex]===0;
-        this.item({...item,needed}, time);
+        this.item({...visualItem,needed}, time);
       }
     }
     this.catchEffects(dt);
@@ -468,7 +491,7 @@ export class Renderer {
     if(era.spotlights)this.futureLights(era,time);
     c.save();c.globalAlpha=.08+tier*.025;c.strokeStyle='#74e8eb';c.lineWidth=1;
     for(let x=-160;x<560;x+=45){c.beginPath();c.moveTo(R.width/2+(x-R.width/2)*.25,430);c.lineTo(x,667);c.stroke();}
-    for(let i=0;!this.reducedMotion && i<tier*6;i++){
+    for(let i=0;!this.reducedMotion && (era.stars || era.weather==='none') && i<tier*6;i++){
       const x=(i*83+29)%R.width,y=140+(time*(era.stars?80:110+tier*50)+i*71)%440;
       c.globalAlpha=era.stars?.3:.07+tier*.02;
       c.strokeStyle=era.stars?'#fff0bd':STAGE_THEMES[Math.min(4,level)].rain;c.lineWidth=era.stars?1.5:1;
@@ -512,7 +535,7 @@ export class Renderer {
     c.save();const tail=c.createLinearGradient(0,item.y-length,0,item.y-8);tail.addColorStop(0,color+'00');tail.addColorStop(.6,color+'38');tail.addColorStop(1,color+'90');c.fillStyle=tail;
     c.beginPath();c.moveTo(item.x,item.y-length);c.lineTo(item.x-width,item.y-8);c.quadraticCurveTo(item.x,item.y+2,item.x+width,item.y-8);c.closePath();c.fill();c.restore();
   }
-  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0; }
+  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null; }
   catchEffects(dt) {
     const c = this.ctx;
     for (const effect of this.catches) {
