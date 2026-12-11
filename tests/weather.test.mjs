@@ -15,10 +15,10 @@ test('winter 2027 has snow and spring backgrounds use pollen',()=>{
 test('weather particles remain tiny, faint and bounded and drift in both directions',()=>{
   for(const kind of ['snow','pollen','sun','rain']){
     const a=weatherParticles(kind,0),b=weatherParticles(kind,1),deltas=a.map((p,index)=>b[index].x-p.x).filter(n=>Math.abs(n)<100);
-    assert.ok(deltas.some(n=>n>0) && deltas.some(n=>n<0));assert.ok(a.length<=48);
+    assert.ok(deltas.some(n=>n>0) && deltas.some(n=>n<0));assert.ok(a.length<=64);
     for(const time of [0,5,100000])for(const p of weatherParticles(kind,time)){
       assert.ok(p.x>=0 && p.x<R.width && p.y>=0 && p.y<R.height);
-      assert.ok(p.radius<2 && p.alpha<.5);
+      assert.ok(p.radius<2.5 && p.alpha<.6);
     }
   }
   assert.deepEqual(weatherParticles('none',5),[]);

@@ -49,18 +49,18 @@ export class Renderer {
     this.lastStage = 0;
     this.stagePulse = 0;
     this.ready = Promise.all([
-      loadImage('/assets/character/mugung-body-idle-v7.png'),
+      loadImage('/assets/character/mugung-body-idle-v15.png'),
       loadImage('/assets/character/mugung-mujin-title-v2.png'),
       loadImage('/assets/background/2026-pink-sunset-v1.png'),
-      loadImage('/assets/character/mugung-body-left-v7.png'),
-      loadImage('/assets/character/mugung-body-right-v7.png'),
+      loadImage('/assets/character/mugung-body-left-v15.png'),
+      loadImage('/assets/character/mugung-body-right-v15.png'),
       loadImage('/assets/basket-front-v7.png'),
       loadImage('/assets/character/mujin-body-idle-v8.png'),
       loadImage('/assets/character/mujin-body-left-v8.png'),
       loadImage('/assets/character/mujin-body-right-v8.png'),
       loadImage('/assets/select-mugung-v14.png'),
       loadImage('/assets/select-mujin-v14.png'),
-      loadImage('/assets/character/mugung-headfirst-v12.png'),
+      loadImage('/assets/character/mugung-headfirst-v15.png'),
       loadImage('/assets/character/mujin-headfirst-v12.png'),
       loadImage('/assets/flower-sprite.png'),
       loadImage('/assets/trash-sprite.png'),
@@ -71,6 +71,8 @@ export class Renderer {
       loadImage('/assets/background/depth/31_background.png'),
       loadImage('/assets/background/depth/32_background.png'),
       loadImage('/assets/background/depth/35_background.png'),
+      loadImage('/assets/character/mugung-seated-cry-v1.png'),
+      loadImage('/assets/character/mujin-seated-cry-v1.png'),
     ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035 }; });
     this.resize();
     this.observer = new ResizeObserver(() => this.resize());
@@ -154,7 +156,10 @@ export class Renderer {
       c.globalAlpha=p.alpha;c.save();c.translate(p.x,p.y);c.rotate(p.angle);
       if(kind==='rain'){
         c.strokeStyle=p.color;c.lineWidth=1.1;c.beginPath();c.moveTo(0,0);c.lineTo(-3,11);c.stroke();
-      }else this.ellipse(0,0,p.radius,p.radius*(kind==='snow'?1:.55),p.color);
+      }else{
+        this.ellipse(0,0,p.radius,p.radius*(kind==='snow'?1:.55),p.color);
+        if(kind==='snow' && p.radius>2){c.strokeStyle='#fff';c.lineWidth=.7;c.beginPath();c.moveTo(-3,0);c.lineTo(3,0);c.moveTo(0,-3);c.lineTo(0,3);c.stroke();}
+      }
       c.restore();
     }c.restore();
   }
@@ -381,6 +386,7 @@ export class Renderer {
       this.redDisco(game,time);
       this.stageRush(game,time);
       this.groundSweep(game);
+      Renderer.prototype.movementDust.call(this,game,dt);
       // Draw the mascot first so bulbs descend visibly into the basket opening.
       if (game.time < game.dashUntil && this.assets) {
         const c = this.ctx;
@@ -553,6 +559,48 @@ export class Renderer {
     }
     c.restore();
     if(era.drones)this.drones(time);
+    if(era.lasers)Renderer.prototype.cyberFinale.call(this,time);
+  }
+  movementDust(game,dt){
+    this.moveDust??=[];
+    const previous=this.lastPlayerX;this.lastPlayerX=game.x;
+    if(this.reducedMotion){this.moveDust=[];return;}
+    const delta=previous===undefined?0:game.x-previous;
+    if(Math.abs(delta)>.5 && !(game.time<game.jumpUntil)){
+      const direction=Math.sign(delta),sliding=game.time<game.dashUntil,count=sliding?9:5;
+      for(let n=0;n<count;n++)this.moveDust.push({x:previous+(game.x-previous)*(n/count),y:R.footY+2,age:0,
+        vx:-direction*(sliding?80+n*9:35+n*8),vy:-12-(n%3)*10,radius:2+(n%3),wind:n%3===0,direction});
+      this.moveDust=this.moveDust.slice(-48);
+    }
+    if(!this.moveDust.length)return;
+    const c=this.ctx;c.save();
+    for(const p of this.moveDust){
+      p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy-=12*dt;
+      const fade=Math.max(0,1-p.age/.36);c.globalAlpha=fade*.38;
+      if(p.wind){
+        c.strokeStyle='#fff8e5';c.lineWidth=1.5*fade;c.beginPath();
+        c.moveTo(p.x,p.y);c.quadraticCurveTo(p.x-p.direction*13,p.y-7,p.x-p.direction*29,p.y-2);c.stroke();
+      }else{
+        c.fillStyle='#ead4b6';c.beginPath();c.ellipse(p.x,p.y,p.radius*(1+p.age*2),p.radius*.5,0,0,Math.PI*2);c.fill();
+      }
+    }c.restore();this.moveDust=this.moveDust.filter(p=>p.age<.36);
+  }
+  cyberFinale(time){
+    const c=this.ctx,t=this.reducedMotion?0:time;c.save();
+    // Side holograms leave the central falling-item corridor clear.
+    for(const side of [-1,1]){
+      c.save();c.translate(side<0?18:R.width-18,260);c.globalAlpha=.24;c.strokeStyle=side<0?'#87fff1':'#e8a8ff';c.lineWidth=1.2;
+      for(let n=0;n<3;n++){
+        const y=n*48+Math.sin(t*.7+n)*6;
+        c.strokeRect(-11,y,22,31);c.beginPath();c.moveTo(-7,y+8);c.lineTo(7,y+8);c.moveTo(-7,y+15);c.lineTo(3,y+15);c.stroke();
+      }c.restore();
+    }
+    const scan=this.reducedMotion?390:180+(t*28)%300;
+    c.globalAlpha=.12;c.strokeStyle='#9dfff0';c.lineWidth=1;c.beginPath();c.moveTo(0,scan);c.lineTo(45,scan);c.moveTo(R.width-45,scan);c.lineTo(R.width,scan);c.stroke();
+    if(!this.reducedMotion)for(let n=0;n<14;n++){
+      const side=n%2?-1:1,x=side<0?8+(n*13)%35:R.width-8-(n*13)%35,y=180+(n*47-t*21+R.height*100)%360;
+      c.globalAlpha=.28;c.fillStyle=n%3?'#9dfff0':'#eda8ff';c.fillRect(x,y,2,5);
+    }c.restore();
   }
   futureLights(era,time){
     const c=this.ctx,t=this.reducedMotion?0:time;c.save();
@@ -584,7 +632,7 @@ export class Renderer {
     c.save();const tail=c.createLinearGradient(0,item.y-length,0,item.y-8);tail.addColorStop(0,color+'00');tail.addColorStop(.6,color+'38');tail.addColorStop(1,color+'90');c.fillStyle=tail;
     c.beginPath();c.moveTo(item.x,item.y-length);c.lineTo(item.x-width,item.y-8);c.quadraticCurveTo(item.x,item.y+2,item.x+width,item.y-8);c.closePath();c.fill();c.restore();
   }
-  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null;this.yearDropAge=.65; }
+  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.moveDust=[];this.lastPlayerX=undefined;this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null;this.yearDropAge=.65; }
   catchEffects(dt) {
     const c = this.ctx;
     for (const effect of this.catches) {
