@@ -42,7 +42,8 @@ test('on-screen buttons double-tap into a visibly faster slide', () => {
   assert.equal(game.dashDirection, 1);
   assert.ok(game.dashUntil > game.time);
   game.update();
-  assert.ok(game.x - LANES[3] > R.speed * R.step * 2);
+  assert.equal(game.x, LANES[4]);
+  assert.ok(game.x - LANES[3] > R.speed * R.step);
   game.update();
   assert.equal(game.x, LANES[4]);
   assert.ok(game.time < game.dashUntil, 'feedback persists after landing');
@@ -63,10 +64,10 @@ test('up key jumps and left/up combinations work in either key order without a s
     const until=game.jumpUntil;control.keyDown('ArrowUp',true,60);assert.equal(game.jumpUntil,until);
   }
 });
-test('single movement settles in 50ms and reversing a slide responds on the next simulation frame',()=>{
+test('single movement settles within 33ms and reversing a slide responds on the next simulation frame',()=>{
   const game=new Game(1),control=new LaneControl(game);game.spawn=999;
   control.button(1,0);
-  for(let n=0;n<3;n++)game.update();
+  for(let n=0;n<2;n++)game.update();
   assert.equal(game.x,LANES[3]);
   control.button(1,100);game.update();assert.equal(game.x,LANES[4]);
   const before=game.x;control.button(-1,130);game.update();
