@@ -2,6 +2,7 @@ import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } fr
 import { KEYWORDS } from './keywords.js';
 import {eraForLevel,backgroundForLevel} from './eras.js';
 import {weatherParticles} from './weather.js';
+import {drawComicPopup} from './comic-popup.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -326,12 +327,13 @@ export class Renderer {
       this.catches.push({ x: e.x, basketX: e.x, y: e.y ?? R.basketY, age: 0,bulbColor:e.bulbColor,rainbow:e.rainbow,keywordIndex:e.keywordIndex });
       if (this.catches.length > 16) this.catches.shift();
     }
+    if(e.type==='catch')this.particles=this.particles.filter(p=>!p.catch);
     this.particles.push({
-      x:Math.max(50,Math.min(R.width-50,e.basketX??e.x)),y:(e.y??R.basketY)-27,age:0,
+      x:Math.max(75,Math.min(R.width-75,e.basketX??e.x)),y:(e.y??R.basketY)-27,age:0,
       text:e.type==='catch'?`×${e.combo}`:e.type==='miss'?'−10 · 꽃잎 −1':`${e.points>0?'+':''}${e.points}`,
       detail:e.type==='catch'?`점수 ×${(e.comboMultiplier??1)*(e.multiplier??1)} · +${e.points}`:'',
       color:e.type==='catch'?e.rainbow?'#a269d5':'#b97c16':'#c46970',
-      catch:e.type==='catch',duration:e.type==='catch'?.48:undefined,
+      catch:e.type==='catch',combo:e.combo,rainbow:e.rainbow,fever:(e.multiplier??1)>1,duration:e.type==='catch'?.48:undefined,
     });
     if (this.particles.length > 30) this.particles.shift();
   }
@@ -412,8 +414,9 @@ export class Renderer {
       c.save();
       c.globalAlpha = Math.min(1, Math.max(0, ((p.duration??1) - p.age) / .35));
       c.translate(p.x, p.y - p.age * (p.small?32:62));
-      const pop = p.small?1:p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
+      const pop = this.reducedMotion || p.small?1:p.catch?p.age<.12?.65+Math.sin(p.age/.12*Math.PI/2)*.45:1.1-Math.min(.1,(p.age-.12)*.8):p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
       c.scale(pop, pop);
+      if(p.catch){drawComicPopup(c,p,this.reducedMotion);c.restore();continue;}
       c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.small?16:p.catch ? 30 : 22}px "KERIS KEDU"`;
       c.strokeStyle = '#ffffff'; c.lineWidth = p.small?3:5;
       c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;
