@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game,random} from '../src/engine.js';
+import {R} from '../src/config.js';
 import {createPattern,landingGap} from '../src/patterns.js';
 import {keywordProgress} from '../src/keyword-progress.js';
 import {bindPress} from '../src/press-input.js';
@@ -15,7 +16,8 @@ test('early routes are simple and later route bank includes wide and jump-gap rh
   }
   assert.deepEqual([...early].sort(),['return','zigzag']);
   assert.deepEqual([...late].sort(),['jump-gap','return','wide','zigzag']);
-  assert.ok(landingGap(272)>landingGap(68));
+  assert.ok(landingGap(272)>=landingGap(68));
+  assert.ok(landingGap(272)>=.3/R.spawnBoost,'fast movement cannot remove the minimum reaction gap');
 });
 test('keyword focus stays stable during spawning and follows collected unfinished ideas',()=>{
   const game=new Game(42);

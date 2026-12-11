@@ -77,6 +77,7 @@ export class Audio{
  effect(kind,combo=0){
   if(!this.enabled||!this.ctx)return;const t=this.ctx.currentTime;
   if(kind==='hit')this.tone(130,.2,.07,'triangle');
+  else if(kind==='click')this.sweep([2200,900],.035,.025,'triangle');
   else if(kind==='miss')this.tone(220,.12,.035,'triangle');
   else if(kind==='catch')this.bubble(combo);
   else if(kind==='rainbow')[1046,1318,1568,2093].forEach((note,index)=>this.tone(note,.14,.04,'sine',t+index*.055));

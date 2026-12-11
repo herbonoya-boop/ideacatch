@@ -13,6 +13,7 @@ import { LaneControl } from './controls.js';
 import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
 import {bindPress} from './press-input.js';
+import {bindButtonSounds} from './button-sounds.js';
 
 const $ = id => document.getElementById(id);
 const renderer = new Renderer($('scene'));
@@ -306,9 +307,11 @@ renderSound(true);
 audio.setEnabled(true).then(()=>renderSound(audio.enabled));
 window.addEventListener('pointerdown',()=>audio.unlock(),{capture:true,passive:true});
 window.addEventListener('keydown',()=>audio.unlock(),{capture:true});
+bindButtonSounds(document,()=>audio.effect('click'));
 $('sound').onclick = async () => {
   const enabled = await audio.toggle();
   renderSound(enabled);
+  if(enabled)audio.effect('click');
 };
 const canvas = $('scene');
 function pointerX(event) {

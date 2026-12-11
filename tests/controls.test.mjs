@@ -41,8 +41,8 @@ test('on-screen buttons double-tap into a visibly faster slide', () => {
   assert.equal(game.lane, 4);
   assert.equal(game.dashDirection, 1);
   assert.ok(game.dashUntil > game.time);
-  game.update(R.step/4);
-  assert.ok(game.x - LANES[3] > R.speed * R.step/4 * 2);
+  game.update(R.step/8);
+  assert.ok(game.x - LANES[3] > R.speed * R.step/8 * 2);
   game.update();
   assert.equal(game.x, LANES[4]);
   assert.ok(game.time < game.dashUntil, 'feedback persists after landing');

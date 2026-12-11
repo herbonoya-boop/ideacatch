@@ -2,8 +2,8 @@ export const LANES = [51.5,119.5,187.5,255.5,323.5];
 export const R = {
   width:375,height:667,lives:5,damage:1,journeyTarget:22000,keywordBonus:100,step:1/60,
   basketY:504,footY:575,basketHalf:30,bodyHalf:36,bulbRadius:11,catchPadding:4,pickupGrace:10,nearMissGap:18,
-  edgeMargin:20,speed:5440,dashSpeed:12800,dashDuration:.10,
-  sweepSpeed:24000,sweepDuration:.12,doubleTapMs:330,protection:.6,
+  edgeMargin:20,speed:10880,dashSpeed:25600,dashDuration:.10,
+  sweepSpeed:48000,sweepDuration:.12,doubleTapMs:330,protection:.6,
   jumpDuration:.4,jumpHeight:64,
   maxRedMultiplier:8,spawnBoost:1.3*.8,rainbowPoints:50,hazardBoost:1.1,
 };
