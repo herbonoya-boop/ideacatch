@@ -4,6 +4,21 @@ import { Game } from '../src/engine.js';
 import { LaneControl } from '../src/controls.js';
 import { R, LANES } from '../src/config.js';
 
+test('rapid double and triple taps finish on the next frame and collect fast bulbs along the path',()=>{
+  for(const count of [2,3])for(const direction of [-1,1]){
+    const game=new Game(1),control=new LaneControl(game);game.spawn=999;
+    game.x=game.target=LANES[direction>0?0:4];game.lane=direction>0?0:4;
+    const origin=game.lane;
+    for(let n=0;n<count;n++)control.button(direction,n*40);
+    game.items=[1,2].map(step=>({type:'bulb',x:LANES[origin+direction*step],y:R.footY-28,speed:900}));
+    game.update();
+    assert.equal(game.x,LANES[origin+direction*count]);
+    assert.equal(game.caught,2,'swept collision retains pickups between lanes');
+    const before=game.x;control.button(-direction,150);game.update();
+    assert.ok((game.x-before)*direction<0,'reverse input is accepted without recovery delay');
+  }
+});
+
 test('space jumps with either diagonal key order and a held key cannot jump again after landing',()=>{
   for(const first of ['Space','ArrowLeft']){
     const game=new Game(1),control=new LaneControl(game);game.spawn=999;
