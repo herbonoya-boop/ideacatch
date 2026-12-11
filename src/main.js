@@ -296,9 +296,12 @@ $('show-scoreboard').onclick = () => setMode('result');
 bindRunSummary(document,setMode);
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro');audio.menuMusic(); renderer.resetEffects(); };
-$('help').onclick = () => $('instructions').showModal();
+function showHelp(){controls.reset();accumulator=0;$('instructions').showModal();}
+$('help').onclick=showHelp;
+$('help-icon').onclick=showHelp;
+$('instructions').addEventListener('close',()=>{controls.reset();accumulator=0;last=0;});
 function renderSound(enabled=false){
-  $('sound').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${enabled?'<path d="M16 8c3 2 3 6 0 8M19 5c5 4 5 10 0 14"/>':'<path d="m17 9 5 6m0-6-5 6"/>'}</svg>`;
+  $('sound').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m11 5-5 4H3v6h3l5 4V5Z"/>${enabled?'<path d="M15 8a6 6 0 0 1 0 8M18 5a10 10 0 0 1 0 14"/>':'<path d="m16 9 5 6m0-6-5 6"/>'}</svg>`;
   $('sound').setAttribute('aria-pressed',String(enabled));
   $('sound').setAttribute('aria-label',enabled?'소리 끄기':'소리 켜기');
   $('sound').title=enabled?'소리 끄기':'소리 켜기';
@@ -333,6 +336,7 @@ const jump=()=>{if(mode==='playing' && stagePause<=0)controls.jump();};
 clearPointerStates.push(bindPress(jumpButton,jump));
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
+  if($('instructions').open)return;
   if(event.code==='Space' || event.key===' '){
     if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
     const dialog=document.querySelector('dialog[open]');
@@ -356,6 +360,7 @@ window.addEventListener('keydown', event => {
   if (mode === 'playing' && stagePause <= 0 && controls.keyDown(event.code || event.key, event.repeat)) event.preventDefault();
 });
 window.addEventListener('keyup', event => {
+  if($('instructions').open){spaceHeld=false;controls.reset();return;}
   if(event.code==='Space' || event.key===' '){spaceHeld=false;event.preventDefault();controls.keyUp('Space');}
   controls.keyUp(event.code || event.key);
 
@@ -371,8 +376,10 @@ function frame(ms) {
   const dt = last ? Math.min((ms - last) / 1000, .25) : 0;
   last = ms;
   if (!document.hidden) {
-    audio.tick(mode === 'playing',game.level,yearProgress(game));
-    if (mode === 'countdown') {
+    const helpOpen=$('instructions').open;
+    if(helpOpen)audio.pauseMusic();else audio.tick(mode === 'playing',game.level,yearProgress(game));
+    if(helpOpen){accumulator=0;}
+    else if (mode === 'countdown') {
       const before = Math.floor(count); count += dt;
       if (count >= 3) { setMode('playing'); accumulator = 0;$('announcement').textContent=''; audio.effect('level'); }
       else {
@@ -390,7 +397,7 @@ function frame(ms) {
       if (game.time > announceUntil) $('announcement').textContent = '';
       sync(); if (game.done) finish();
     }
-    if(mode!=='summary')renderer.draw(game, mode, ms / 1000, dt,mode==='playing'?accumulator:0);
+    if(mode!=='summary')renderer.draw(game, mode, ms / 1000, helpOpen?0:dt,mode==='playing'?accumulator:0);
   }
   requestAnimationFrame(frame);
 }
