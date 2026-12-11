@@ -16,6 +16,7 @@
 #summary-pieces{font-size:12px;color:#7e8f83;margin:12px 0 20px}.summary-card button{width:100%;font-size:16px;min-height:48px}.summary-secondary{margin-top:10px;padding:13px;border-radius:16px;border:1px solid #d6c2cd;color:#8e5d77;background:#fff9}
 @media(max-height:620px){.summary-card{padding:18px}.summary-card h2{margin-bottom:10px}.summary-stats{margin:12px 0;padding:10px 0}#summary-pieces{margin:10px 0}}
 /* KERIS official KEDU Regular, served locally with no CDN dependency. */
+@font-face{font-family:'Gunhami Talks';src:url('/assets/fonts/GFCGunhamiTalks.woff2') format('woff2');font-weight:400;font-style:normal;font-display:block}
 @font-face{font-family:'KERIS KEDU';src:url('/assets/fonts/KERISKEDU_R.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
 :root{font-family:'KERIS KEDU','Malgun Gothic',sans-serif}
 button,.primary span{font-family:inherit}

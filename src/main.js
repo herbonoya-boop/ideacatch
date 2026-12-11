@@ -391,7 +391,10 @@ const fontReady = document.fonts.load('400 20px "KERIS KEDU"', '무궁이 아이
 const ciFontReady=document.fonts.load('700 20px "Pretendard"','무궁의 건강 100년의 신뢰').then(faces=>{
   if(!faces.length)throw new Error('PRETENDARD_LOAD_FAILED');
 });
-Promise.all([renderer.ready, fontReady,ciFontReady]).then(() => {
+const popupFontReady=document.fonts.load('400 38px "Gunhami Talks"','×123 점수 콤보').then(faces=>{
+  if(!faces.length)throw new Error('GUNHAMI_FONT_LOAD_FAILED');
+});
+Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady]).then(() => {
   $('start').disabled = false;
   $('start').innerHTML = '아이디어 모으러 가기 <span>PLAY</span>';
 }).catch(error => {

@@ -1,0 +1,4 @@
+User-provided font asset.
+Extracted from gunham_web.zip / WEBFONT/GFCGunhamiTalks.woff2.
+Served locally as "Gunhami Talks" for in-game catch popup lettering.
+Original TTF, OTF and archive are retained in the user's local font folder.

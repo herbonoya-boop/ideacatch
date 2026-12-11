@@ -17,3 +17,6 @@ console.log(`Verified ${urls.length} game images and KERIS font.`);
 const pretendard=await readFile(new URL('../public/assets/fonts/Pretendard-Bold.woff2',import.meta.url));
 if(pretendard.toString('ascii',0,4)!=='wOF2')throw new Error('Invalid Pretendard font asset');
 console.log('Verified local Pretendard Bold WOFF2.');
+const gunhami=await readFile(new URL('../public/assets/fonts/GFCGunhamiTalks.woff2',import.meta.url));
+if(gunhami.toString('ascii',0,4)!=='wOF2')throw new Error('Invalid Gunhami Talks font asset');
+console.log('Verified user-provided Gunhami Talks WOFF2.');

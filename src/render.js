@@ -2,7 +2,7 @@ import { R, LANES, characterBasketY, playerGeometry, difficulty, jumpOffset } fr
 import { KEYWORDS } from './keywords.js';
 import {eraForLevel,backgroundForLevel} from './eras.js';
 import {weatherParticles} from './weather.js';
-import {drawComicPopup} from './comic-popup.js';
+import {drawCatchPopup} from './catch-popup.js';
 
 // Character and basket are separate layers. The basket is always painted last.
 const POSES = {
@@ -416,7 +416,7 @@ export class Renderer {
       c.translate(p.x, p.y - p.age * (p.small?32:62));
       const pop = this.reducedMotion || p.small?1:p.catch?p.age<.12?.65+Math.sin(p.age/.12*Math.PI/2)*.45:1.1-Math.min(.1,(p.age-.12)*.8):p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
       c.scale(pop, pop);
-      if(p.catch){drawComicPopup(c,p,this.reducedMotion);c.restore();continue;}
+      if(p.catch){drawCatchPopup(c,p,this.reducedMotion);c.restore();continue;}
       c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.small?16:p.catch ? 30 : 22}px "KERIS KEDU"`;
       c.strokeStyle = '#ffffff'; c.lineWidth = p.small?3:5;
       c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;
