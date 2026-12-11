@@ -2,6 +2,7 @@ import './style.css';
 import './puzzle.css';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
+import {bindRunSummary,renderRunSummary} from './run-summary.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
 import {companyForKeyword} from './company-clusters.js';
 import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
@@ -59,9 +60,10 @@ function setMode(value) {
   $('intro').hidden = mode !== 'intro';
   $('hud').hidden = !['playing', 'countdown'].includes(mode);
   $('result').hidden = mode !== 'result';
+  $('run-summary').hidden = mode !== 'summary';
   $('keyword-screen').hidden = mode!=='keywords';
   $('countdown').hidden = mode !== 'countdown';
-  document.querySelector('footer').hidden = ['playing','countdown','keywords'].includes(mode);
+  document.querySelector('footer').hidden = ['playing','countdown','keywords','summary'].includes(mode);
 }
 function begin() {
   if (!renderer.assets) return;
@@ -159,7 +161,9 @@ function finish() {
   if(!board.saved)$('rank-note').textContent+=' 기록 저장을 사용할 수 없어 이번 순위는 일시적으로 표시됩니다.';
   renderKeywordBoard();
   $('show-scoreboard').textContent='스코어보드 보기 →';
-  setMode('keywords'); controls.reset();
+  renderer.draw(game,'playing',game.time,0);
+  setMode('summary'); controls.reset();
+  renderRunSummary(document,game);
   const record = game.score > best;
   if (record) {
     best = game.score;
@@ -171,7 +175,7 @@ function finish() {
   $('max-combo').textContent = game.maxCombo;
   $('bonus').textContent = number(game.bonus);
   $('keyword-bonus').textContent = `키워드 ${game.completedKeywords.length}개 완성 · +${number(game.keywordBonus)}점`;
-  $('extra-bonus').textContent=`중복 글자 +${number(game.duplicateBonus)}점 · 빨강 추가 +${number(game.riskBonus)}점 (총점에 포함)`;
+  $('extra-bonus').textContent=`빨간 별 배율 추가 +${number(game.riskBonus)}점 (총점에 포함)`;
   $('record').textContent = record ? 'NEW BEST · 나의 연습 최고기록!' : `나의 최고기록 ${number(best)}점`;
   $('save-note').textContent = storageOK ? '이 브라우저에 연습 기록을 저장했어요. 공식 랭킹은 추후 연결됩니다.' : '브라우저 저장을 사용할 수 없어 이번 기록은 저장되지 않았어요.';
   audio.effect('end');
@@ -231,7 +235,7 @@ function events() {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
       renderer.burst(event); audio.effect(event.type, game.combo);
       if (event.type === 'hit') navigator.vibrate?.(35);
-      if (event.extra) audio.effect('level');
+      if ([10,20,30].includes(event.combo)) audio.effect('level');
     } else if(event.type==='fallEffect'){
       if(event.color==='red'){
         sync();audio.effect('effect');
@@ -282,6 +286,7 @@ $('retry').onclick = showQuickStart;
 $('confirm-start').onclick=()=>{$('quick-start').close();begin();};
 $('cancel-start').onclick=()=>$('quick-start').close();
 $('show-scoreboard').onclick = () => setMode('result');
+bindRunSummary(document,setMode);
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro'); renderer.resetEffects(); };
 $('help').onclick = () => $('instructions').showModal();
@@ -327,6 +332,7 @@ window.addEventListener('keydown', event => {
     else if(mode==='intro')showQuickStart();
     else if(mode==='keywords')setMode('result');
     else if(mode==='result')showQuickStart();
+    else if(mode==='summary' && event.target?.closest?.('button'))event.target.closest('button').click();
     else if(mode==='playing' && stagePause<=0)controls.keyDown('Space');
     return;
   }
@@ -372,7 +378,7 @@ function frame(ms) {
       if (game.time > announceUntil) $('announcement').textContent = '';
       sync(); if (game.done) finish();
     }
-    renderer.draw(game, mode, ms / 1000, dt,mode==='playing'?accumulator:0);
+    if(mode!=='summary')renderer.draw(game, mode, ms / 1000, dt,mode==='playing'?accumulator:0);
   }
   requestAnimationFrame(frame);
 }

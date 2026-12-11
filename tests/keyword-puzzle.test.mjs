@@ -56,6 +56,6 @@ test('red and blue replace removed timer share without entering freeze state',()
       assert.notEqual(item.bulbColor,'black');if(item.rainbow)continue;normal++;
       if(item.bulbColor==='red')red++;if(item.bulbColor==='blue')blue++;
     }
-  assert.ok(Math.abs(red/normal-.12)<.035);assert.ok(Math.abs(blue/normal-.105)<.035);
+  assert.ok(Math.abs(red/normal-.12)<.035);assert.ok(Math.abs(blue/normal-.07)<.035);
   }
 });

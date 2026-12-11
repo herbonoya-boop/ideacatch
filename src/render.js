@@ -326,7 +326,13 @@ export class Renderer {
       this.catches.push({ x: e.x, basketX: e.x, y: e.y ?? R.basketY, age: 0,bulbColor:e.bulbColor,rainbow:e.rainbow,keywordIndex:e.keywordIndex });
       if (this.catches.length > 16) this.catches.shift();
     }
-    this.particles.push({ x: Math.max(30,Math.min(R.width-30,e.basketX ?? e.x)), y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'catch' ? `×${e.combo}` : e.type === 'miss' ? '−10 · 꽃잎 −1' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? e.rainbow?'#a269d5':'#b97c16' : '#c46970', catch: e.type === 'catch',duration:e.type==='catch'?.48:undefined });
+    this.particles.push({
+      x:Math.max(50,Math.min(R.width-50,e.basketX??e.x)),y:(e.y??R.basketY)-27,age:0,
+      text:e.type==='catch'?`×${e.combo}`:e.type==='miss'?'−10 · 꽃잎 −1':`${e.points>0?'+':''}${e.points}`,
+      detail:e.type==='catch'?`점수 ×${(e.comboMultiplier??1)*(e.multiplier??1)} · +${e.points}`:'',
+      color:e.type==='catch'?e.rainbow?'#a269d5':'#b97c16':'#c46970',
+      catch:e.type==='catch',duration:e.type==='catch'?.48:undefined,
+    });
     if (this.particles.length > 30) this.particles.shift();
   }
   dodge(event){
@@ -412,6 +418,7 @@ export class Renderer {
       c.strokeStyle = '#ffffff'; c.lineWidth = p.small?3:5;
       c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;
       c.strokeText(p.text, 0, 0); c.fillText(p.text, 0, 0);
+      if(p.detail){c.font='400 11px "KERIS KEDU"';c.lineWidth=3;c.shadowBlur=0;c.strokeText(p.detail,0,17);c.fillText(p.detail,0,17);}
       c.restore();
     }
     c.globalAlpha = 1;

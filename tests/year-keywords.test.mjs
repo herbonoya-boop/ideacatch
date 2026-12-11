@@ -47,9 +47,9 @@ test('rainbow awards fifty base points plus keyword completion once, with red mu
   for(const multiplier of [1,2,4,8]){
     const game=new Game(1);game.fallEffect={color:'red',until:2,scoreMultiplier:multiplier};
     const item={type:'bulb',rainbow:true,bulbColor:'rainbow',keywordIndex:0,letterIndex:0,x:game.x};
-    game.collect(item);assert.equal(game.score,150*multiplier);
-    assert.equal(game.keywordBonus,100*multiplier);
-    game.collect(item);assert.equal(game.score,200*multiplier,'repeat rainbow does not duplicate completion bonus');
+    game.collect(item);assert.equal(game.score,50*multiplier+100);
+    assert.equal(game.keywordBonus,100);
+    game.collect(item);assert.equal(game.score,100*multiplier+100,'repeat rainbow does not duplicate completion bonus');
   }
 });
 

@@ -8,6 +8,13 @@
 #combo-popup.fever strong{color:#e77ca3;text-shadow:0 3px 0 #a84d7a,0 -2px 0 white}
 #combo-popup.fever span{color:#bc5f88}
 #announcement{position:absolute;top:165px;left:0;right:0}
+#run-summary{z-index:8;display:grid;place-items:center;padding:20px;background:#102a35a6;backdrop-filter:blur(2px)}
+.summary-card{width:100%;max-width:380px;text-align:center;padding:26px 20px;border-radius:28px;background:linear-gradient(145deg,#fffdf5,#ffedf4);border:2px solid #fff;box-shadow:0 16px 60px #102a3544}
+.summary-card h2{margin:8px 0 20px;font-size:27px;outline:none}.summary-card .eyebrow{margin:0;color:#997c90}
+.summary-score>span,.summary-score small{display:block;color:#987c88;font-size:12px}.summary-score strong{display:block;font-size:clamp(36px,12vw,58px);color:#d46c94;line-height:1.25}.summary-score small{font-size:9px;letter-spacing:3px}
+.summary-stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;border-block:1px solid #e8dce1;padding:16px 0;margin:20px 0 12px}.summary-stats strong{display:block;color:#466e60;font-size:27px}.summary-stats span{font-size:12px;color:#7a8c82}
+#summary-pieces{font-size:12px;color:#7e8f83;margin:12px 0 20px}.summary-card button{width:100%;font-size:16px;min-height:48px}.summary-secondary{margin-top:10px;padding:13px;border-radius:16px;border:1px solid #d6c2cd;color:#8e5d77;background:#fff9}
+@media(max-height:620px){.summary-card{padding:18px}.summary-card h2{margin-bottom:10px}.summary-stats{margin:12px 0;padding:10px 0}#summary-pieces{margin:10px 0}}
 /* KERIS official KEDU Regular, served locally with no CDN dependency. */
 @font-face{font-family:'KERIS KEDU';src:url('/assets/fonts/KERISKEDU_R.ttf') format('truetype');font-weight:400;font-style:normal;font-display:block}
 :root{font-family:'KERIS KEDU','Malgun Gothic',sans-serif}

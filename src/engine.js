@@ -1,4 +1,4 @@
-import { R, bonus, LANES, playerGeometry,spawnInterval } from './config.js';
+import { R, comboMultiplier, LANES, playerGeometry,spawnInterval } from './config.js';
 import { KEYWORD_GLYPHS } from './keywords.js';
 import { REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
 import {availableKeywords,levelForKeywords,yearDifficulty} from './year-keywords.js';
@@ -92,7 +92,7 @@ export class Game {
     y=R.basketY-arrival*speed;
     const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
     const roll=this.rng();
-    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.225?'blue':'yellow';
+    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.19?'blue':'yellow';
     let keywordIndex=null,letterIndex=null;
     if(bulbColor==='yellow' || rainbow){
       const unlocked=availableKeywords(this.level);
@@ -140,24 +140,24 @@ export class Game {
         this.fallEffect={color:item.bulbColor,until:this.time+2,scoreMultiplier:boost};
       }
       const multiplier=this.scoreMultiplier();
-      const duplicate=!item.rainbow && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]>0?5:0;
+      const repeated=!item.rainbow && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]>0;
       if(Number.isInteger(item.keywordIndex) && !this.completedKeywords.includes(item.keywordIndex))this.activeKeyword=item.keywordIndex;
       if(Number.isInteger(item.keywordIndex) && Number.isInteger(item.letterIndex) && this.keywordCounts[item.keywordIndex]?.[item.letterIndex]!==undefined)this.keywordCounts[item.keywordIndex][item.letterIndex]++;
       if(item.rainbow && this.keywordCounts[item.keywordIndex])this.keywordCounts[item.keywordIndex]=this.keywordCounts[item.keywordIndex].map(count=>Math.max(1,count));
       this.combo++;
-      const extra = bonus(this.combo);
+      const comboBoost=comboMultiplier(this.combo);
       const base=item.rainbow?R.rainbowPoints:10;
-      const points=(base+extra+duplicate)*multiplier;
-      this.score += points; this.bonus += extra;this.duplicateBonus+=duplicate;this.riskBonus+=(base+extra+duplicate)*(multiplier-1); this.caught++;
+      const extra=base*(comboBoost-1),points=base*comboBoost*multiplier;
+      this.score += points; this.bonus += extra;this.riskBonus+=base*comboBoost*(multiplier-1); this.caught++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
-      this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate,multiplier,needed:!duplicate,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
+      this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate:0,multiplier,comboMultiplier:comboBoost,needed:!repeated,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
       if(['red','blue'].includes(item.bulbColor)){
         this.events.push({type:'fallEffect',color:item.bulbColor,multiplier});
       }
       if(this.keywordCounts[item.keywordIndex]?.every(count=>count>0) && !this.completedKeywords.includes(item.keywordIndex)){
         this.completedKeywords.push(item.keywordIndex);
-        const keywordPoints=R.keywordBonus*multiplier;
-        this.keywordBonus+=keywordPoints;this.score+=keywordPoints;this.riskBonus+=R.keywordBonus*(multiplier-1);
+        const keywordPoints=R.keywordBonus;
+        this.keywordBonus+=keywordPoints;this.score+=keywordPoints;
         this.events.push({type:'keywordComplete',keywordIndex:item.keywordIndex,points:keywordPoints});
       }
     } else {

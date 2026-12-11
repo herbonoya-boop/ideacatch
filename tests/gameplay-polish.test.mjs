@@ -29,14 +29,14 @@ test('keyword focus stays stable during spawning and follows collected unfinishe
   game.collect({type:'bulb',keywordIndex:next,letterIndex:0,x:game.x});
   assert.equal(keywordProgress(game).index,next);
 });
-test('red doubles pickups and completion bonus but not penalties, expires and is replaced by blue',()=>{
+test('red doubles pickups but not fixed completion bonus or penalties, expires and is replaced by blue',()=>{
   const game=new Game(1);game.fallEffect={color:'red',until:2};game.keywordCounts[0][0]=1;
   game.collect({type:'bulb',keywordIndex:0,letterIndex:0,x:game.x});
-  assert.equal(game.score,30);assert.equal(game.duplicateBonus,5);assert.equal(game.riskBonus,15);
+  assert.equal(game.score,20);assert.equal(game.duplicateBonus,0);assert.equal(game.riskBonus,10);
   game.keywordCounts[1]=game.keywordCounts[1].map(()=>1);game.keywordCounts[1][0]=0;
   game.collect({type:'bulb',keywordIndex:1,letterIndex:0,x:game.x});
-  assert.equal(game.keywordBonus,200);assert.equal(game.riskBonus,125);assert.equal(game.score,250);
-  game.collect({type:'poop',x:game.x});assert.equal(game.score,230);
+  assert.equal(game.keywordBonus,100);assert.equal(game.riskBonus,20);assert.equal(game.score,140);
+  game.collect({type:'poop',x:game.x});assert.equal(game.score,120);
   game.collect({type:'bulb',bulbColor:'blue',x:game.x});assert.equal(game.fallEffect.color,'blue');
   game.time=2.1;game.collect({type:'bulb',x:game.x});
   assert.equal(game.events.filter(event=>event.type==='catch').at(-1).multiplier,1);
@@ -46,7 +46,7 @@ test('consecutive red bulbs stack x2 x4 x8, refresh two seconds, and reset after
   game.collect(red);assert.equal(game.scoreMultiplier(),2);assert.equal(game.score,20);
   game.time=1;game.collect(red);assert.equal(game.scoreMultiplier(),4);assert.equal(game.fallEffect.until,3);
   assert.equal(game.score,60);assert.equal(game.fallMultiplier(),1.35);
-  game.time=1.5;game.collect(red);assert.equal(game.scoreMultiplier(),8);assert.equal(game.score,180);
+  game.time=1.5;game.collect(red);assert.equal(game.scoreMultiplier(),8);assert.equal(game.score,140);
   game.time=1.8;game.collect(red);assert.equal(game.scoreMultiplier(),8);assert.equal(game.fallEffect.until,3.8);
   game.time=3.81;assert.equal(game.scoreMultiplier(),1);game.collect(red);assert.equal(game.scoreMultiplier(),2);
   game.collect({type:'bulb',bulbColor:'blue',x:187.5});assert.equal(game.scoreMultiplier(),1);

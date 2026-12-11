@@ -18,7 +18,7 @@ export const LEVELS = [
   {score:22000,year:2032,speed:2.3,interval:1.02,bulb:.65,minFall:.8,maxFall:1.34,hazardChance:.39,name:'동아 100년, 무궁무진한 미래',color:'#81d9ef'},
 ];
 export const FUTURE_YEAR_POINTS=8000;
-export const bonus = n => ({3:5,5:10,10:30,15:50}[n] || (n>=20 && n%5===0 ? 100 : 0));
+export const comboMultiplier = count => Math.min(4,1+Math.floor(Math.max(0,count)/10));
 export const levelForScore = score => score>=R.journeyTarget?6+Math.floor((score-R.journeyTarget)/FUTURE_YEAR_POINTS):Math.max(0,LEVELS.findLastIndex(level=>score>=level.score));
 export function difficulty(level){
   const index=Math.max(0,Math.floor(level));

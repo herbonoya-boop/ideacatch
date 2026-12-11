@@ -39,9 +39,18 @@ is capped at 48 particles, and is skipped with reduced motion.
 Every catch shows a short ×N combo popup at its collection position instead of
 the large milestone combo panel. This counter is distinct from red-star score
 multipliers. Yellow/effect pickups award 10 base points; rainbow awards 50.
-New keyword completion adds 100 points once. Combo bonuses, duplicate-letter
-bonuses and red multipliers still apply; rainbow completion therefore starts
-at 150 points before combo/red bonuses.
+Combo tiers are ×1 at 1–9 catches, ×2 at 10–19, ×3 at 20–29 and ×4 at 30+.
+Every pickup scores base × combo tier × active red-star multiplier. The local
+catch popup shows both the combo count and actual combined score multiplier.
+New keyword completion adds a fixed 100 points once, unaffected by multipliers.
+Old milestone and duplicate-letter bonuses have been removed. Rainbow completion
+therefore starts at 150 points, with multipliers applying only to its base 50.
+Non-rainbow spawn proportions are red 12%, blue 7%, yellow 81%.
+
+On game over, the scene freezes and a summary presents final score, maximum
+combo, caught items and completed pieces. No automatic navigation occurs.
+Separate buttons open the full puzzle or the scoreboard. Rendering the summary
+never saves a second run or updates the ended simulation.
 
 Backgrounds: 2026 retains courtyard-ci-v13.png. 2027–2032 use the matching
 depth-retouched PNG in public/assets/background/depth (2030 uses 30_background.png).
