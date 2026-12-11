@@ -107,11 +107,13 @@ export class Renderer {
     } else {
       const level = game.level;
       if (level !== this.lastStage) {
+        this.yearDropAge=0;
         const from=backgroundForLevel(this.lastStage),to=backgroundForLevel(level);
         this.yearTransition=from!==to && !this.reducedMotion?{from,to,age:0}:null;
         this.lastStage = level; this.stagePulse = 1;
       }
       this.stagePulse = Math.max(0,this.stagePulse-dt);
+      this.yearDropAge=Math.min(.65,(this.yearDropAge??.65)+dt);
       // Perspective comes from the retouched composition, not defocusing.
       c.save();c.filter='none';
       if(this.yearTransition){
@@ -132,9 +134,20 @@ export class Renderer {
   weather(kind,time){
     if(this.reducedMotion || kind==='none')return;
     const c=this.ctx;c.save();
+    if(kind==='sun'){
+      c.save();c.translate(R.width-30,-30);c.rotate(Math.sin(time*.2)*.08);
+      for(let i=0;i<5;i++){
+        const glow=c.createLinearGradient(0,0,-200+i*55,450);
+        glow.addColorStop(0,'#fff4b633');glow.addColorStop(1,'#fff4b600');
+        c.fillStyle=glow;c.beginPath();c.moveTo(0,0);c.lineTo(-260+i*60,480);c.lineTo(-215+i*60,480);c.closePath();c.fill();
+      }c.restore();
+    }
     for(const p of weatherParticles(kind,time)){
       c.globalAlpha=p.alpha;c.save();c.translate(p.x,p.y);c.rotate(p.angle);
-      this.ellipse(0,0,p.radius,p.radius*(kind==='snow'?1:.55),p.color);c.restore();
+      if(kind==='rain'){
+        c.strokeStyle=p.color;c.lineWidth=1.1;c.beginPath();c.moveTo(0,0);c.lineTo(-3,11);c.stroke();
+      }else this.ellipse(0,0,p.radius,p.radius*(kind==='snow'?1:.55),p.color);
+      c.restore();
     }c.restore();
   }
   pose(time, dashUntil, direction, sweepUntil = 0) {
@@ -161,6 +174,15 @@ export class Renderer {
   drawPose(pose) {
     const {image,width,height}=pose;
     const x=-width*pose.basketX,y=-height*pose.basketY;
+    if(pose.bentLegs){
+      const split=.85,hipY=y+height*split;
+      this.ctx.drawImage(image,0,0,image.width,image.height*split,x,y,width,height*split);
+      for(const side of [-1,1]){
+        this.ctx.save();this.ctx.translate(side*width*.11,hipY-1);this.ctx.rotate(side*pose.bentLegs);
+        this.ctx.drawImage(image,side<0?0:image.width/2,image.height*split,image.width/2,image.height*(1-split),side<0?-width/2+width*.11:-width*.11,0,width/2,height*(1-split)*.82);
+        this.ctx.restore();
+      }return;
+    }
     if(!pose.shortLegs){this.ctx.drawImage(image,x,y,width,height);return;}
     // Only shorten the trailing leg region; face and arms retain their proportions.
     const split=.36,legWidth=width*split*.85,bodyWidth=width*(1-split);
@@ -204,6 +226,9 @@ export class Renderer {
     if (!this.assets) return;
     const c = this.ctx;
     const pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
+    const jumping=time<jumpUntil;
+    const dropping=!this.reducedMotion && (this.yearDropAge??1)<.65;
+    if((jumping || dropping) && !pose.shortLegs)pose.bentLegs=jumping?.55:.3;
     const geometry=playerGeometry({time,sweepUntil,character:this.selected,dashDirection});
     const { image, width, height } = pose;
     const hit = time < protectedUntil;
@@ -211,6 +236,7 @@ export class Renderer {
     this.ellipse(x, R.footY + 1, 19, 3, '#73574325');
     c.save();
     c.translate(x + shake, R.basketY-jumpOffset({time,jumpStartedAt,jumpUntil}));
+    if(dropping)c.translate(0,Math.sin(this.yearDropAge/.65*Math.PI)*12);
     const age = this.catches.length ? this.catches[this.catches.length - 1].age : 1;
     const pulse = age < .25 ? Math.sin(age / .25 * Math.PI) : 0;
     c.scale(1 + pulse * .12, 1 + pulse * .08);
@@ -535,7 +561,7 @@ export class Renderer {
     c.save();const tail=c.createLinearGradient(0,item.y-length,0,item.y-8);tail.addColorStop(0,color+'00');tail.addColorStop(.6,color+'38');tail.addColorStop(1,color+'90');c.fillStyle=tail;
     c.beginPath();c.moveTo(item.x,item.y-length);c.lineTo(item.x-width,item.y-8);c.quadraticCurveTo(item.x,item.y+2,item.x+width,item.y-8);c.closePath();c.fill();c.restore();
   }
-  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null; }
+  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null;this.yearDropAge=.65; }
   catchEffects(dt) {
     const c = this.ctx;
     for (const effect of this.catches) {
