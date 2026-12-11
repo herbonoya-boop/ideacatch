@@ -32,6 +32,7 @@ export class Game {
     this.keywordPool=[];
     this.fallEffect=null;
     this.bulbSpawnCount = 0;
+    this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
     this.stageStartedAt = 0;
     this.nextPetalAt = 9;
     this.jumpStartedAt=-1;this.jumpUntil=0;
@@ -87,12 +88,21 @@ export class Game {
       const desired=LANES[this.pattern.lanes[this.pattern.step]];
       x=lanes.reduce((best,lane)=>Math.abs(lane-desired)<Math.abs(best-desired)?lane:best,lanes[0]);
     }else x=lanes[Math.floor(this.rng()*lanes.length)];
+    const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
+    const supportLane=previous?.x??this.lastBulbX;
+    // Put a slowdown on the current route before a two-or-more-lane crossing.
+    // Keep the difficult pattern step queued so the help arrives first.
+    const blueSupport=type==='bulb' && this.level>=3 && !rainbow &&
+      supportLane!==null && Math.abs(x-supportLane)>=136 && lanes.includes(supportLane) &&
+      this.bulbSpawnCount-this.lastBlueSupportSpawn>=16 &&
+      !(this.fallEffect && this.time<this.fallEffect.until) &&
+      !this.items.some(item=>item.bulbColor==='blue' && item.y<R.footY);
+    if(blueSupport)x=supportLane;
     arrival=landingAt(x);
     if(type==='bulb' && arrival>5)return false;
     y=R.basketY-arrival*speed;
-    const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
     const roll=this.rng();
-    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.19?'blue':'yellow';
+    const bulbColor=type!=='bulb'?null:rainbow?'rainbow':blueSupport?'blue':roll<.12?'red':'yellow';
     let keywordIndex=null,letterIndex=null;
     if(bulbColor==='yellow' || rainbow){
       const unlocked=availableKeywords(this.level);
@@ -113,7 +123,11 @@ export class Game {
       const choices=this.rng()<.25?all:free.length?free:missing.length?missing:all;
       letterIndex=choices[Math.floor(this.rng()*choices.length)];
     }
-    if(type==='bulb'){this.bulbSpawnCount++;this.pattern.step++;}
+    if(type==='bulb'){
+      this.bulbSpawnCount++;this.lastBulbX=x;
+      if(blueSupport)this.lastBlueSupportSpawn=this.bulbSpawnCount;
+      else this.pattern.step++;
+    }
     this.items.push({id:this.id++,type,rainbow,bulbColor,keywordIndex,letterIndex,letter:keywordIndex===null?'':KEYWORD_GLYPHS[keywordIndex][letterIndex],x,y,speed,speedBand:fallFactor<.92?'slow':fallFactor>1.2?'fast':'normal',rotation:this.rng()*.5-.25});
     return true;
   }

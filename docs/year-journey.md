@@ -45,7 +45,12 @@ catch popup shows both the combo count and actual combined score multiplier.
 New keyword completion adds a fixed 100 points once, unaffected by multipliers.
 Old milestone and duplicate-letter bonuses have been removed. Rainbow completion
 therefore starts at 150 points, with multipliers applying only to its base 50.
-Non-rainbow spawn proportions are red 12%, blue 7%, yellow 81%.
+Blue is no longer random. It is absent through 2028. From 2029, an upcoming
+crossing of at least two lanes can insert a blue star on the previous safe lane
+before advancing the route. Assistance is spaced by at least 16 other spawns,
+does not replace rainbow cadence, and is skipped while another effect is active,
+another blue is queued, or the support lane conflicts with a hazard.
+Other non-rainbow slots remain 12% random red and otherwise yellow.
 
 On game over, the scene freezes and a summary presents final score, maximum
 combo, caught items and completed pieces. No automatic navigation occurs.

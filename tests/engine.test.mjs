@@ -231,7 +231,7 @@ test('red and blue bulbs change falling speed for two seconds and replace each o
   assert.ok(game.keywordCounts.flat().every(count=>count===0));
 });
 test('all four pickup colors actually spawn and effect bulbs contain no keyword letter',()=>{
-  const game=new Game(42),colors=new Set();game.level=2;game.peak=LEVELS[2].score;
+  const game=new Game(42),colors=new Set();game.level=3;game.peak=LEVELS[3].score;
   for(let n=0;n<200;n++){
     game.items=[];game.spawnItem('bulb');const item=game.items[0];colors.add(item.bulbColor);
     if(['red','blue'].includes(item.bulbColor)){assert.equal(item.keywordIndex,null);assert.equal(item.letter,'');}

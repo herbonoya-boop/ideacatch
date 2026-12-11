@@ -48,7 +48,7 @@ test('rendered pieces use the supplied CI and open exactly their own keyword wit
     assert.equal(prevented,3);assert.equal(stopped,3);
   }finally{globalThis.document=previous;}
 });
-test('red and blue replace removed timer share without entering freeze state',()=>{
+test('red remains random while blue is late-year route assistance and timer stays absent',()=>{
   for(const level of [0,3,7]){
     const game=new Game(42);game.level=level;let red=0,blue=0,normal=0;
     for(let n=0;n<2500;n++){
@@ -56,6 +56,7 @@ test('red and blue replace removed timer share without entering freeze state',()
       assert.notEqual(item.bulbColor,'black');if(item.rainbow)continue;normal++;
       if(item.bulbColor==='red')red++;if(item.bulbColor==='blue')blue++;
     }
-  assert.ok(Math.abs(red/normal-.12)<.035);assert.ok(Math.abs(blue/normal-.07)<.035);
+  assert.ok(Math.abs(red/normal-.12)<.035);
+  if(level<3)assert.equal(blue,0);else assert.ok(blue>0 && blue/normal<.07);
   }
 });
