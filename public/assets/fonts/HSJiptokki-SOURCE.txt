@@ -1,0 +1,2 @@
+User-provided HSJiptokki-Black.ttf, supplied in the local fonts folder.
+Served locally as "HS Jiptokki" for final score lettering.

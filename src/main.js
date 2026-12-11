@@ -8,7 +8,7 @@ import {companyForKeyword} from './company-clusters.js';
 import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
 import { Game } from './engine.js';
 import { Renderer } from './render.js';
-import { Audio } from './audio.js';
+import { Audio,soundForGameEvent } from './audio.js';
 import { LaneControl } from './controls.js';
 import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
@@ -233,19 +233,20 @@ function comboPopup(event) {
 function events() {
   for (const event of game.events) {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
-      renderer.burst(event); audio.effect(event.type, game.combo);
+      renderer.burst(event); audio.effect(soundForGameEvent(event), event.combo??game.combo);
+      if(event.type==='catch' && (event.rainbow || event.bulbColor==='red'))renderer.specialPickup(event);
       if (event.type === 'hit') navigator.vibrate?.(35);
       if ([10,20,30].includes(event.combo)) audio.effect('level');
     } else if(event.type==='fallEffect'){
       if(event.color==='red'){
-        sync();audio.effect('effect');
+        sync();
         const badge=$('score-multiplier');badge.getAnimations().forEach(animation=>animation.cancel());
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)badge.animate([{transform:'scale(.9)'},{transform:'scale(1.15)',offset:.4},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});
         continue;
       }
       comboPopup({combo:game.combo,extra:0});
       popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!'}[event.color];
-      popup.querySelector('span').textContent='2초 동안 적용';audio.effect('effect');
+      popup.querySelector('span').textContent='2초 동안 적용';
     } else if(event.type==='dodge'){
       renderer.dodge(event);audio.effect('dodge');
     } else if(event.type==='heal'){
@@ -265,7 +266,7 @@ function events() {
         {opacity:1,transform:'translateY(0)',offset:.8},
         {opacity:0,transform:'translateY(0)'},
       ],{duration:1100,easing:'ease-out',fill:'forwards'});
-      audio.effect('keyword');
+      if(!game.events.some(e=>e.type==='catch' && e.rainbow && e.keywordIndex===event.keywordIndex))audio.effect('keyword');
     } else if (event.type === 'level') {
       $('announcement').textContent = `${difficulty(event.level).year}년도 도달!`;
       $('announcement').getAnimations().forEach(animation=>animation.cancel());
@@ -394,7 +395,10 @@ const ciFontReady=document.fonts.load('700 20px "Pretendard"','무궁의 건강 
 const popupFontReady=document.fonts.load('400 38px "Gunhami Talks"','×123 점수 콤보').then(faces=>{
   if(!faces.length)throw new Error('GUNHAMI_FONT_LOAD_FAILED');
 });
-Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady]).then(() => {
+const scoreFontReady=document.fonts.load('900 54px "HS Jiptokki"','최종점수 0123456789').then(faces=>{
+  if(!faces.length)throw new Error('SCORE_FONT_LOAD_FAILED');
+});
+Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady,scoreFontReady]).then(() => {
   $('start').disabled = false;
   $('start').innerHTML = '아이디어 모으러 가기 <span>PLAY</span>';
 }).catch(error => {

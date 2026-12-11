@@ -43,7 +43,7 @@ export class Renderer {
     this.ready = Promise.all([
       loadImage('/assets/character/mugung-body-idle-v7.png'),
       loadImage('/assets/character/mugung-mujin-title-v2.png'),
-      loadImage('/assets/courtyard-ci-v13.png'),
+      loadImage('/assets/background/2026-pink-sunset-v1.png'),
       loadImage('/assets/character/mugung-body-left-v7.png'),
       loadImage('/assets/character/mugung-body-right-v7.png'),
       loadImage('/assets/basket-front-v7.png'),
@@ -341,6 +341,13 @@ export class Renderer {
     this.particles.push({x:Math.max(65,Math.min(R.width-65,event.x)),y:event.y,age:0,text:'회피 성공!',color:'#589cb2',catch:false,small:true,duration:.75});
     if(this.particles.length>30)this.particles.shift();
   }
+  specialPickup(event){
+    this.particles=this.particles.filter(p=>!p.special);
+    this.particles.push({x:Math.max(95,Math.min(R.width-95,event.basketX??event.x)),y:(event.y??R.basketY)-77,age:0,
+      text:event.rainbow?'RAINBOW!':'SPEED UP!',detail:event.rainbow?'키워드 전체 획득!':`FEVER ×${event.multiplier} · 2초`,
+      rainbow:event.rainbow,fever:!event.rainbow,special:true,combo:0,duration:.85});
+    if(this.particles.length>30)this.particles.shift();
+  }
   feedback(kind){this.feedbackFlash={age:0,color:kind==='heal'?'#df9fbd':'#91c2d4'};}
   celebrateKeyword(index){
     if(this.reducedMotion)return;
@@ -416,7 +423,7 @@ export class Renderer {
       c.translate(p.x, p.y - p.age * (p.small?32:62));
       const pop = this.reducedMotion || p.small?1:p.catch?p.age<.12?.65+Math.sin(p.age/.12*Math.PI/2)*.45:1.1-Math.min(.1,(p.age-.12)*.8):p.age < .18 ? .7 + Math.sin(p.age / .18 * Math.PI / 2) * .6 : 1.3 - Math.min(.3, (p.age - .18) * 2);
       c.scale(pop, pop);
-      if(p.catch){drawCatchPopup(c,p,this.reducedMotion);c.restore();continue;}
+      if(p.catch || p.special){drawCatchPopup(c,p,this.reducedMotion);c.restore();continue;}
       c.fillStyle = p.color; c.textAlign = 'center'; c.font = `400 ${p.small?16:p.catch ? 30 : 22}px "KERIS KEDU"`;
       c.strokeStyle = '#ffffff'; c.lineWidth = p.small?3:5;
       c.shadowColor = '#c38b3538'; c.shadowBlur = 8; c.shadowOffsetY = 3;

@@ -137,7 +137,7 @@ export class Game {
     this.combo = 0;
     this.score = Math.max(0, this.score - penalty);
     if (reason === 'hit') { this.hits++; this.protectedUntil = this.time + R.protection; }
-    this.events.push({ type:reason, x:item.x, y, points:-penalty, lives:this.lives });
+    this.events.push({ type:reason, itemType:item.type,x:item.x, y, points:-penalty, lives:this.lives });
     if (this.lives === 0) { this.done = true; this.events.push({type:'end',reason:'petals'}); }
     return true;
   }
@@ -211,7 +211,7 @@ export class Game {
       // promptly while preserving safe landing gaps and the bounded queue.
       const emitted=this.spawnItem('bulb');
       this.spawn += emitted?spawnInterval(level):.08;
-      if(emitted && this.rng()<level.hazardChance*.32/R.spawnBoost)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
+      if(emitted && this.rng()<level.hazardChance*.32/R.spawnBoost*R.hazardBoost)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
     }
     if(multiplier>0 && this.time>=this.nextPetalAt && this.lives<R.lives && !this.items.some(item=>item.type==='petal')){
       this.nextPetalAt=this.time+(this.spawnItem('petal',.2)?10:1);

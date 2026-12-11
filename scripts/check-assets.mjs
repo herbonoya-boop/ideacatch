@@ -20,3 +20,6 @@ console.log('Verified local Pretendard Bold WOFF2.');
 const gunhami=await readFile(new URL('../public/assets/fonts/GFCGunhamiTalks.woff2',import.meta.url));
 if(gunhami.toString('ascii',0,4)!=='wOF2')throw new Error('Invalid Gunhami Talks font asset');
 console.log('Verified user-provided Gunhami Talks WOFF2.');
+const scoreFont=await readFile(new URL('../public/assets/fonts/HSJiptokki-Black.ttf',import.meta.url));
+if(scoreFont.readUInt32BE(0)!==65536)throw new Error('Invalid HS Jiptokki font asset');
+console.log('Verified user-provided HS Jiptokki score font.');

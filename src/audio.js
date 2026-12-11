@@ -1,14 +1,42 @@
 import {eraForLevel} from './eras.js';
 export const musicStep=(level,progress=0)=>30/Math.min(174,eraForLevel(level).bpm+Math.max(0,Math.min(1,progress))*6);
+export function soundForGameEvent(event){
+ if(event.type==='hit')return event.itemType==='poop'?'poop':event.itemType==='trash'?'trash':'hit';
+ if(event.type!=='catch')return event.type;
+ return event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
+}
 export class Audio{
  constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08}
  async toggle(){this.enabled=!this.enabled;if(this.enabled){try{this.ctx ||= new(window.AudioContext||window.webkitAudioContext)();await this.ctx.resume();this.next=this.ctx.currentTime;return true}catch{this.enabled=false}}return this.enabled}
  tone(freq,duration=.12,volume=this.sfxVolume,type='sine',at){if(!this.enabled||!this.ctx)return;const t=at??this.ctx.currentTime;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+duration+.01)}
+ sweep(frequencies,duration,volume=.04,type='triangle',at){
+  if(!this.enabled||!this.ctx)return;
+  const t=at??this.ctx.currentTime,o=this.ctx.createOscillator(),g=this.ctx.createGain();
+  o.type=type;o.frequency.setValueAtTime(frequencies[0],t);
+  frequencies.slice(1).forEach((frequency,index)=>o.frequency.exponentialRampToValueAtTime(frequency,t+duration*(index+1)/(frequencies.length-1)));
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(volume,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  o.connect(g).connect(this.ctx.destination);o.start(t);o.stop(t+duration+.02);
+ }
+ crackle(){
+  if(!this.enabled||!this.ctx)return;
+  const t=this.ctx.currentTime,duration=.26,buffer=this.ctx.createBuffer(1,Math.ceil(this.ctx.sampleRate*duration),this.ctx.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(.25+.75*Math.max(0,Math.sin(i/this.ctx.sampleRate*95)));
+  const source=this.ctx.createBufferSource(),filter=this.ctx.createBiquadFilter(),gain=this.ctx.createGain();
+  source.buffer=buffer;filter.type='lowpass';filter.frequency.value=430;
+  gain.gain.setValueAtTime(.06,t);gain.gain.exponentialRampToValueAtTime(.0001,t+duration);
+  source.connect(filter).connect(gain).connect(this.ctx.destination);source.start(t);source.stop(t+duration+.01);
+ }
  effect(kind,combo=0){
   if(!this.enabled||!this.ctx)return;const t=this.ctx.currentTime;
   if(kind==='hit')this.tone(130,.2,.07,'triangle');
   else if(kind==='miss')this.tone(220,.12,.035,'triangle');
-  else if(kind==='catch')this.tone(560+Math.min(combo,20)*18,.1,.045);
+  else if(kind==='catch'){const note=660+Math.min(combo,20)*8;this.tone(note,.075,.045,'triangle');this.tone(note*1.5,.09,.028,'sine',t+.045);}
+  else if(kind==='rainbow')[1046,1318,1568,2093].forEach((note,index)=>this.tone(note,.14,.04,'sine',t+index*.055));
+  else if(kind==='speedup')this.sweep([620,1120,620,1120],.34,.035);
+  else if(kind==='slowdown'){this.tone(784,.12,.035);this.tone(523,.16,.025,'sine',t+.08);}
+  else if(kind==='poop'){this.crackle();this.sweep([180,65,110,45],.27,.045,'sawtooth');}
+  else if(kind==='trash')this.sweep([720,180,330,150],.32,.045);
   else if(kind==='dodge'){this.tone(660,.07,.035);this.tone(990,.09,.025,'sine',t+.05);}
   else if(kind==='heal'){this.tone(659,.15,.045);this.tone(880,.18,.04,'sine',t+.09);}
   else if(['keyword','stage','end'].includes(kind)){
