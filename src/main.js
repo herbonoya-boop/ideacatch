@@ -1,6 +1,7 @@
 import './style.css';
 import './puzzle.css';
-import { R, difficulty, journeyProgress, stageProgress } from './config.js';
+import { R, difficulty } from './config.js';
+import {completedTarget,yearProgress} from './year-keywords.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
 import {companyForKeyword} from './company-clusters.js';
 import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
@@ -113,9 +114,11 @@ function sync() {
     const remaining=game.lives-index;
     petal.classList.toggle('lost',remaining<=0);
   });
-  if (lastJourneyScore !== game.peak) {
-    lastJourneyScore = game.peak;
-    const journey = journeyProgress(game.peak);
+  const journeySignature=`${game.level}:${game.completedKeywords.length}:${game.peak}`;
+  if (lastJourneyScore !== journeySignature) {
+    lastJourneyScore = journeySignature;
+    const progress=Math.min(1,(game.level+yearProgress(game))/6);
+    const journey = {progress,percent:Math.round(progress*100),year:difficulty(game.level).year};
     const path = $('journey-progress');
     path.style.strokeDashoffset = 100 * (1 - journey.progress);
     $('journey-marker').style.left = `${3.75+92.5*journey.progress}%`;
@@ -123,7 +126,7 @@ function sync() {
     $('journey-title').textContent = `2026년에서 2032년으로, 현재 ${journey.percent}% 진행`;
   }
   const next=difficulty(game.level+1);
-  $('level').textContent = `${difficulty(game.level).year}년 · ${next.year}년까지 ${number(Math.max(0,next.score-game.peak))}점`;
+  $('level').textContent = game.level<10?`${difficulty(game.level).year}년 · 다음 해까지 ${completedTarget(game.level)-game.completedKeywords.length}조각`:`${difficulty(game.level).year}년 · 미래는 계속!`;
   const focus=keywordProgress(game);
   const signature=focus?`${focus.index}:${game.keywordCounts[focus.index].map(count=>count>0?1:0).join('')}`:'empty';
   if(signature!==lastFocusSignature){
@@ -228,7 +231,7 @@ function events() {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
       renderer.burst(event); audio.effect(event.type, game.combo);
       if (event.type === 'hit') navigator.vibrate?.(35);
-      if (event.extra) { comboPopup(event); audio.effect('level'); }
+      if (event.extra) audio.effect('level');
     } else if(event.type==='fallEffect'){
       if(event.color==='red'){
         sync();audio.effect('effect');
@@ -350,7 +353,7 @@ function frame(ms) {
   const dt = last ? Math.min((ms - last) / 1000, .25) : 0;
   last = ms;
   if (!document.hidden) {
-    audio.tick(mode === 'playing',game.level,stageProgress(game.peak,game.level));
+    audio.tick(mode === 'playing',game.level,yearProgress(game));
     if (mode === 'countdown') {
       const before = Math.floor(count); count += dt;
       if (count >= 3) { setMode('playing'); accumulator = 0;$('announcement').textContent=''; audio.effect('level'); }

@@ -4,7 +4,7 @@ import {Game} from '../src/engine.js';
 import {R,jumpOffset} from '../src/config.js';
 import {REPRESENTATIVE_KEYWORD_INDICES} from '../src/company-clusters.js';
 test('featured ideas are prioritized and collected letters can repeat alongside missing letters',()=>{
-  const game=new Game(42);game.keywordPool=REPRESENTATIVE_KEYWORD_INDICES.slice(0,3);
+  const game=new Game(42);game.level=9;game.keywordPool=REPRESENTATIVE_KEYWORD_INDICES.slice(0,3);
   for(const index of game.keywordPool)game.keywordCounts[index][0]=1;
   let repeated=0,missing=0;
   for(let n=0;n<500;n++){
@@ -26,7 +26,7 @@ test('jump peaks at 64px, prevents air jumps, collects elevated bulbs and avoids
 test('same seed and input reproduce item stream and results',()=>{const a=new Game(42),b=new Game(42);for(let n=0;n<1800;n++){const x=180+Math.sin(n/100)*130;a.move(x);b.move(x);a.update();b.update()}assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)))});
 test('combo milestones pay once and penalty protection blocks repeat hits',()=>{const g=new Game(2);for(let n=0;n<5;n++)g.collect({type:'bulb',x:187});assert.equal(g.score,65);assert.equal(g.bonus,15);g.collect({type:'poop',x:187});g.collect({type:'trash',x:187});assert.equal(g.lives,R.lives-R.damage);assert.equal(g.score,45);assert.equal(g.combo,0);g.time=.61;g.collect({type:'trash',x:187});assert.equal(g.lives,R.lives-2*R.damage)});
 test('fast falling items are caught by swept basket collision',()=>{const g=new Game(3);g.spawn=999;g.items=[{type:'bulb',x:g.x,y:R.basketY-3,speed:3000}];g.update();assert.equal(g.caught,1);assert.equal(g.items.length,0)});
-test('miss costs a petal, resets combo and retains the achieved level',()=>{const g=new Game(1);while(g.peak<1500)g.collect({type:'bulb',x:187});assert.equal(g.level,1);g.collect({type:'poop',x:187});assert.equal(g.level,1);g.restartStage();g.combo=4;g.items=[{type:'bulb',x:0,y:690,speed:145}];g.update();assert.equal(g.combo,0);assert.equal(g.lives,R.lives-2*R.damage)});
+test('miss costs a petal, resets combo and retains the achieved level',()=>{const g=new Game(1);g.completedKeywords=Array.from({length:9},(_,n)=>n);g.collect({type:'bulb',x:187});assert.equal(g.level,1);g.collect({type:'poop',x:187});assert.equal(g.level,1);g.restartStage();g.combo=4;g.items=[{type:'bulb',x:0,y:690,speed:145}];g.update();assert.equal(g.combo,0);assert.equal(g.lives,R.lives-2*R.damage)});
 test('a run continues beyond sixty seconds until petals are exhausted',()=>{
   const game=new Game(5);game.spawn=99999;
   for(let n=0;n<7200;n++)game.update();
@@ -76,6 +76,7 @@ test('annual thresholds continue past 2032 without ending the game',()=>{
   }
   for(let level=1;level<10;level++)assert.ok(difficulty(level).speed>difficulty(level-1).speed);
   const game=new Game(1);game.score=1499;game.peak=1499;
+  game.completedKeywords=Array.from({length:9},(_,n)=>n);
   game.collect({type:'bulb',x:game.x});assert.equal(game.level,1);
   game.collect({type:'poop',x:game.x});assert.equal(game.level,1);
 });
@@ -194,7 +195,7 @@ test('completing a keyword awards 100 points once, updates stages, and selects a
   for(let index=0;index<KEYWORD_GLYPHS[0].length;index++)game.collect({type:'bulb',keywordIndex:0,letterIndex:index,x:game.x});
   assert.deepEqual(game.completedKeywords,[0]);assert.equal(game.keywordBonus,100);
   assert.equal(game.events.filter(event=>event.type==='keywordComplete').length,1);
-  assert.ok(game.level>=1);
+  assert.equal(game.level,0,'points alone cannot advance the year');
   game.collect({type:'bulb',keywordIndex:0,letterIndex:0,x:game.x});
   assert.equal(game.keywordBonus,100);
   for(let n=0;n<30 && game.activeKeyword===0;n++){game.spawn=0;game.items=[];game.update();}
@@ -287,11 +288,13 @@ test('walking, distant hazards and actual hits do not announce a slide dodge',()
 });
 test('year advance retains falling items and progress without interrupting play',()=>{
   const game=new Game(1);game.time=40;game.score=1499;game.peak=1499;game.spawn=999;game.lives=2;
+  game.completedKeywords=Array.from({length:8},(_,n)=>n+1);
+  game.keywordCounts[0]=game.keywordCounts[0].map(()=>1);game.keywordCounts[0][0]=0;
   game.nextPetalAt=999;
   game.items=[{type:'bulb',x:game.x,y:R.basketY,speed:145,keywordIndex:0,letterIndex:0},{type:'poop',x:0,y:R.basketY,speed:145}];
   game.update();
   assert.equal(game.level,1);assert.equal(game.items.length,1);assert.equal(game.lives,2);
-  assert.equal(game.keywordCounts[0][0],1);assert.equal(game.score,1509);
+  assert.equal(game.keywordCounts[0][0],1);assert.equal(game.score,1609);
   assert.equal(game.stageStartedAt,game.time);assert.equal(game.lane,2);
   assert.equal(game.events.filter(event=>event.type==='level').length,1);
   assert.equal(game.done,false);assert.equal(game.spawn,999-R.step);

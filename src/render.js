@@ -326,7 +326,7 @@ export class Renderer {
       this.catches.push({ x: e.x, basketX: e.x, y: e.y ?? R.basketY, age: 0,bulbColor:e.bulbColor,rainbow:e.rainbow,keywordIndex:e.keywordIndex });
       if (this.catches.length > 16) this.catches.shift();
     }
-    this.particles.push({ x: e.basketX ?? e.x, y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'miss' ? '−10 · 꽃잎 −1' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? '#b97c16' : '#c46970', catch: e.type === 'catch' });
+    this.particles.push({ x: Math.max(30,Math.min(R.width-30,e.basketX ?? e.x)), y: (e.y ?? R.basketY) - 27, age: 0, text: e.type === 'catch' ? `×${e.combo}` : e.type === 'miss' ? '−10 · 꽃잎 −1' : `${e.points > 0 ? '+' : ''}${e.points}`, color: e.type === 'catch' ? e.rainbow?'#a269d5':'#b97c16' : '#c46970', catch: e.type === 'catch',duration:e.type==='catch'?.48:undefined });
     if (this.particles.length > 30) this.particles.shift();
   }
   dodge(event){

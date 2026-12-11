@@ -55,12 +55,12 @@ test('consecutive red bulbs stack x2 x4 x8, refresh two seconds, and reset after
 });
 test('stage summary snapshots only newly completed keywords and is not duplicated on reset',()=>{
   const game=new Game(1);game.score=1499;game.peak=1499;game.stageScoreStart=1000;
-  game.completedKeywords=[0];game.stageKeywordStartCount=1;game.keywordBonus=100;game.stageKeywordBonusStart=100;
+  game.completedKeywords=[0,2,3,4,5,6,7,8];game.stageKeywordStartCount=8;game.keywordBonus=100;game.stageKeywordBonusStart=100;
   game.keywordCounts[1]=game.keywordCounts[1].map(()=>1);game.keywordCounts[1][0]=0;
   game.collect({type:'bulb',keywordIndex:1,letterIndex:0,x:game.x});
   const summary=game.events.find(event=>event.type==='level').summary;
   assert.deepEqual(summary.keywords,[1]);assert.equal(summary.keywordBonus,100);assert.equal(summary.points,609);
-  game.restartStage();assert.equal(game.stageSummaries.length,1);assert.equal(game.stageKeywordStartCount,2);
+  game.restartStage();assert.equal(game.stageSummaries.length,1);assert.equal(game.stageKeywordStartCount,9);
 });
 test('touch presses support two fingers, cancellation, keyboard activation and suppress duplicate clicks',()=>{
   function button(){const listeners={};return {addEventListener:(type,handler)=>{(listeners[type]??=[]).push(handler);},fire(type,event){for(const handler of listeners[type]??[])handler({preventDefault(){},...event});}};}

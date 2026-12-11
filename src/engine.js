@@ -1,6 +1,7 @@
-import { R, bonus, LANES, levelForScore, difficultyForScore, playerGeometry,spawnInterval } from './config.js';
+import { R, bonus, LANES, playerGeometry,spawnInterval } from './config.js';
 import { KEYWORD_GLYPHS } from './keywords.js';
 import { REPRESENTATIVE_KEYWORD_INDICES } from './company-clusters.js';
+import {availableKeywords,levelForKeywords,yearDifficulty} from './year-keywords.js';
 import {createPattern,landingGap} from './patterns.js';
 const isPickup = type => type==='bulb' || type==='petal';
 export function random(seed) {
@@ -23,6 +24,7 @@ export class Game {
     this.keywordCounts = KEYWORD_GLYPHS.map(letters=>letters.map(()=>0));
     this.completedKeywords = [];
     this.keywordBonus = 0;
+    this.allKeywordsScore=null;
     this.riskBonus=0;this.duplicateBonus=0;
     this.stageSummaries=[];this.stageKeywordStartCount=0;this.stageScoreStart=0;this.stageKeywordBonusStart=0;
     this.pattern=null;
@@ -64,7 +66,7 @@ export class Game {
     return this.fallEffect?.color==='red' && this.time<this.fallEffect.until?Math.min(R.maxRedMultiplier,this.fallEffect.scoreMultiplier??2):1;
   }
   spawnItem(type, delay = 0) {
-    const level=difficultyForScore(this.peak,this.level);
+    const level=yearDifficulty(this);
     const fallFactor=level.minFall+this.rng()*(level.maxFall-level.minFall);
     const speed=type==='petal'?150+Math.min(this.level,8)*20:Math.min(500,145*level.speed*fallFactor);
     let y=-22-speed*delay,arrival=(R.basketY-y)/speed;
@@ -93,15 +95,16 @@ export class Game {
     const bulbColor=type!=='bulb'?null:rainbow?'rainbow':roll<.12?'red':roll<.27?'blue':'yellow';
     let keywordIndex=null,letterIndex=null;
     if(bulbColor==='yellow' || rainbow){
-      this.keywordPool=this.keywordPool.filter(index=>!this.completedKeywords.includes(index));
+      const unlocked=availableKeywords(this.level);
+      this.keywordPool=this.keywordPool.filter(index=>unlocked.includes(index) && !this.completedKeywords.includes(index));
       while(this.keywordPool.length<3){
-        const remaining=KEYWORD_GLYPHS.map((_,index)=>index).filter(index=>!this.completedKeywords.includes(index) && !this.keywordPool.includes(index));
+        const remaining=unlocked.filter(index=>!this.completedKeywords.includes(index) && !this.keywordPool.includes(index));
         if(!remaining.length)break;
         const featured=remaining.filter(index=>REPRESENTATIVE_KEYWORD_INDICES.includes(index));
         const candidates=featured.length?featured:remaining;
         this.keywordPool.push(candidates[Math.floor(this.rng()*candidates.length)]);
       }
-      const pool=this.keywordPool.length?this.keywordPool:[0];
+      const pool=this.keywordPool.length?this.keywordPool:unlocked;
       keywordIndex=pool[Math.floor(this.rng()*pool.length)];
       if(this.activeKeyword===null || this.completedKeywords.includes(this.activeKeyword))this.activeKeyword=keywordIndex;
       const missing=this.keywordCounts[keywordIndex].map((count,index)=>count?null:index).filter(index=>index!==null);
@@ -143,8 +146,9 @@ export class Game {
       if(item.rainbow && this.keywordCounts[item.keywordIndex])this.keywordCounts[item.keywordIndex]=this.keywordCounts[item.keywordIndex].map(count=>Math.max(1,count));
       this.combo++;
       const extra = bonus(this.combo);
-      const points=(10+extra+duplicate)*multiplier;
-      this.score += points; this.bonus += extra;this.duplicateBonus+=duplicate;this.riskBonus+=(10+extra+duplicate)*(multiplier-1); this.caught++;
+      const base=item.rainbow?R.rainbowPoints:10;
+      const points=(base+extra+duplicate)*multiplier;
+      this.score += points; this.bonus += extra;this.duplicateBonus+=duplicate;this.riskBonus+=(base+extra+duplicate)*(multiplier-1); this.caught++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate,multiplier,needed:!duplicate,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
       if(['red','blue'].includes(item.bulbColor)){
@@ -161,7 +165,8 @@ export class Game {
       this.losePetal('hit', item, penalty, y);
     }
     this.peak = Math.max(this.peak, this.score);
-    const level = levelForScore(this.peak);
+    if(this.completedKeywords.length===100 && this.allKeywordsScore===null)this.allKeywordsScore=this.peak;
+    const level = levelForKeywords(this.completedKeywords.length,this.peak-(this.allKeywordsScore??this.peak));
     if (level > this.level) {
       const summary={level:this.level,keywords:this.completedKeywords.slice(this.stageKeywordStartCount),points:this.score-this.stageScoreStart,keywordBonus:this.keywordBonus-this.stageKeywordBonusStart};
       this.stageSummaries.push(summary);this.level=level;
@@ -186,7 +191,7 @@ export class Game {
     this.x += Math.max(-speed * dt, Math.min(speed * dt, this.target - this.x));
     if(Math.abs(this.target-this.x)<1e-7)this.x=this.target;
     const multiplier=this.fallMultiplier();
-    const level = difficultyForScore(this.peak,this.level);if(multiplier>0)this.spawn -= dt;
+    const level = yearDifficulty(this);if(multiplier>0)this.spawn -= dt;
     if (multiplier>0 && this.spawn <= 0) {
       // Feed a steady stream instead of separated bursts; retry a blocked slot
       // promptly while preserving safe landing gaps and the bounded queue.

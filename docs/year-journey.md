@@ -1,8 +1,14 @@
 # Annual journey
 
-2026 starts at 0 points. Arrival thresholds: 2027 at 1500, 2028 at 4000,
-2029 at 8000, 2030 at 14000, 2031 at 18000, 2032 at 22000.
-Every additional 8000 points advances one more year. Lives, score and collected
+Years now advance by unique completed puzzle pieces, independently of score.
+2026–2031 each release nine new keywords, arriving in 2032 with 54 pieces.
+2032–2035 release 12, 12, 11, 11 more. Cohorts round-robin company groups and
+cover all 100 keywords exactly once. Old unfinished ideas remain available.
+After completing all 100 pieces, every additional 8000 points advances another
+year indefinitely. Final practice leaderboard ordering remains total score.
+Score thresholds in config are retained as difficulty interpolation anchors,
+not year unlock requirements. Difficulty and music progress with puzzle goals.
+Lives, score and collected
 letters persist. A year transition pulls the background upward over 0.85 seconds and shows
 a centered arrival notification for 1.9 seconds. It does not stop play, reset falling
 items, move the player, cancel effects or open a keyword board/countdown.
@@ -26,10 +32,16 @@ current pickup supply frequency remains unchanged.
 The pending arrival queue and hazard separation remain bounded. Rendering uses
 the fractional frame remainder for smooth movement without changing simulation.
 The persistent score card sits below the journey/keyword area at the center.
-Weather follows the background season: 2027 uses small white windblown snow;
-2026, 2028 and 2029 use faint pink/gold pollen. These backgrounds do not also
-draw the old rain streaks. Weather particles stay behind pickups, are capped
-at 32 per frame, and are skipped with reduced motion.
+Weather: 2026/2029 pollen, 2027 windblown snow, 2028 sun rays,
+2030/2031 rain, and 2032 onward falling stars. Weather stays behind pickups,
+is capped at 48 particles, and is skipped with reduced motion.
+
+Every catch shows a short ×N combo popup at its collection position instead of
+the large milestone combo panel. This counter is distinct from red-star score
+multipliers. Yellow/effect pickups award 10 base points; rainbow awards 50.
+New keyword completion adds 100 points once. Combo bonuses, duplicate-letter
+bonuses and red multipliers still apply; rainbow completion therefore starts
+at 150 points before combo/red bonuses.
 
 Backgrounds: 2026 retains courtyard-ci-v13.png. 2027–2032 use the matching
 depth-retouched PNG in public/assets/background/depth (2030 uses 30_background.png).
