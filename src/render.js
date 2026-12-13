@@ -360,10 +360,10 @@ export class Renderer {
     if(this.particles.length>30)this.particles.shift();
   }
   feedback(kind){this.feedbackFlash={age:0,color:kind==='heal'?'#df9fbd':'#91c2d4'};}
-  celebrateKeyword(index){
+  celebrateKeyword(index,multiplier=1){
     if(this.reducedMotion)return;
     const colors=['#f0a2bd','#ffe188','#91d8bf','#88c9e9','#bfa7ec'];
-    const count=12+Math.min(this.lastStage,8)*2;
+    const count=(12+Math.min(this.lastStage,8)*2)*Math.min(2,Math.max(1,multiplier));
     for(let n=0;n<count;n++){
       const angle=-Math.PI+(n/count)*Math.PI,speed=35+(n%5)*9;
       this.confetti.push({x:R.width/2,y:180,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,age:0,color:colors[(n+index)%colors.length],rotation:n*.7,spin:n%2?4:-4});

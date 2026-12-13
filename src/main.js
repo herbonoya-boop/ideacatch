@@ -241,6 +241,7 @@ function events() {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
       renderer.burst(event); audio.effect(soundForGameEvent(event), event.combo??game.combo);
       if(event.type==='catch' && (event.rainbow || event.bulbColor==='red'))renderer.specialPickup(event);
+      if(event.type==='catch' && event.rainbow)renderer.celebrateKeyword(event.keywordIndex??0,2);
       if (event.type === 'hit') navigator.vibrate?.(35);
       if ([10,20,30].includes(event.combo)) audio.effect('level');
     } else if(event.type==='fallEffect'){
@@ -261,7 +262,8 @@ function events() {
       popup.querySelector('strong').textContent='꽃잎 회복!';
       popup.querySelector('span').textContent='목숨 +1';audio.effect('heal');
     } else if(event.type==='keywordComplete'){
-      renderer.celebrateKeyword(event.keywordIndex);
+      const rainbowCompletion=game.events.some(e=>e.type==='catch' && e.rainbow && e.keywordIndex===event.keywordIndex);
+      if(!rainbowCompletion)renderer.celebrateKeyword(event.keywordIndex);
       $('toast-company').textContent=`${companyForKeyword(event.keywordIndex).name} · 키워드 완성!`;
       $('toast-word').textContent=KEYWORDS[event.keywordIndex];$('toast-bonus').textContent=`+${event.points}점`;
       const toast=$('keyword-toast');toast.getAnimations().forEach(animation=>animation.cancel());
@@ -272,7 +274,7 @@ function events() {
         {opacity:1,transform:'translateY(0)',offset:.8},
         {opacity:0,transform:'translateY(0)'},
       ],{duration:1100,easing:'ease-out',fill:'forwards'});
-      if(!game.events.some(e=>e.type==='catch' && e.rainbow && e.keywordIndex===event.keywordIndex))audio.effect('keyword');
+      if(!rainbowCompletion)audio.effect('keyword');
     } else if (event.type === 'level') {
       $('announcement').textContent = `${difficulty(event.level).year}년도 도달!`;
       $('announcement').getAnimations().forEach(animation=>animation.cancel());

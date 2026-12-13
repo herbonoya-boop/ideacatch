@@ -281,6 +281,10 @@ h2{letter-spacing:0}
 #sound,#help-icon{box-sizing:border-box;width:42px;height:42px;min-width:42px;flex:0 0 42px;aspect-ratio:1;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%;line-height:0}
 #sound svg,#help-icon svg{display:block;flex:none;width:22px;height:22px;margin:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #instructions .rules-list{line-height:1.7}#instructions h2{font-family:'PyeongChang Peace',sans-serif;font-weight:700;letter-spacing:0}
+.help-reward{padding:10px 12px;margin:16px 0 8px;border-radius:12px;background:#fff1cf;color:#936a27;text-align:center}
+#instructions .rules-list h3,#quick-start .rules-list h3{margin:14px 0 6px}
+#quick-start .rules-list ul,#instructions .rules-list ul{font-size:12px;line-height:1.55;padding-left:17px}
+#quick-start .rules-list li,#instructions .rules-list li{margin:5px 0}
 .game-shell:is([data-mode=playing],[data-mode=countdown]){--hud-top:max(10px,env(safe-area-inset-top))}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) header{top:var(--hud-top);left:auto;right:12px}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) .brand{display:none}
