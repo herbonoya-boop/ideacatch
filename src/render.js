@@ -237,14 +237,16 @@ export class Renderer {
     fade.addColorStop(0, '#eed4c100'); fade.addColorStop(1, '#eed4c1');
     c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
   }
-  character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0,rollStartedAt=-1,rollUntil=0,rollDirection=0) {
+  character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0,rollStartedAt=-1,rollUntil=0,rollDirection=0,jumpDirection=0) {
     if (!this.assets) return;
     const c = this.ctx;
     let pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
     const jumping=time<jumpUntil;
+    const diagonalJump=jumping && jumpDirection!==0;
+    if(diagonalJump)pose=this.pose(time,time+1,jumpDirection,0);
     const rolling=time<rollUntil;
     const dropping=!this.reducedMotion && (this.yearDropAge??1)<.65;
-    if((jumping || dropping) && !pose.shortLegs)pose.bentLegs=jumping?.55:.3;
+    if((jumping || dropping) && !diagonalJump && !pose.shortLegs)pose.bentLegs=jumping?.55:.3;
     if(rolling){
       const image=this.selected==='mujin'?this.assets.rollMujin:this.assets.rollMugung;
       const width=106,height=width*image.height/image.width;
@@ -260,6 +262,7 @@ export class Renderer {
     if(dropping)c.translate(0,Math.sin(this.yearDropAge/.65*Math.PI)*12);
     // Keep sprite proportions on tall/short screens without catch-time squash.
     c.scale(this.spriteAspect??1,1);
+    if(diagonalJump)c.rotate(jumpDirection*.18);
     if(rolling){
       const progress=Math.max(0,Math.min(1,(time-rollStartedAt)/R.rollDuration));
       c.translate(0,30);
@@ -425,7 +428,7 @@ export class Renderer {
         c.fillText(label, game.x, R.basketY - 22);
         c.restore();
       }
-      this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil,game.rollStartedAt,game.rollUntil,game.rollDirection);
+      this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil,game.rollStartedAt,game.rollUntil,game.rollDirection,game.jumpDirection);
       for (const item of game.items) {
         const visualItem={...item,y:item.y+item.speed*game.fallMultiplier()*Math.max(0,Math.min(R.step,remainder))};
         this.itemTrail(visualItem,game);

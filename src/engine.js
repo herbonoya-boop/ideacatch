@@ -35,8 +35,8 @@ export class Game {
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
     this.stageStartedAt = 0;
     this.nextPetalAt = 9;
-    this.jumpStartedAt=-1;this.jumpUntil=0;
-    this.rollStartedAt=-1;this.rollUntil=0;this.rollReadyAt=0;this.rollDirection=0;
+    this.jumpStartedAt=-1;this.jumpUntil=0;this.jumpDirection=0;
+    this.rollStartedAt=-1;this.rollUntil=0;this.rollDodgeUntil=0;this.rollReadyAt=0;this.rollDirection=0;
     Object.assign(this, { seed, rng: random(seed), time: 0, score: 0, peak: 0, lives: R.lives, combo: 0, maxCombo: 0, bonus: 0, caught: 0, hits: 0, level: 0, lane: 2, dashUntil: 0, dashDirection: 0, sweepUntil: 0, sweepFromX: 187.5, x: 187.5, target: 187.5, items: [], events: [], spawn: .4, id: 0, protectedUntil: 0, done: false, inputs: [] });
   }
   move(x) {
@@ -44,10 +44,11 @@ export class Game {
     this.target = LANES[this.lane];
   }
   shift(direction, steps = 1, dash = false, sweep = false, origin = this.lane) {
-    this.rollUntil=0;
+    this.rollUntil=0;this.rollDodgeUntil=0;
     const previous = this.lane;
     this.lane = Math.max(0, Math.min(LANES.length - 1, this.lane + Math.sign(direction) * steps));
     this.target = LANES[this.lane];
+    if(this.time<this.jumpUntil)this.jumpDirection=Math.sign(direction);
     const moved = previous !== this.lane || (sweep && origin !== this.lane);
     this.dashUntil = dash && moved ? this.time + (sweep ? R.sweepDuration : R.dashDuration) : 0;
     this.dashDirection = dash ? Math.sign(direction) : 0;
@@ -61,12 +62,14 @@ export class Game {
     if(lane===origin)return false;
     this.lane=lane;this.target=LANES[lane];
     this.rollStartedAt=this.time;this.rollUntil=this.time+R.rollDuration;this.rollReadyAt=this.time+R.rollCooldown;this.rollDirection=direction;
+    this.rollDodgeUntil=this.rollUntil+R.rollGrace;
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
     return true;
   }
   jump(){
     if(this.done || this.time<this.jumpUntil || this.time<this.rollUntil)return false;
     this.jumpStartedAt=this.time;this.jumpUntil=this.time+R.jumpDuration;
+    this.jumpDirection=Math.sign(this.target-this.x);
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
     return true;
   }
@@ -143,7 +146,7 @@ export class Game {
     return true;
   }
   losePetal(reason, item, penalty = 0, y = R.footY) {
-    if (this.done || (reason === 'hit' && (this.time < this.protectedUntil || this.time<this.rollUntil))) return false;
+    if (this.done || (reason === 'hit' && (this.time < this.protectedUntil || this.time<this.rollDodgeUntil))) return false;
     this.lives = Math.max(0, this.lives - R.damage);
     this.combo = 0;
     this.score = Math.max(0, this.score - penalty);
@@ -201,7 +204,7 @@ export class Game {
     }
   }
   restartStage(){
-    this.rollUntil=0;this.rollReadyAt=0;
+    this.rollUntil=0;this.rollDodgeUntil=0;this.rollReadyAt=0;
     this.items=[];this.spawn=.55;this.stageStartedAt=this.time;
     this.x=LANES[2];this.target=LANES[2];this.lane=2;
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
@@ -231,6 +234,14 @@ export class Game {
     this.items = this.items.filter(item => {
       if (this.done) return false;
       const oldY = item.y; item.y += item.speed * dt*multiplier;
+      const rolling=this.time<this.rollDodgeUntil;
+      if(!isPickup(item.type) && rolling && sweptBox(item.x-oldX,oldY,item.x-this.x,item.y,
+        -R.bodyHalf-R.rollNearMissGap,geometry.top-20,R.bodyHalf+R.rollNearMissGap,geometry.bottom+16)!==null){
+        item.rollCandidateAt=this.time;
+        if(item.y>=basketY && !item.dodgeShown){
+          item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,roll:true});
+        }
+      }
       if(!isPickup(item.type) && Math.abs(this.x-oldX)>.1 && oldY>=basketY-60 && oldY<=basketY &&
         item.x>=Math.min(oldX,this.x)-geometry.basketHalf-R.catchPadding && item.x<=Math.max(oldX,this.x)+geometry.basketHalf+R.catchPadding){
         item.dodgeCandidateAt=this.time;
@@ -253,15 +264,15 @@ export class Game {
         const basketX = oldX + (this.x - oldX) * t + geometry.basketOffset;
         const distance=Math.abs(item.x-basketX),hitBoundary=geometry.basketHalf+R.catchPadding;
         if (distance <= hitBoundary) {
-          if(this.time<this.jumpUntil || this.time<this.rollUntil){
-            if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:this.time<this.jumpUntil,roll:this.time<this.rollUntil});}
+          if(this.time<this.jumpUntil || rolling){
+            if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:this.time<this.jumpUntil,roll:rolling});}
             return true;
           }
           this.collect(item, basketX, basketY); return false;
         }
-        if(!item.dodgeShown && (distance<=hitBoundary+R.nearMissGap ||
+        if(!item.dodgeShown && ((item.rollCandidateAt!==undefined && this.time-item.rollCandidateAt<.9) || distance<=hitBoundary+R.nearMissGap ||
           (item.dodgeCandidateAt!==undefined && this.time-item.dodgeCandidateAt<1.2))){
-          item.dodgeShown=true;this.events.push({type:'dodge',x:basketX,y:geometry.top-12,nearMiss:true});
+          item.dodgeShown=true;this.events.push({type:'dodge',x:basketX,y:geometry.top-12,nearMiss:true,roll:item.rollCandidateAt!==undefined});
         }
       }
       if(!isPickup(item.type) && !item.dodgeShown && item.dodgeCandidateAt!==undefined && this.time-item.dodgeCandidateAt<.85 &&

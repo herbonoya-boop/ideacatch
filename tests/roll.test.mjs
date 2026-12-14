@@ -25,8 +25,43 @@ test('roll protects against both hazards once but not missed idea bulbs, and pro
     game.items=[{type,x:game.x,y:R.basketY-1,speed:150}];game.update();
     assert.equal(game.lives,5);assert.equal(game.events.filter(event=>event.type==='dodge' && event.roll).length,1);
     game.items=[{type:'bulb',x:0,y:R.footY+13,speed:150}];game.update();assert.equal(game.lives,4);
-    for(let n=0;n<12;n++)game.update();
+    while(game.time<=game.rollDodgeUntil)game.update();
     game.collect({type,x:game.x});assert.equal(game.lives,3);
+  }
+});
+
+test('rolling through near body-height hazards announces success once and allows a short exit grace',()=>{
+  for(const type of ['poop','trash']){
+    const game=new Game(1);game.spawn=999;game.roll(-1);
+    game.items=[{type,x:game.x-30,y:R.basketY+25,speed:150}];
+    let successes=0;
+    for(let n=0;n<25;n++){game.update();successes+=game.events.filter(event=>event.type==='dodge' && event.roll).length;}
+    assert.equal(successes,1);assert.equal(game.lives,5);
+    const exit=new Game(1);exit.spawn=999;exit.roll(1);exit.time=R.rollDuration+.01;exit.x=exit.target;
+    exit.items=[{type,x:exit.x,y:R.basketY-1,speed:150}];exit.update();
+    assert.equal(exit.lives,5);assert.equal(exit.events.filter(event=>event.type==='dodge' && event.roll).length,1);
+    exit.time=R.rollDuration+R.rollGrace+.01;exit.collect({type,x:exit.x});assert.equal(exit.lives,4);
+  }
+});
+
+test('far hazards do not produce a false roll success',()=>{
+  const game=new Game(1);game.spawn=999;game.roll(1);
+  game.items=[{type:'poop',x:0,y:R.basketY+25,speed:150}];
+  game.update();assert.equal(game.events.filter(event=>event.type==='dodge').length,0);
+});
+
+test('diagonal jump direction persists after settling and selects different left/right poses',()=>{
+  for(const direction of [-1,1])for(const upFirst of [false,true]){
+    const game=new Game(1),controls=new LaneControl(game);game.spawn=999;
+    const key=direction<0?'ArrowLeft':'ArrowRight';
+    controls.keyDown(upFirst?'ArrowUp':key,false,0);game.update();
+    controls.keyDown(upFirst?key:'ArrowUp',false,40);game.update();
+    assert.equal(game.jumpDirection,direction);
+    const draws=[],ctx=new Proxy({drawImage(image){draws.push(image.id);}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+    const sprite=id=>({width:512,height:512,id});
+    const renderer=Object.assign(Object.create(Renderer.prototype),{ctx,selected:'mugung',assets:{mugung:sprite('idle'),left:sprite('left'),right:sprite('right')},spriteAspect:1,catches:[],reducedMotion:false,ellipse(){},basket(){}});
+    renderer.character(game.x,100,game.time,0,0,0,0,0,game.jumpStartedAt,game.jumpUntil,-1,0,0,game.jumpDirection);
+    assert.deepEqual(draws,[direction<0?'left':'right']);
   }
 });
 

@@ -13,7 +13,12 @@ export class LaneControl {
     this.lastTap = count === 3 ? null : { direction, at: now, count, origin };
   }
   button(direction, now = performance.now()) { this.tap(direction, now); }
-  jump(){this.lastTap=null;return this.game.jump();}
+  jump(){
+    this.lastTap=null;const jumped=this.game.jump();
+    const direction=directions[[...this.held].reverse().find(key=>directions[key])];
+    if(jumped && direction)this.game.jumpDirection=direction;
+    return jumped;
+  }
   roll(direction){this.lastTap=null;return this.game.roll(direction);}
   keyDown(code, repeat = false, now = performance.now()) {
     if(code==='ArrowDown' || code==='KeyS'){
