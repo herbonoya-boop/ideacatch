@@ -18,12 +18,15 @@ action and uses rules version idea-catch-2026-12-14-v16.
 
 ## Mobile thumb pad and authored poses
 
-Two rows: left / jump / right above left-roll / right-roll. Normal actions have
-56px-high targets spanning two of six columns; roll targets are 50px high and
-span three columns each. Controls respect bottom safe-area padding. The game
+Keyboard-style D-pad: jump/up is centered in the first row; left / down / right
+fill the second row. All four targets are 56px high and span one of three equal
+columns. The separate diagonal roll buttons were removed. Hold down and touch
+left/right to roll; either key order works with independent pointer tracking.
+Pointer release, cancellation, loss of capture, help, game over and blur clear
+held states. Controls respect bottom safe-area padding. The game
 canvas reserves 116px at the bottom, and flowers sit immediately above controls.
 Summary retains the same canvas size so resizing cannot erase its frozen frame.
-Roll buttons dim during cooldown/in the air and at their corresponding edge.
+The down button dims during cooldown/in the air while still tracking releases.
 
 Built-in imagegen output assets:
 `public/assets/character/mugung-roll-v1.png` and

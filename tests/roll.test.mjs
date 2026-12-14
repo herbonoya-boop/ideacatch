@@ -4,6 +4,7 @@ import {Game} from '../src/engine.js';
 import {LaneControl} from '../src/controls.js';
 import {LANES,R} from '../src/config.js';
 import {Renderer} from '../src/render.js';
+import {bindHold} from '../src/press-input.js';
 
 test('down plus either direction rolls one lane in both key orders, including the same timestamp',()=>{
   for(const direction of [-1,1])for(const downFirst of [false,true])for(const delay of [0,40,100]){
@@ -63,5 +64,19 @@ test('each mascot uses its dedicated tucked roll image without a floating basket
     const renderer=Object.assign(Object.create(Renderer.prototype),{ctx,selected,assets:{mugung:idle,mujin:idle,rollMugung:mugungRoll,rollMujin:mujinRoll},spriteAspect:1,catches:[],reducedMotion:false,ellipse(){},basket(){assert.fail('basket should not float above a tucked roll');}});
     renderer.character(187.5,100,.08,0,0,0,0,0,-1,0,0,R.rollDuration,direction);
     assert.deepEqual(images,[selected==='mugung'?mugungRoll:mujinRoll]);
+  }
+});
+
+test('touch D-pad chords work in both orders and cancellation cannot leave down held',()=>{
+  function button(){const handlers={};return {classList:{add(){},remove(){}},addEventListener(type,handler){handlers[type]=handler;},fire(type,pointerId=1,detail=1){handlers[type]?.({pointerType:'touch',pointerId,detail,preventDefault(){}});}};}
+  for(const downFirst of [true,false]){
+    const game=new Game(1),control=new LaneControl(game),down=button(),right=button();
+    const clear=bindHold(down,()=>control.keyDown('ArrowDown',false,0),()=>control.keyUp('ArrowDown'));
+    bindHold(right,()=>control.keyDown('ArrowRight',false,0),()=>control.keyUp('ArrowRight'));
+    (downFirst?down:right).fire('pointerdown',1);(downFirst?right:down).fire('pointerdown',2);
+    assert.equal(game.lane,3);assert.ok(game.rollUntil>0);
+    right.fire('pointerup',downFirst?2:1);right.fire('click',0,1);
+    down.fire('pointercancel',downFirst?1:2);assert.equal(control.held.size,0);assert.equal(game.lane,3);
+    down.fire('pointerdown',3);assert.ok(control.held.has('ArrowDown'));clear();assert.equal(control.held.size,0);
   }
 });

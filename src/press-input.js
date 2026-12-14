@@ -16,3 +16,20 @@ export function bindPress(button,action){
   button.addEventListener('click',click);
   return ()=>pointers.clear();
 }
+
+// Directional pad keeps each finger held until release, enabling ↓ + ←/→.
+export function bindHold(button,onDown,onUp){
+  const pointers=new Set();
+  const clear=()=>{if(pointers.size)onUp();pointers.clear();button.classList.remove('held');};
+  button.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse' && event.button!==0)return;
+    event.preventDefault();if(pointers.has(event.pointerId))return;
+    const first=!pointers.size;pointers.add(event.pointerId);
+    try{button.setPointerCapture?.(event.pointerId);}catch{}
+    button.classList.add('held');if(first)onDown();
+  });
+  const release=event=>{if(!pointers.delete(event.pointerId))return;if(!pointers.size){button.classList.remove('held');onUp();}};
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,release);
+  button.addEventListener('click',event=>{if(event.detail===0){onDown();onUp();}});
+  return clear;
+}

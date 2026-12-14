@@ -12,7 +12,7 @@ import { Audio,soundForGameEvent } from './audio.js';
 import { LaneControl } from './controls.js';
 import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
-import {bindPress} from './press-input.js';
+import {bindHold} from './press-input.js';
 import {bindButtonSounds} from './button-sounds.js';
 
 const $ = id => document.getElementById(id);
@@ -70,6 +70,7 @@ function setMode(value) {
 }
 function begin() {
   if (!renderer.assets) return;
+  clearPointerStates.forEach(clear=>clear());
   audio.restartMusic();
   renderer.selectionAnimation?.cancel();
   renderer.canvas.style.transform='';renderer.selectionTransform=null;
@@ -111,8 +112,8 @@ function sync() {
   const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}:${game.lane}:${canRoll}`;
   if(hudState===lastHudState)return;
   lastHudState=hudState;
-  $('roll-left').disabled=!canRoll || game.lane===0;
-  $('roll-right').disabled=!canRoll || game.lane===4;
+  $('move-down').classList.toggle('roll-cooling',!canRoll);
+  $('move-down').setAttribute('aria-label',canRoll?'구르기 · 누른 채 좌우 방향을 함께 터치':'구르기 대기 중');
   $('score-multiplier').hidden=boost===1;$('score-multiplier').textContent=`×${boost}`;
   document.querySelector('.game-shell').dataset.redBoost=boost>1?'active':'';
   document.querySelector('.game-shell').dataset.stage = game.level;
@@ -153,6 +154,7 @@ function sync() {
   }
 }
 function finish() {
+  clearPointerStates.forEach(clear=>clear());
   audio.stopMusic();
   let storage;
   try{storage=localStorage;}catch{storage={getItem(){throw new Error('unavailable')},setItem(){throw new Error('unavailable')}};}
@@ -301,7 +303,7 @@ $('show-scoreboard').onclick = () => setMode('result');
 bindRunSummary(document,setMode);
 $('show-keywords').onclick = () => setMode('keywords');
 $('home').onclick = () => { setMode('intro');audio.menuMusic(); renderer.resetEffects(); };
-function showHelp(){controls.reset();accumulator=0;$('instructions').showModal();}
+function showHelp(){clearPointerStates.forEach(clear=>clear());controls.reset();accumulator=0;$('instructions').showModal();}
 $('help').onclick=showHelp;
 $('help-icon').onclick=showHelp;
 $('instructions').addEventListener('close',()=>{controls.reset();accumulator=0;last=0;});
@@ -332,15 +334,8 @@ canvas.addEventListener('pointerdown', event => {
   controls.press(pointerX(event));
 });
 const clearPointerStates=[];
-for (const [id, direction] of [['move-left', -1], ['move-right', 1]]) {
-  const move=()=>{if(mode==='playing' && stagePause<=0)controls.button(direction);};
-  clearPointerStates.push(bindPress($(id),move));
-}
-const jumpButton=$('move-jump');
-const jump=()=>{if(mode==='playing' && stagePause<=0)controls.jump();};
-clearPointerStates.push(bindPress(jumpButton,jump));
-for(const [id,direction] of [['roll-left',-1],['roll-right',1]]){
-  clearPointerStates.push(bindPress($(id),()=>{if(mode==='playing' && stagePause<=0)controls.roll(direction);}));
+for(const [id,code] of [['move-left','ArrowLeft'],['move-jump','ArrowUp'],['move-down','ArrowDown'],['move-right','ArrowRight']]){
+  clearPointerStates.push(bindHold($(id),()=>{if(mode==='playing' && stagePause<=0)controls.keyDown(code);},()=>controls.keyUp(code)));
 }
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
