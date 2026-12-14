@@ -2,18 +2,18 @@ export const LANES = [51.5,119.5,187.5,255.5,323.5];
 export const R = {
   width:375,height:667,lives:5,damage:1,journeyTarget:22000,keywordBonus:100,step:1/60,
   basketY:504,footY:575,basketHalf:30,bodyHalf:36,bulbRadius:11,catchPadding:4,pickupGrace:10,nearMissGap:18,
-  edgeMargin:20,speed:21760,dashSpeed:51200,dashDuration:.10,
-  sweepSpeed:96000,sweepDuration:.12,doubleTapMs:330,protection:.6,
+  edgeMargin:20,speed:43520,dashSpeed:102400,dashDuration:.10,
+  sweepSpeed:192000,sweepDuration:.12,doubleTapMs:330,protection:.6,
   jumpDuration:.4,jumpHeight:64,
-  rollDuration:.24,rollGrace:.08,rollNearMissGap:28,rollCooldown:.55,rollSpeed:2040,rollChordMs:120,
-  maxRedMultiplier:8,spawnBoost:1.3*.8,rainbowPoints:50,hazardBoost:1.1,
+  rollDuration:.24,rollGrace:.08,rollNearMissGap:28,rollCooldown:.55,rollSpeed:4080,rollChordMs:120,
+  maxRedMultiplier:8,spawnBoost:1.3*.8,rainbowPoints:50,rainbowEvery:8,rainbowSpeed:1.3,hazardBoost:1.1,
 };
 export const spawnInterval=level=>Math.max(.26,level.interval*.3)/R.spawnBoost;
 export const LEVELS = [
-  {score:0,year:2026,speed:1,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,hazardChance:.24,name:'새로운 출발',color:'#51ba83'},
-  {score:1500,year:2027,speed:1.15,interval:1.25,bulb:.85,minFall:.8,maxFall:1.18,hazardChance:.265,name:'변화의 시작',color:'#99bc5c'},
-  {score:4000,year:2028,speed:1.35,interval:1.2,bulb:.78,minFall:.8,maxFall:1.22,hazardChance:.29,name:'디지털 도약',color:'#e5bb47'},
-  {score:8000,year:2029,speed:1.55,interval:1.15,bulb:.7,minFall:.8,maxFall:1.25,hazardChance:.315,name:'미래를 연결하다',color:'#ee8d48'},
+  {score:0,year:2026,speed:1.5,interval:1.3,bulb:.9,minFall:.8,maxFall:1.15,hazardChance:.24,name:'새로운 출발',color:'#51ba83'},
+  {score:1500,year:2027,speed:1.725,interval:1.25,bulb:.85,minFall:.8,maxFall:1.18,hazardChance:.265,name:'변화의 시작',color:'#99bc5c'},
+  {score:4000,year:2028,speed:1.76,interval:1.2,bulb:.78,minFall:.8,maxFall:1.22,hazardChance:.29,name:'디지털 도약',color:'#e5bb47'},
+  {score:8000,year:2029,speed:1.79,interval:1.15,bulb:.7,minFall:.8,maxFall:1.25,hazardChance:.315,name:'미래를 연결하다',color:'#ee8d48'},
   {score:14000,year:2030,speed:1.8,interval:1.1,bulb:.65,minFall:.8,maxFall:1.28,hazardChance:.34,name:'빛으로 연결된 미래',color:'#e9656b'},
   {score:18000,year:2031,speed:2.05,interval:1.06,bulb:.65,minFall:.8,maxFall:1.31,hazardChance:.365,name:'새로운 가능성',color:'#be84e9'},
   {score:22000,year:2032,speed:2.3,interval:1.02,bulb:.65,minFall:.8,maxFall:1.34,hazardChance:.39,name:'동아 100년, 무궁무진한 미래',color:'#81d9ef'},

@@ -35,6 +35,6 @@ test('easy routes, recent help, active effects, queued blue and blocked support 
   }
 });
 test('rainbow cadence is preserved rather than replaced by route assistance',()=>{
-  const game=difficultRoute();game.bulbSpawnCount=11;game.spawnItem('bulb');
+  const game=difficultRoute();game.bulbSpawnCount=R.rainbowEvery-1;game.spawnItem('bulb');
   assert.equal(game.items.at(-1).bulbColor,'rainbow');assert.equal(game.pattern.step,2);
 });

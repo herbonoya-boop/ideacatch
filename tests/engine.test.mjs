@@ -100,9 +100,9 @@ test('falling speeds vary within each stage and final stage is dramatically fast
   };
   const first=samples(0),last=samples(6);
   assert.ok(new Set(first).size>60);
-  assert.ok(Math.max(...last)>Math.max(...first)*2.5);
+  assert.ok(Math.max(...last)>Math.max(...first)*1.5);
   assert.ok(Math.max(...last)/Math.min(...last)>1.3);
-  assert.ok(Math.max(...last)<=500);
+  assert.ok(Math.max(...last)<=650);
 });
 
 test('five missed bulbs remove five whole lives and end the run once',()=>{
@@ -203,12 +203,12 @@ test('completing a keyword awards 100 points once, updates stages, and selects a
   assert.equal(new Game(42).keywordBonus,0);
 });
 
-test('rainbow bulbs appear every twelfth bulb and complete only their keyword once',()=>{
+test('rainbow bulbs appear every eighth bulb and complete only their keyword once',()=>{
   const game=new Game(42);let rainbow;
-  for(let n=1;n<=12;n++){
+  for(let n=1;n<=R.rainbowEvery;n++){
     game.items=[];
     game.spawnItem('bulb');
-    const item=game.items.at(-1);assert.equal(item.rainbow,n===12);
+    const item=game.items.at(-1);assert.equal(item.rainbow,n===R.rainbowEvery);
     if(item.rainbow)rainbow=item;
   }
   game.collect(rainbow);

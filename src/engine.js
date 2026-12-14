@@ -32,6 +32,7 @@ export class Game {
     this.keywordPool=[];
     this.fallEffect=null;
     this.bulbSpawnCount = 0;
+    this.lastSpawnBeat=1;
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
     this.stageStartedAt = 0;
     this.nextPetalAt = 9;
@@ -83,14 +84,17 @@ export class Game {
   spawnItem(type, delay = 0) {
     const level=yearDifficulty(this);
     const fallFactor=level.minFall+this.rng()*(level.maxFall-level.minFall);
-    const speed=type==='petal'?150+Math.min(this.level,8)*20:Math.min(500,145*level.speed*fallFactor);
+    const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%R.rainbowEvery===0;
+    const speed=type==='petal'?150+Math.min(this.level,8)*20:Math.min(rainbow?650:500,145*level.speed*fallFactor*(rainbow?R.rainbowSpeed:1));
+    if(type==='bulb' && (!this.pattern || this.pattern.step>=this.pattern.lanes.length))this.pattern=createPattern(this.level,this.rng,level.progress);
     let y=-22-speed*delay,arrival=(R.basketY-y)/speed;
     // Route every bulb after the previous arrival, rather than allowing faster
     // bulbs to overtake into an impossible simultaneous multi-lane catch.
     const upcoming=this.items.filter(item=>item.type==='bulb' && item.y<R.basketY);
     const previous=type==='bulb'?upcoming.reduce((last,item)=>!last || (R.basketY-item.y)/item.speed>(R.basketY-last.y)/last.speed?item:last,null):null;
     if(previous)arrival=Math.max(arrival,(R.basketY-previous.y)/previous.speed+.3/R.spawnBoost);
-    const landingAt=x=>previous?Math.max(arrival,(R.basketY-previous.y)/previous.speed+landingGap(Math.abs(x-previous.x))):arrival;
+    const beat=type==='bulb'?(this.pattern.beats?.[this.pattern.step]??1):1;
+    const landingAt=x=>previous?Math.max(arrival,(R.basketY-previous.y)/previous.speed+Math.max(landingGap(Math.abs(x-previous.x)),.3*beat/R.spawnBoost)):arrival;
     const nearbyHazards=this.items.filter(item=>!isPickup(item.type) && Math.abs((R.basketY-item.y)/item.speed-arrival)<.7);
     if(!isPickup(type) && new Set(nearbyHazards.map(item=>item.x)).size>=2)return false;
     const lanes=LANES.filter(x=>!this.items.some(item=>item.x===x &&
@@ -98,11 +102,9 @@ export class Game {
     if(!lanes.length)return false;
     let x;
     if(type==='bulb'){
-      if(!this.pattern || this.pattern.step>=this.pattern.lanes.length)this.pattern=createPattern(this.level,this.rng,level.progress);
       const desired=LANES[this.pattern.lanes[this.pattern.step]];
       x=lanes.reduce((best,lane)=>Math.abs(lane-desired)<Math.abs(best-desired)?lane:best,lanes[0]);
     }else x=lanes[Math.floor(this.rng()*lanes.length)];
-    const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%12===0;
     const supportLane=previous?.x??this.lastBulbX;
     // Put a slowdown on the current route before a two-or-more-lane crossing.
     // Keep the difficult pattern step queued so the help arrives first.
@@ -138,11 +140,12 @@ export class Game {
       letterIndex=choices[Math.floor(this.rng()*choices.length)];
     }
     if(type==='bulb'){
+      this.lastSpawnBeat=blueSupport?1:beat;
       this.bulbSpawnCount++;this.lastBulbX=x;
       if(blueSupport)this.lastBlueSupportSpawn=this.bulbSpawnCount;
       else this.pattern.step++;
     }
-    this.items.push({id:this.id++,type,rainbow,bulbColor,keywordIndex,letterIndex,letter:keywordIndex===null?'':KEYWORD_GLYPHS[keywordIndex][letterIndex],x,y,speed,speedBand:fallFactor<.92?'slow':fallFactor>1.2?'fast':'normal',rotation:this.rng()*.5-.25});
+    this.items.push({id:this.id++,type,rainbow,bulbColor,keywordIndex,letterIndex,letter:keywordIndex===null?'':KEYWORD_GLYPHS[keywordIndex][letterIndex],x,y,speed,speedBand:rainbow?'fast':fallFactor<.92?'slow':fallFactor>1.2?'fast':'normal',rotation:this.rng()*.5-.25});
     return true;
   }
   losePetal(reason, item, penalty = 0, y = R.footY) {
@@ -225,7 +228,7 @@ export class Game {
       // Feed a steady stream instead of separated bursts; retry a blocked slot
       // promptly while preserving safe landing gaps and the bounded queue.
       const emitted=this.spawnItem('bulb');
-      this.spawn += emitted?spawnInterval(level):.08;
+      this.spawn += emitted?spawnInterval(level)*this.lastSpawnBeat:.08;
       if(emitted && this.rng()<level.hazardChance*.32/R.spawnBoost*R.hazardBoost)this.spawnItem(this.rng()<.5?'poop':'trash',.18);
     }
     if(multiplier>0 && this.time>=this.nextPetalAt && this.lives<R.lives && !this.items.some(item=>item.type==='petal')){

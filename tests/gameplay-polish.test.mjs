@@ -14,8 +14,8 @@ test('early routes are simple and later route bank includes wide and jump-gap rh
     assert.equal(a.lanes.length,8);assert.ok(b.lanes.every(lane=>lane>=0 && lane<=4));
     assert.deepEqual(createPattern(3,random(seed)),b);
   }
-  assert.deepEqual([...early].sort(),['return','zigzag']);
-  assert.deepEqual([...late].sort(),['jump-gap','return','wide','zigzag']);
+  assert.deepEqual([...early].sort(),['echo','return','stair','syncopation','zigzag']);
+  assert.deepEqual([...late].sort(),['echo','jump-gap','return','stair','syncopation','wide','zigzag']);
   assert.ok(landingGap(272)>=landingGap(68));
   assert.ok(landingGap(272)>=.3/R.spawnBoost,'fast movement cannot remove the minimum reaction gap');
 });
