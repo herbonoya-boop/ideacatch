@@ -71,9 +71,11 @@ export class Renderer {
       loadImage('/assets/background/depth/31_background.png'),
       loadImage('/assets/background/depth/32_background.png'),
       loadImage('/assets/background/depth/35_background.png'),
+      loadImage('/assets/character/mugung-roll-v1.png'),
+      loadImage('/assets/character/mujin-roll-v1.png'),
       loadImage('/assets/character/mugung-seated-cry-v1.png'),
       loadImage('/assets/character/mujin-seated-cry-v1.png'),
-    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035 }; });
+    ]).then(([mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035,rollMugung,rollMujin]) => { this.assets = { mugung, title, stage, left, right, basket, mujin, mujinLeft, mujinRight, selectMugung, selectMujin, headMugung, headMujin,flower,trash,year2027,year2028,year2029,year2030,year2031,year2032,year2035,rollMugung,rollMujin }; });
     this.resize();
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
@@ -238,12 +240,16 @@ export class Renderer {
   character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0,rollStartedAt=-1,rollUntil=0,rollDirection=0) {
     if (!this.assets) return;
     const c = this.ctx;
-    const pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
+    let pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
     const jumping=time<jumpUntil;
     const rolling=time<rollUntil;
     const dropping=!this.reducedMotion && (this.yearDropAge??1)<.65;
     if((jumping || dropping) && !pose.shortLegs)pose.bentLegs=jumping?.55:.3;
-    if(rolling)pose.bentLegs=.65;
+    if(rolling){
+      const image=this.selected==='mujin'?this.assets.rollMujin:this.assets.rollMugung;
+      const width=106,height=width*image.height/image.width;
+      pose={image,width,height,footY:.95,basketX:.5,basketY:.95-(R.footY-R.basketY)/height,mirror:rollDirection<0};
+    }
     const geometry=playerGeometry({time,sweepUntil,character:this.selected,dashDirection});
     const { image, width, height } = pose;
     const hit = time < protectedUntil;
@@ -265,7 +271,7 @@ export class Renderer {
     if (hit) c.globalAlpha = .72;
     c.save();if(pose.mirror)c.scale(-1,1);
     Renderer.prototype.drawPose.call(this,pose);c.restore();
-    this.basket(geometry.basketOffset,geometry.basketY-characterBasketY(this.selected),geometry.basketWidth);
+    if(!rolling)this.basket(geometry.basketOffset,geometry.basketY-characterBasketY(this.selected),geometry.basketWidth);
     c.restore();
     if (health <= 40) {
       this.ellipse(x + 24, R.basketY + 50, 2, 3, '#8ec9e2');

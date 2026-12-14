@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {Game} from '../src/engine.js';
 import {LaneControl} from '../src/controls.js';
 import {LANES,R} from '../src/config.js';
+import {Renderer} from '../src/render.js';
 
 test('down plus either direction rolls one lane in both key orders, including the same timestamp',()=>{
   for(const direction of [-1,1])for(const downFirst of [false,true])for(const delay of [0,40,100]){
@@ -43,4 +44,24 @@ test('rolling still catches bulbs, ordinary movement responds immediately and ca
   const game=new Game(1);game.spawn=999;game.roll(1);
   game.items=[{type:'bulb',x:game.x,y:R.footY-20,speed:150}];game.update();assert.equal(game.caught,1);
   const before=game.x;game.shift(-1);game.update();assert.ok(game.x<before);assert.equal(game.rollUntil,0);
+});
+
+test('mobile roll actions use the same cooldown and left/right one-lane movement',()=>{
+  for(const direction of [-1,1]){
+    const game=new Game(1),controls=new LaneControl(game);game.spawn=999;
+    assert.equal(controls.roll(direction),true);assert.equal(game.lane,2+direction);
+    assert.equal(controls.roll(direction),false);assert.equal(game.lane,2+direction);
+    for(let n=0;n<34;n++)game.update();
+    assert.equal(controls.roll(-direction),true);assert.equal(game.lane,2);
+  }
+});
+
+test('each mascot uses its dedicated tucked roll image without a floating basket',()=>{
+  for(const selected of ['mugung','mujin'])for(const direction of [-1,1]){
+    const images=[],ctx=new Proxy({drawImage(image){images.push(image);}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+    const idle={width:512,height:512},mugungRoll={width:512,height:512,id:'mugung'},mujinRoll={width:512,height:512,id:'mujin'};
+    const renderer=Object.assign(Object.create(Renderer.prototype),{ctx,selected,assets:{mugung:idle,mujin:idle,rollMugung:mugungRoll,rollMujin:mujinRoll},spriteAspect:1,catches:[],reducedMotion:false,ellipse(){},basket(){assert.fail('basket should not float above a tucked roll');}});
+    renderer.character(187.5,100,.08,0,0,0,0,0,-1,0,0,R.rollDuration,direction);
+    assert.deepEqual(images,[selected==='mugung'?mugungRoll:mujinRoll]);
+  }
 });

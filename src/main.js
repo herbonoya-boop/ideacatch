@@ -107,9 +107,12 @@ let lastFocusSignature='';
 let lastHudState='';
 function sync() {
   const boost=game.scoreMultiplier();
-  const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}`;
+  const canRoll=!game.done && game.time>=game.rollReadyAt && game.time>=game.jumpUntil;
+  const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}:${game.lane}:${canRoll}`;
   if(hudState===lastHudState)return;
   lastHudState=hudState;
+  $('roll-left').disabled=!canRoll || game.lane===0;
+  $('roll-right').disabled=!canRoll || game.lane===4;
   $('score-multiplier').hidden=boost===1;$('score-multiplier').textContent=`×${boost}`;
   document.querySelector('.game-shell').dataset.redBoost=boost>1?'active':'';
   document.querySelector('.game-shell').dataset.stage = game.level;
@@ -336,6 +339,9 @@ for (const [id, direction] of [['move-left', -1], ['move-right', 1]]) {
 const jumpButton=$('move-jump');
 const jump=()=>{if(mode==='playing' && stagePause<=0)controls.jump();};
 clearPointerStates.push(bindPress(jumpButton,jump));
+for(const [id,direction] of [['roll-left',-1],['roll-right',1]]){
+  clearPointerStates.push(bindPress($(id),()=>{if(mode==='playing' && stagePause<=0)controls.roll(direction);}));
+}
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
   if($('instructions').open)return;

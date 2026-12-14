@@ -14,6 +14,7 @@ export class LaneControl {
   }
   button(direction, now = performance.now()) { this.tap(direction, now); }
   jump(){this.lastTap=null;return this.game.jump();}
+  roll(direction){this.lastTap=null;return this.game.roll(direction);}
   keyDown(code, repeat = false, now = performance.now()) {
     if(code==='ArrowDown' || code==='KeyS'){
       if(repeat || this.held.has(code))return true;
