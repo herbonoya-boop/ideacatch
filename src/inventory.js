@@ -17,7 +17,9 @@ export function renderInventory(root,inventory,canHeal=true){
     button.setAttribute('aria-label',info?`${index+1}번 ${info.name} 사용 · ${index===0?'A':'S'}키`:`${index+1}번 아이템 보관함 비어 있음`);
     button.dataset.item=item??'';
     button.style.setProperty('--item-color',info?.color??'#b6b5ad');
-    button.querySelector('.inventory-symbol').textContent=info?.symbol??'＋';
+    const symbol=button.querySelector('.inventory-symbol');
+    symbol.textContent=info?'':'＋';
+    if(info)symbol.innerHTML=`<img src="/assets/items/${item}.svg" width="34" height="34" alt="" aria-hidden="true">`;
     button.querySelector('.inventory-label').textContent=info?.name??'비어 있음';
   });
 }

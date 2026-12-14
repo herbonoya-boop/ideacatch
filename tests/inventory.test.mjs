@@ -6,6 +6,8 @@ import {randomInventoryItem,renderInventory,inventorySlotForKey} from '../src/in
 import {LaneControl} from '../src/controls.js';
 
 test('crate fills holes first and shifts oldest slot when full',()=>{
+  const firstFilled=new Game(1);firstFilled.rng=()=>0;firstFilled.inventory=['timer',null];
+  firstFilled.collect({type:'crate',x:firstFilled.x});assert.deepEqual(firstFilled.inventory,['timer','red']);
   const g=new Game(1);g.rng=()=>0;g.inventory=[null,'timer'];g.collect({type:'crate',x:g.x});
   assert.deepEqual(g.inventory,['red','timer']);
   g.collect({type:'crate',x:g.x});assert.deepEqual(g.inventory,['timer','red']);
