@@ -283,6 +283,18 @@ export class Renderer {
   item(item,time){
     if(item.type==='bulb'){this.bulb(item,time);return;}
     if(item.type==='petal'){this.petal(item,time);return;}
+    if(item.type==='fullPetal'){
+      const c=this.ctx;c.save();c.translate(item.x,item.y);c.rotate(Math.sin(time*2)*.1);
+      const colors=['#f49bbb','#ffd978','#9dd9b0','#8ecfed','#b9a1e6'];
+      for(let n=0;n<5;n++){c.save();c.rotate(n*Math.PI*2/5);c.fillStyle=colors[n];c.strokeStyle='#fffaf1';c.lineWidth=1.2;c.beginPath();c.ellipse(0,-10,8,12,0,0,Math.PI*2);c.fill();c.stroke();c.restore();}
+      this.ellipse(0,0,6,6,'#ffd86a');c.fillStyle='#fff';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText('+',0,5);c.restore();return;
+    }
+    if(item.type==='crate'){
+      const c=this.ctx;c.save();c.translate(item.x,item.y);c.rotate(Math.sin(time*2)*.08);
+      this.rect(-18,-16,36,33,6,'#e7af65');this.rect(-20,-19,40,9,4,'#ffdc92');
+      c.strokeStyle='#fff4d5';c.lineWidth=1.5;c.strokeRect(-16,-8,32,23);
+      c.fillStyle='#fff7dc';c.font='bold 22px sans-serif';c.textAlign='center';c.fillText('?',0,12);c.restore();return;
+    }
     if(item.type==='trash' && this.assets?.trash){
       const c=this.ctx;c.save();c.translate(item.x,item.y);c.rotate(Math.sin(time*2+(item.id||0))*.08);
       c.drawImage(this.assets.trash,-20,-23,40,46);c.restore();return;
@@ -375,6 +387,14 @@ export class Renderer {
       text:event.rainbow?'RAINBOW!':'SPEED UP!',detail:event.rainbow?'키워드 전체 획득!':`FEVER ×${event.multiplier} · 2초`,
       rainbow:event.rainbow,fever:!event.rainbow,special:true,combo:0,duration:.85});
     if(this.particles.length>30)this.particles.shift();
+  }
+  inventoryFeedback(event,text){
+    this.particles.push({x:Math.max(85,Math.min(R.width-85,event.x)),y:(event.y??R.basketY)-45,age:0,text,color:'#9976b1',small:true,duration:.9});
+    this.particles=this.particles.slice(-30);
+  }
+  fullHeal(event){
+    this.particles=this.particles.filter(p=>!p.special);
+    this.particles.push({x:Math.max(95,Math.min(R.width-95,event.x)),y:event.y-77,age:0,text:'LIFE FULL!',detail:event.restored?`무궁화 +${event.restored} · 전부 회복!`:'라이프가 가득해요!',rainbow:true,special:true,combo:0,duration:1});
   }
   feedback(kind){this.feedbackFlash={age:0,color:kind==='heal'?'#df9fbd':'#91c2d4'};}
   celebrateKeyword(index,multiplier=1){

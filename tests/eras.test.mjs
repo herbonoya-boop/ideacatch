@@ -38,6 +38,7 @@ test('music accelerates across and within years then keeps a bounded tempo',()=>
 test('future years preserve the field, position and active effects without stopping',()=>{
   for(const extra of [8000,16000,24000,80000]){
     const g=new Game(1);g.spawn=999;g.allKeywordsScore=22000;g.score=22000+extra-1;g.peak=g.score;g.level=9+extra/8000;g.lives=3;
+    g.nextCrateAt=9999;g.nextFullFlowerAt=9999;
     g.completedKeywords=Array.from({length:100},(_,n)=>n);
     g.shift(1);g.x=g.target;g.fallEffect={color:'blue',until:2};
     g.keywordCounts[0][0]=1;g.items=[{type:'bulb',bulbColor:'yellow',x:g.x,y:R.basketY,speed:100},{type:'trash',x:0,y:100,speed:100}];g.update();

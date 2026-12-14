@@ -14,6 +14,8 @@ import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
 import {bindHold} from './press-input.js';
 import {bindButtonSounds} from './button-sounds.js';
+import {renderInventory,INVENTORY_ITEMS} from './inventory.js';
+import {bindPress} from './press-input.js';
 
 const $ = id => document.getElementById(id);
 const renderer = new Renderer($('scene'));
@@ -109,9 +111,10 @@ let lastHudState='';
 function sync() {
   const boost=game.scoreMultiplier();
   const canRoll=!game.done && game.time>=game.rollReadyAt && game.time>=game.jumpUntil;
-  const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}:${game.lane}:${canRoll}`;
+  const hudState=`${game.score}:${game.peak}:${game.lives}:${game.level}:${game.caught}:${game.completedKeywords.length}:${game.activeKeyword}:${boost}:${game.lane}:${canRoll}:${game.inventory.join(',')}`;
   if(hudState===lastHudState)return;
   lastHudState=hudState;
+  renderInventory(document,game.inventory,game.lives<R.lives);
   $('move-down').classList.toggle('roll-cooling',!canRoll);
   $('move-down').setAttribute('aria-label',canRoll?'구르기 · 누른 채 좌우 방향을 함께 터치':'구르기 대기 중');
   $('score-multiplier').hidden=boost===1;$('score-multiplier').textContent=`×${boost}`;
@@ -251,6 +254,7 @@ function events() {
       if (event.type === 'hit') navigator.vibrate?.(35);
       if ([10,20,30].includes(event.combo)) audio.effect('level');
     } else if(event.type==='fallEffect'){
+      if(event.source==='inventory')audio.effect(event.color==='red'?'speedup':'slowdown');
       if(event.color==='red'){
         sync();
         const badge=$('score-multiplier');badge.getAnimations().forEach(animation=>animation.cancel());
@@ -260,6 +264,11 @@ function events() {
       comboPopup({combo:game.combo,extra:0});
       popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!'}[event.color];
       popup.querySelector('span').textContent='2초 동안 적용';
+    } else if(event.type==='fullHeal'){
+      renderer.fullHeal(event);renderer.feedback('heal');audio.effect('rainbow');
+    } else if(event.type==='inventory' || event.type==='inventoryFull'){
+      renderer.inventoryFeedback(event,event.type==='inventory'?`${INVENTORY_ITEMS[event.item].name} 보관!`:'보관함이 가득해요!');
+      audio.effect(event.type==='inventory'?'heal':'click');
     } else if(event.type==='dodge'){
       renderer.dodge(event);audio.effect('dodge');
     } else if(event.type==='heal'){
@@ -335,12 +344,21 @@ canvas.addEventListener('pointerdown', event => {
   controls.press(pointerX(event));
 });
 const clearPointerStates=[];
+function useInventory(slot){
+  if(mode!=='playing' || stagePause>0 || $('instructions').open)return;
+  game.events=[];
+  if(game.useInventory(slot)){events();sync();}
+}
+for(let slot=0;slot<2;slot++)clearPointerStates.push(bindPress($(`inventory-${slot}`),()=>useInventory(slot)));
 for(const [id,code] of [['move-left','ArrowLeft'],['move-jump','ArrowUp'],['move-down','ArrowDown'],['move-right','ArrowRight']]){
   clearPointerStates.push(bindHold($(id),()=>{if(mode==='playing' && stagePause<=0)controls.keyDown(code);},()=>controls.keyUp(code)));
 }
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
   if($('instructions').open)return;
+  if(mode==='playing' && ['Digit1','Digit2'].includes(event.code)){
+    event.preventDefault();if(!event.repeat)useInventory(event.code==='Digit1'?0:1);return;
+  }
   if(event.code==='Space' || event.key===' '){
     if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
     const dialog=document.querySelector('dialog[open]');

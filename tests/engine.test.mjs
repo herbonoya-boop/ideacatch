@@ -291,6 +291,7 @@ test('year advance retains falling items and progress without interrupting play'
   game.completedKeywords=Array.from({length:8},(_,n)=>n+1);
   game.keywordCounts[0]=game.keywordCounts[0].map(()=>1);game.keywordCounts[0][0]=0;
   game.nextPetalAt=999;
+  game.nextCrateAt=9999;game.nextFullFlowerAt=9999;
   game.items=[{type:'bulb',x:game.x,y:R.basketY,speed:145,keywordIndex:0,letterIndex:0},{type:'poop',x:0,y:R.basketY,speed:145}];
   game.update();
   assert.equal(game.level,1);assert.equal(game.items.length,1);assert.equal(game.lives,2);

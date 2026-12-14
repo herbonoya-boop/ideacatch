@@ -345,6 +345,12 @@ h2{letter-spacing:0}
 #hud #move-jump{grid-column:2;grid-row:1}#hud #move-left{grid-column:1;grid-row:2}#hud #move-down{grid-column:2;grid-row:2}#hud #move-right{grid-column:3;grid-row:2}
 #hud #move-down{background:linear-gradient(#eee8fb,#dcd1ed);border-color:#fff;color:#705a8b;box-shadow:0 3px 0 #a997bd;font-size:13px}
 #hud #move-down.roll-cooling{opacity:.5}
+#hud #inventory-0{grid-column:1;grid-row:1}#hud #inventory-1{grid-column:3;grid-row:1}
+#hud .lane-controls .inventory-slot{position:relative;flex-direction:column;gap:2px;background:#fffaf0dc;border:1.5px dashed var(--item-color,#b6b5ad);color:#756980;box-shadow:none;padding:3px 16px}
+#hud .lane-controls .inventory-slot>.inventory-symbol{font-size:24px;color:var(--item-color);line-height:1}
+#hud .inventory-label{font-size:10px;line-height:1.1;white-space:nowrap}
+#hud .inventory-key{position:absolute;right:6px;top:5px;font-family:system-ui,sans-serif;font-size:9px;color:#9a9391}
+#hud .lane-controls .inventory-slot:disabled{opacity:.5}
 #hud .lane-controls button.held{transform:translateY(2px);filter:brightness(.96);box-shadow:inset 0 0 0 2px #b47f9b55}
 #hud .lane-controls button:disabled{opacity:.48;cursor:default;box-shadow:none}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) #hud>#petal-lives{bottom:calc(max(14px,env(safe-area-inset-bottom)) + 126px)}
