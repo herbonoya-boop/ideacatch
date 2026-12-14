@@ -1,9 +1,9 @@
 export const INVENTORY_ITEMS={
-  red:{name:'가속·배율',color:'#ec6d7f',symbol:'★'},
-  blue:{name:'낙하 감속',color:'#78bce8',symbol:'★'},
-  fullPetal:{name:'전체 회복',color:'#c18fe4',symbol:'✿'},
-  magnet:{name:'전구 자석',color:'#e89881',symbol:'🧲'},
-  timer:{name:'1초 멈춤',color:'#91b8c9',symbol:'⏱'},
+  red:{name:'빨간 별',color:'#e61946',symbol:'★'},
+  blue:{name:'파란 별',color:'#0069e0',symbol:'★'},
+  fullPetal:{name:'전체 회복',color:'#9b21ce',symbol:'✿'},
+  magnet:{name:'전구 자석',color:'#d52438',symbol:'🧲'},
+  timer:{name:'1초 멈춤',color:'#233d65',symbol:'⏱'},
 };
 export function randomInventoryItem(level,rng){
   const pool=['red','magnet','timer'];

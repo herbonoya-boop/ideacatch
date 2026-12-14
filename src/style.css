@@ -357,11 +357,12 @@ h2{letter-spacing:0}
 @media(max-width:350px){#hud .lane-controls{gap:6px}#hud .lane-controls button{font-size:12px}#hud .lane-controls button>span{font-size:22px}}
 
 /* Opaque item cards keep saturated icons legible over every year background. */
-#hud .lane-controls .inventory-slot{background:#fff;border:2px solid var(--item-color,#c7ced5);color:#263748;box-shadow:0 2px 7px #16263b25;opacity:1}
-#hud .lane-controls .inventory-slot>.inventory-symbol{display:grid;place-items:center;width:36px;height:34px;flex:none;background:#fff;border-radius:8px;line-height:1}
-#hud .inventory-symbol img{display:block;width:34px;height:34px;object-fit:contain}
+#hud .lane-controls .inventory-slot{flex-direction:row;gap:3px;padding:1px 4px;background:#fff;border:3px solid var(--item-color,#c7ced5);color:#263748;box-shadow:0 3px 0 color-mix(in srgb,var(--item-color) 65%,#152338),0 2px 7px #16263b25;opacity:1}
+#hud .lane-controls .inventory-slot>.inventory-symbol{display:grid;place-items:center;width:48px;height:48px;flex:none;background:#fff;border-radius:8px;line-height:1}
+#hud .inventory-symbol img{display:block;width:48px;height:48px;object-fit:contain;filter:saturate(1.35) contrast(1.12) drop-shadow(0 1px 0 #18283c55)}
 #hud .lane-controls .inventory-slot:disabled{opacity:1;cursor:default}
 #hud .lane-controls .inventory-slot[data-item=""]{background:#f7f8fa;border-style:dashed;color:#84909b}
 #hud .lane-controls .inventory-slot:not([data-item=""]):disabled{border-style:dashed}
-#hud .inventory-label{font-weight:800;color:#263748}
-#hud .inventory-key{color:#32475d;font-weight:900}
+#hud .inventory-label{max-width:43px;font-size:12px;line-height:1.15;white-space:normal;word-break:keep-all;font-weight:900;color:#152335;text-align:left}
+#hud .inventory-key{right:3px;top:1px;color:#32475d;font-size:9px;font-weight:900}
+@media(max-width:350px){#hud .lane-controls .inventory-slot{gap:2px;padding:1px 2px}#hud .lane-controls .inventory-slot>.inventory-symbol,#hud .inventory-symbol img{width:42px;height:42px}#hud .inventory-label{font-size:11px;max-width:37px}}
