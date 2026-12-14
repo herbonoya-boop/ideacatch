@@ -15,6 +15,7 @@ export function renderInventory(root,inventory,canHeal=true){
     const button=root.getElementById(`inventory-${index}`),info=INVENTORY_ITEMS[item];
     button.disabled=!info || (item==='fullPetal' && !canHeal);
     button.setAttribute('aria-label',info?`${index+1}번 ${info.name} 사용 · ${index===0?'A':'S'}키`:`${index+1}번 아이템 보관함 비어 있음`);
+    if(button.dataset.item===(item??''))return;
     button.dataset.item=item??'';
     button.style.setProperty('--item-color',info?.color??'#b6b5ad');
     const symbol=button.querySelector('.inventory-symbol');

@@ -13,12 +13,12 @@ test('each supplied year has its own background and every year after 2032 keeps 
 });
 
 test('background remains sharp and effect opacity is restored before gameplay is drawn',()=>{
-  const stack=[],filters=[];
-  const ctx={filter:'none',save(){stack.push(this.filter);},restore(){this.filter=stack.pop();},fillRect(){},strokeRect(){}};
+  const stack=[],filters=[],alphas=[];
+  const ctx={filter:'none',globalAlpha:1,save(){stack.push([this.filter,this.globalAlpha]);},restore(){[this.filter,this.globalAlpha]=stack.pop();},fillRect(){},strokeRect(){}};
   const renderer={ctx,assets:{year2027:{}},lastStage:1,stagePulse:0,
-    cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);},weather(){}};
+    cover(){filters.push(ctx.filter);},cyberEffects(){filters.push(ctx.filter);alphas.push(ctx.globalAlpha);},weather(){}};
   Renderer.prototype.background.call(renderer,'playing',{level:1},R.step,1);
-  assert.equal(filters[0],'none');assert.equal(filters[1],'opacity(0.55)');
+  assert.equal(filters[0],'none');assert.equal(filters[1],'none');assert.equal(alphas[0],.55);assert.equal(ctx.globalAlpha,1);
   assert.equal(ctx.filter,'none');assert.equal(stack.length,0);
 });
 
