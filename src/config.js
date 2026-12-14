@@ -5,6 +5,7 @@ export const R = {
   edgeMargin:20,speed:10880,dashSpeed:25600,dashDuration:.10,
   sweepSpeed:48000,sweepDuration:.12,doubleTapMs:330,protection:.6,
   jumpDuration:.4,jumpHeight:64,
+  rollDuration:.18,rollCooldown:.55,rollSpeed:1020,rollChordMs:120,
   maxRedMultiplier:8,spawnBoost:1.3*.8,rainbowPoints:50,hazardBoost:1.1,
 };
 export const spawnInterval=level=>Math.max(.26,level.interval*.3)/R.spawnBoost;

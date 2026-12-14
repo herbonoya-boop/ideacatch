@@ -15,6 +15,15 @@ export class LaneControl {
   button(direction, now = performance.now()) { this.tap(direction, now); }
   jump(){this.lastTap=null;return this.game.jump();}
   keyDown(code, repeat = false, now = performance.now()) {
+    if(code==='ArrowDown' || code==='KeyS'){
+      if(repeat || this.held.has(code))return true;
+      this.held.add(code);
+      const direction=this.lastTap?.direction??directions[[...this.held].find(key=>directions[key])];
+      if(direction && [...this.held].some(key=>directions[key]===direction)){
+        const origin=this.lastTap?.count===1 && now-this.lastTap.at<=R.rollChordMs?this.lastTap.origin:this.game.lane;
+        this.game.roll(direction,origin);this.lastTap=null;
+      }return true;
+    }
     if(code==='ArrowUp' || code==='KeyW' || code==='Space'){
       if(repeat || this.held.has(code))return true;
       this.held.add(code);this.jump();return true;
@@ -23,6 +32,9 @@ export class LaneControl {
     if (!direction) return false;
     if (repeat || this.held.has(code)) return true;
     this.held.add(code);
+    if(this.held.has('ArrowDown') || this.held.has('KeyS')){
+      this.lastTap=null;if(!this.game.roll(direction))this.game.shift(direction);return true;
+    }
     this.tap(direction, now);
     return true;
   }

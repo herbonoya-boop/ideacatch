@@ -235,13 +235,15 @@ export class Renderer {
     fade.addColorStop(0, '#eed4c100'); fade.addColorStop(1, '#eed4c1');
     c.fillStyle = fade; c.fillRect(0, height - 18, R.width, R.height - height + 18);
   }
-  character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0) {
+  character(x, health, time, protectedUntil, direction, dashUntil, dashDirection, sweepUntil = 0,jumpStartedAt=-1,jumpUntil=0,rollStartedAt=-1,rollUntil=0,rollDirection=0) {
     if (!this.assets) return;
     const c = this.ctx;
     const pose = this.pose(time, dashUntil, dashDirection, sweepUntil);
     const jumping=time<jumpUntil;
+    const rolling=time<rollUntil;
     const dropping=!this.reducedMotion && (this.yearDropAge??1)<.65;
     if((jumping || dropping) && !pose.shortLegs)pose.bentLegs=jumping?.55:.3;
+    if(rolling)pose.bentLegs=.65;
     const geometry=playerGeometry({time,sweepUntil,character:this.selected,dashDirection});
     const { image, width, height } = pose;
     const hit = time < protectedUntil;
@@ -252,6 +254,12 @@ export class Renderer {
     if(dropping)c.translate(0,Math.sin(this.yearDropAge/.65*Math.PI)*12);
     // Keep sprite proportions on tall/short screens without catch-time squash.
     c.scale(this.spriteAspect??1,1);
+    if(rolling){
+      const progress=Math.max(0,Math.min(1,(time-rollStartedAt)/R.rollDuration));
+      c.translate(0,30);
+      if(!this.reducedMotion)c.rotate(rollDirection*progress*Math.PI*2);
+      c.scale(.86,.86);c.translate(0,-30);
+    }
     // Move very slightly in the travel direction, keeping basket collision aligned.
     if (time >= dashUntil) c.rotate(Math.max(-.025, Math.min(.025, direction * .0003)));
     if (hit) c.globalAlpha = .72;
@@ -411,7 +419,7 @@ export class Renderer {
         c.fillText(label, game.x, R.basketY - 22);
         c.restore();
       }
-      this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil);
+      this.character(game.x, game.health, game.time, game.protectedUntil, game.target - game.x, game.dashUntil, game.dashDirection, game.sweepUntil,game.jumpStartedAt,game.jumpUntil,game.rollStartedAt,game.rollUntil,game.rollDirection);
       for (const item of game.items) {
         const visualItem={...item,y:item.y+item.speed*game.fallMultiplier()*Math.max(0,Math.min(R.step,remainder))};
         this.itemTrail(visualItem,game);
@@ -567,7 +575,7 @@ export class Renderer {
     if(this.reducedMotion){this.moveDust=[];return;}
     const delta=previous===undefined?0:game.x-previous;
     if(Math.abs(delta)>.5 && !(game.time<game.jumpUntil)){
-      const direction=Math.sign(delta),sliding=game.time<game.dashUntil,count=sliding?9:5;
+      const direction=Math.sign(delta),sliding=game.time<game.dashUntil || game.time<game.rollUntil,count=sliding?9:5;
       for(let n=0;n<count;n++)this.moveDust.push({x:previous+(game.x-previous)*(n/count),y:R.footY+2,age:0,
         vx:-direction*(sliding?80+n*9:35+n*8),vy:-12-(n%3)*10,radius:2+(n%3),wind:n%3===0,direction});
       this.moveDust=this.moveDust.slice(-48);

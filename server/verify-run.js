@@ -4,7 +4,7 @@ import { Game } from '../src/engine.js';
 import { LaneControl } from '../src/controls.js';
 import { R } from '../src/config.js';
 
-export const RULES_VERSION = 'idea-catch-2026-12-07-v15';
+export const RULES_VERSION = 'idea-catch-2026-12-14-v16';
 // Resource bound for this undeployed batch verifier, not a gameplay deadline.
 // Official endless sessions require incremental verification.
 const MAX_TICKS = 60*60*60;
@@ -19,7 +19,7 @@ export function replayRun(session,submission){
   for(const action of submission.actions){
     const keys=['reset','jump'].includes(action?.kind)?['tick','kind']:['tick','kind','direction'];
     if(!exactKeys(action,keys) || !Number.isInteger(action.tick) || action.tick<0 || action.tick>=MAX_TICKS || action.tick<previous)reject('action order');
-    if(!['tap','single','reset','jump'].includes(action.kind) || (['tap','single'].includes(action.kind) && ![-1,1].includes(action.direction)))reject('action value');
+    if(!['tap','single','reset','jump','roll'].includes(action.kind) || (['tap','single','roll'].includes(action.kind) && ![-1,1].includes(action.direction)))reject('action value');
     if(action.tick-windowStart>=60){windowStart=action.tick;windowCount=0;}
     if(++windowCount>30)reject('input flood');
     previous=action.tick;
@@ -31,6 +31,7 @@ export function replayRun(session,submission){
       const action=submission.actions[cursor++];
       if(action.kind==='reset')controls.reset();
       else if(action.kind==='jump')controls.jump();
+      else if(action.kind==='roll'){controls.lastTap=null;game.roll(action.direction);}
       else if(action.kind==='single'){controls.lastTap=null;game.shift(action.direction);}
       else controls.tap(action.direction,tick*R.step*1000);
     }

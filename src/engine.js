@@ -36,6 +36,7 @@ export class Game {
     this.stageStartedAt = 0;
     this.nextPetalAt = 9;
     this.jumpStartedAt=-1;this.jumpUntil=0;
+    this.rollStartedAt=-1;this.rollUntil=0;this.rollReadyAt=0;this.rollDirection=0;
     Object.assign(this, { seed, rng: random(seed), time: 0, score: 0, peak: 0, lives: R.lives, combo: 0, maxCombo: 0, bonus: 0, caught: 0, hits: 0, level: 0, lane: 2, dashUntil: 0, dashDirection: 0, sweepUntil: 0, sweepFromX: 187.5, x: 187.5, target: 187.5, items: [], events: [], spawn: .4, id: 0, protectedUntil: 0, done: false, inputs: [] });
   }
   move(x) {
@@ -43,6 +44,7 @@ export class Game {
     this.target = LANES[this.lane];
   }
   shift(direction, steps = 1, dash = false, sweep = false, origin = this.lane) {
+    this.rollUntil=0;
     const previous = this.lane;
     this.lane = Math.max(0, Math.min(LANES.length - 1, this.lane + Math.sign(direction) * steps));
     this.target = LANES[this.lane];
@@ -53,8 +55,17 @@ export class Game {
     this.sweepFromX = sweep ? LANES[origin] : this.x;
   }
   get health() { return this.lives / R.lives * 100; }
+  roll(direction,origin=this.lane){
+    if(this.done || ![-1,1].includes(direction) || this.time<this.jumpUntil || this.time<this.rollReadyAt)return false;
+    const lane=Math.max(0,Math.min(LANES.length-1,origin+direction));
+    if(lane===origin)return false;
+    this.lane=lane;this.target=LANES[lane];
+    this.rollStartedAt=this.time;this.rollUntil=this.time+R.rollDuration;this.rollReadyAt=this.time+R.rollCooldown;this.rollDirection=direction;
+    this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
+    return true;
+  }
   jump(){
-    if(this.done || this.time<this.jumpUntil)return false;
+    if(this.done || this.time<this.jumpUntil || this.time<this.rollUntil)return false;
     this.jumpStartedAt=this.time;this.jumpUntil=this.time+R.jumpDuration;
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
     return true;
@@ -132,7 +143,7 @@ export class Game {
     return true;
   }
   losePetal(reason, item, penalty = 0, y = R.footY) {
-    if (this.done || (reason === 'hit' && this.time < this.protectedUntil)) return false;
+    if (this.done || (reason === 'hit' && (this.time < this.protectedUntil || this.time<this.rollUntil))) return false;
     this.lives = Math.max(0, this.lives - R.damage);
     this.combo = 0;
     this.score = Math.max(0, this.score - penalty);
@@ -190,6 +201,7 @@ export class Game {
     }
   }
   restartStage(){
+    this.rollUntil=0;this.rollReadyAt=0;
     this.items=[];this.spawn=.55;this.stageStartedAt=this.time;
     this.x=LANES[2];this.target=LANES[2];this.lane=2;
     this.dashUntil=0;this.sweepUntil=0;this.dashDirection=0;
@@ -200,7 +212,7 @@ export class Game {
   update(dt = R.step) {
     if (this.done) return;
     this.events = []; this.time += dt;
-    const oldX = this.x, speed = this.time < this.sweepUntil ? R.sweepSpeed : this.time < this.dashUntil ? R.dashSpeed : R.speed;
+    const oldX = this.x, speed = this.time<this.rollUntil?R.rollSpeed:this.time < this.sweepUntil ? R.sweepSpeed : this.time < this.dashUntil ? R.dashSpeed : R.speed;
     const geometry = playerGeometry(this), basketY = geometry.basketY;
     this.x += Math.max(-speed * dt, Math.min(speed * dt, this.target - this.x));
     if(Math.abs(this.target-this.x)<1e-7)this.x=this.target;
@@ -241,8 +253,8 @@ export class Game {
         const basketX = oldX + (this.x - oldX) * t + geometry.basketOffset;
         const distance=Math.abs(item.x-basketX),hitBoundary=geometry.basketHalf+R.catchPadding;
         if (distance <= hitBoundary) {
-          if(this.time<this.jumpUntil){
-            if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:true});}
+          if(this.time<this.jumpUntil || this.time<this.rollUntil){
+            if(!item.dodgeShown){item.dodgeShown=true;this.events.push({type:'dodge',x:this.x,y:geometry.top-12,jump:this.time<this.jumpUntil,roll:this.time<this.rollUntil});}
             return true;
           }
           this.collect(item, basketX, basketY); return false;
