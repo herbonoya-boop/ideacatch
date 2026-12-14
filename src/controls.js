@@ -1,5 +1,5 @@
 import { R } from './config.js';
-const directions = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1, a: -1, d: 1 };
+const directions = { ArrowLeft: -1, ArrowRight: 1, KeyD: 1, d: 1 };
 export class LaneControl {
   constructor(game) { this.game = game; this.held = new Set(); this.lastTap = null; }
   // Mobile screen taps stay one lane per tap.
@@ -21,7 +21,7 @@ export class LaneControl {
   }
   roll(direction){this.lastTap=null;return this.game.roll(direction);}
   keyDown(code, repeat = false, now = performance.now()) {
-    if(code==='ArrowDown' || code==='KeyS'){
+    if(code==='ArrowDown'){
       if(repeat || this.held.has(code))return true;
       this.held.add(code);
       const direction=this.lastTap?.direction??directions[[...this.held].find(key=>directions[key])];
@@ -38,7 +38,7 @@ export class LaneControl {
     if (!direction) return false;
     if (repeat || this.held.has(code)) return true;
     this.held.add(code);
-    if(this.held.has('ArrowDown') || this.held.has('KeyS')){
+    if(this.held.has('ArrowDown')){
       this.lastTap=null;if(!this.game.roll(direction))this.game.shift(direction);return true;
     }
     this.tap(direction, now);

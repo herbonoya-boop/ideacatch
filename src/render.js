@@ -388,6 +388,20 @@ export class Renderer {
       rainbow:event.rainbow,fever:!event.rainbow,special:true,combo:0,duration:.85});
     if(this.particles.length>30)this.particles.shift();
   }
+  magnetFeedback(event){
+    this.magnetPulls=this.reducedMotion?[]:(event.pickups??[]).slice(-40).map(item=>({item,age:0,targetX:event.x,targetY:event.y}));
+    this.inventoryFeedback(event,`자석! 전구 ${event.count}개 획득`);
+  }
+  drawMagnetPulls(dt){
+    if(!this.magnetPulls?.length)return;
+    for(const pull of this.magnetPulls){
+      pull.age+=dt;const t=Math.min(1,pull.age/.38),ease=t*t;
+      const x=pull.item.x+(pull.targetX-pull.item.x)*ease,y=pull.item.y+(pull.targetY-pull.item.y)*ease;
+      const c=this.ctx;c.save();c.globalAlpha=1-t*.55;
+      this.item({...pull.item,x,y},0);c.restore();
+    }
+    this.magnetPulls=this.magnetPulls.filter(p=>p.age<.38);
+  }
   inventoryFeedback(event,text){
     this.particles.push({x:Math.max(85,Math.min(R.width-85,event.x)),y:(event.y??R.basketY)-45,age:0,text,color:'#9976b1',small:true,duration:.9});
     this.particles=this.particles.slice(-30);
@@ -456,6 +470,7 @@ export class Renderer {
         this.item({...visualItem,needed}, time);
       }
     }
+    Renderer.prototype.drawMagnetPulls.call(this,dt);
     this.catchEffects(dt);
     this.drawShards(dt);
     this.drawConfetti(dt);
@@ -669,7 +684,7 @@ export class Renderer {
     c.save();const tail=c.createLinearGradient(0,item.y-length,0,item.y-8);tail.addColorStop(0,color+'00');tail.addColorStop(.6,color+'38');tail.addColorStop(1,color+'90');c.fillStyle=tail;
     c.beginPath();c.moveTo(item.x,item.y-length);c.lineTo(item.x-width,item.y-8);c.quadraticCurveTo(item.x,item.y+2,item.x+width,item.y-8);c.closePath();c.fill();c.restore();
   }
-  resetEffects() { this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.moveDust=[];this.lastPlayerX=undefined;this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null;this.yearDropAge=.65; }
+  resetEffects() { this.magnetPulls=[];this.particles = []; this.catches = [];this.confetti=[];this.shards=[];this.moveDust=[];this.lastPlayerX=undefined;this.feedbackFlash=null; this.visualBlend=0;this.lastStage=0;this.stagePulse=0;this.yearTransition=null;this.yearDropAge=.65; }
   catchEffects(dt) {
     const c = this.ctx;
     for (const effect of this.catches) {

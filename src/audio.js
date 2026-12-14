@@ -82,7 +82,9 @@ export class Audio{
   else if(kind==='catch')this.bubble(combo);
   else if(kind==='rainbow')[1046,1318,1568,2093].forEach((note,index)=>this.tone(note,.14,.04,'sine',t+index*.055));
   else if(kind==='speedup')this.sweep([620,1120,620,1120],.34,.035);
-  else if(kind==='slowdown'){this.tone(784,.12,.035);this.tone(523,.16,.025,'sine',t+.08);}
+  else if(kind==='magnet')this.sweep([330,660,1320],.25,.035);
+    else if(kind==='timer'){this.tone(1100,.04,.025,'triangle');this.tone(880,.04,.025,'triangle',t+.13);}
+    else if(kind==='slowdown'){this.tone(784,.12,.035);this.tone(523,.16,.025,'sine',t+.08);}
   else if(kind==='poop'){this.crackle();this.sweep([180,65,110,45],.27,.045,'sawtooth');}
   else if(kind==='trash')this.sweep([720,180,330,150],.32,.045);
   else if(kind==='dodge'){this.tone(660,.07,.035);this.tone(990,.09,.025,'sine',t+.05);}

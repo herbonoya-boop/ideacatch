@@ -32,6 +32,7 @@ export class Game {
     this.activeKeyword = null;
     this.keywordPool=[];
     this.fallEffect=null;
+    this.freezeUntil=0;
     this.bulbSpawnCount = 0;
     this.lastSpawnBeat=1;
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
@@ -77,6 +78,7 @@ export class Game {
     return true;
   }
   fallMultiplier(){
+    if(this.time<this.freezeUntil)return 0;
     if(!this.fallEffect || this.time>=this.fallEffect.until)return 1;
     return {red:1.35,blue:.6}[this.fallEffect.color]??1;
   }
@@ -167,10 +169,10 @@ export class Game {
       this.events.push({type:'fullHeal',x:item.x,y,lives:this.lives,restored});return;
     }
     if(item.type==='crate'){
-      const slot=this.inventory.indexOf(null);
-      if(slot<0){this.events.push({type:'inventoryFull',x:item.x,y});return;}
+      let slot=this.inventory.indexOf(null),discarded=null;
+      if(slot<0){discarded=this.inventory[0];this.inventory[0]=this.inventory[1];slot=1;}
       const reward=randomInventoryItem(this.level,this.rng);this.inventory[slot]=reward;
-      this.events.push({type:'inventory',slot,item:reward,x:item.x,y});return;
+      this.events.push({type:'inventory',slot,item:reward,discarded,x:item.x,y});return;
     }
     if(item.type==='petal'){
       const before=this.lives;this.lives=Math.min(R.lives,this.lives+1);
@@ -193,7 +195,7 @@ export class Game {
       const extra=base*(comboBoost-1),points=base*comboBoost*multiplier;
       this.score += points; this.bonus += extra;this.riskBonus+=base*comboBoost*(multiplier-1); this.caught++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
-      this.events.push({ type: 'catch', x: item.x, y, basketX, points, extra,duplicate:0,multiplier,comboMultiplier:comboBoost,needed:!repeated,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
+      this.events.push({ type: 'catch', source:item.source,magnetLast:item.magnetLast,x: item.x, y, basketX, points, extra,duplicate:0,multiplier,comboMultiplier:comboBoost,needed:!repeated,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
       if(['red','blue'].includes(item.bulbColor)){
         this.events.push({type:'fallEffect',color:item.bulbColor,multiplier});
       }
@@ -229,13 +231,16 @@ export class Game {
   }
   useInventory(slot){
     if(this.done || ![0,1].includes(slot))return false;
-    const item=this.inventory[slot];if(!item || (item==='petal' && this.lives>=R.lives))return false;
+    const item=this.inventory[slot];if(!item || (item==='fullPetal' && this.lives>=R.lives) || (item==='timer' && this.time<this.freezeUntil))return false;
     this.inventory[slot]=null;
-    if(item==='petal')this.collect({type:'petal',x:this.x});
-    else if(item==='rainbow'){
-      const unlocked=availableKeywords(this.level),remaining=unlocked.filter(index=>!this.completedKeywords.includes(index));
-      const index=remaining.includes(this.activeKeyword)?this.activeKeyword:remaining[0]??unlocked[0];
-      this.collect({type:'bulb',rainbow:true,bulbColor:'rainbow',keywordIndex:index,letterIndex:0,x:this.x});
+    if(item==='fullPetal')this.collect({type:'fullPetal',x:this.x});
+    else if(item==='timer'){
+      this.freezeUntil=this.time+1;this.events.push({type:'freeze',x:this.x,y:R.basketY});
+    }else if(item==='magnet'){
+      const targets=this.items.filter(item=>item.type==='bulb' && !['red','blue'].includes(item.bulbColor) && item.y>=0 && item.y<=R.height && item.x>=0 && item.x<=R.width);
+      const selected=new Set(targets);this.items=this.items.filter(item=>!selected.has(item));
+      targets.forEach((bulb,index)=>this.collect({...bulb,source:'magnet',magnetLast:index===targets.length-1},this.x));
+      this.events.push({type:'magnet',x:this.x,y:R.basketY,count:targets.length,pickups:targets.map(item=>({...item}))});
     }else{
       const multiplier=item==='red'?Math.min(R.maxRedMultiplier,this.scoreMultiplier()*2):1;
       this.fallEffect={color:item,until:this.time+2,scoreMultiplier:multiplier};
@@ -266,7 +271,7 @@ export class Game {
       if(this.spawnItem('fullPetal',.25))this.fullFlowerYears.push(this.level);
       this.nextFullFlowerAt=this.time+1;
     }
-    if(multiplier>0 && this.time>=this.nextCrateAt && this.inventory.includes(null) && !this.items.some(item=>item.type==='crate')){
+    if(multiplier>0 && this.time>=this.nextCrateAt && !this.items.some(item=>item.type==='crate')){
       this.nextCrateAt=this.time+(this.spawnItem('crate',.2)?18:1);
     }
     this.items = this.items.filter(item => {

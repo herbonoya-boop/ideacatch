@@ -14,7 +14,7 @@ import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
 import {bindHold} from './press-input.js';
 import {bindButtonSounds} from './button-sounds.js';
-import {renderInventory,INVENTORY_ITEMS} from './inventory.js';
+import {renderInventory,INVENTORY_ITEMS,inventorySlotForKey} from './inventory.js';
 import {bindPress} from './press-input.js';
 
 const $ = id => document.getElementById(id);
@@ -248,7 +248,8 @@ function comboPopup(event) {
 function events() {
   for (const event of game.events) {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
-      renderer.burst(event); audio.effect(soundForGameEvent(event), event.combo??game.combo);
+      if(event.source!=='magnet' || event.magnetLast)renderer.burst(event);
+      if(event.source!=='magnet')audio.effect(soundForGameEvent(event), event.combo??game.combo);
       if(event.type==='catch' && (event.rainbow || event.bulbColor==='red'))renderer.specialPickup(event);
       if(event.type==='catch' && event.rainbow)renderer.celebrateKeyword(event.keywordIndex??0,2);
       if (event.type === 'hit') navigator.vibrate?.(35);
@@ -264,11 +265,15 @@ function events() {
       comboPopup({combo:game.combo,extra:0});
       popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!'}[event.color];
       popup.querySelector('span').textContent='2초 동안 적용';
+    } else if(event.type==='magnet'){
+      renderer.magnetFeedback(event);audio.effect('magnet');
+    } else if(event.type==='freeze'){
+      renderer.inventoryFeedback(event,'낙하 1초 멈춤!');audio.effect('timer');
     } else if(event.type==='fullHeal'){
       renderer.fullHeal(event);renderer.feedback('heal');audio.effect('rainbow');
-    } else if(event.type==='inventory' || event.type==='inventoryFull'){
-      renderer.inventoryFeedback(event,event.type==='inventory'?`${INVENTORY_ITEMS[event.item].name} 보관!`:'보관함이 가득해요!');
-      audio.effect(event.type==='inventory'?'heal':'click');
+    } else if(event.type==='inventory'){
+      renderer.inventoryFeedback(event,`${INVENTORY_ITEMS[event.item].name} 보관!${event.discarded?' · 1번 교체':''}`);
+      audio.effect('heal');
     } else if(event.type==='dodge'){
       renderer.dodge(event);audio.effect('dodge');
     } else if(event.type==='heal'){
@@ -356,8 +361,9 @@ for(const [id,code] of [['move-left','ArrowLeft'],['move-jump','ArrowUp'],['move
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
   if($('instructions').open)return;
-  if(mode==='playing' && ['Digit1','Digit2'].includes(event.code)){
-    event.preventDefault();if(!event.repeat)useInventory(event.code==='Digit1'?0:1);return;
+  if(mode==='playing' && inventorySlotForKey(event.code??event.key)!==null){
+    if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;
+    event.preventDefault();if(!event.repeat)useInventory(inventorySlotForKey(event.code??event.key));return;
   }
   if(event.code==='Space' || event.key===' '){
     if(event.target?.closest?.('input,textarea,select,[contenteditable="true"]'))return;

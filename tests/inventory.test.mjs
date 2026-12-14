@@ -2,7 +2,52 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Game} from '../src/engine.js';
 import {R} from '../src/config.js';
-import {randomInventoryItem,renderInventory} from '../src/inventory.js';
+import {randomInventoryItem,renderInventory,inventorySlotForKey} from '../src/inventory.js';
+import {LaneControl} from '../src/controls.js';
+
+test('crate fills holes first and shifts oldest slot when full',()=>{
+  const g=new Game(1);g.rng=()=>0;g.inventory=[null,'timer'];g.collect({type:'crate',x:g.x});
+  assert.deepEqual(g.inventory,['red','timer']);
+  g.collect({type:'crate',x:g.x});assert.deepEqual(g.inventory,['timer','red']);
+  assert.equal(g.events.at(-1).discarded,'red');assert.equal(g.score,0);assert.equal(g.lives,5);
+  for(let level=0;level<5;level++){
+    const pool=new Set(Array.from({length:100},(_,n)=>randomInventoryItem(level,()=>n/100)));
+    assert.deepEqual(pool,new Set(['red','magnet','timer',...(level>=3?['blue']:[]),...(level>=4?['fullPetal']:[])]));
+  }
+});
+test('full storage still allows crate spawning and missed crates have no penalty',()=>{
+  const g=new Game(1);g.inventory=['red','timer'];g.nextCrateAt=0;g.spawn=999;g.update();
+  assert.ok(g.items.some(i=>i.type==='crate'));
+  g.items=[{type:'crate',x:0,y:R.height+30,speed:200}];g.update();assert.equal(g.lives,5);assert.equal(g.score,0);
+});
+test('full heal stays stored at full lives and restores all missing lives',()=>{
+  const g=new Game(1);g.inventory=['fullPetal','red'];assert.equal(g.useInventory(0),false);
+  g.lives=1;assert.equal(g.useInventory(0),true);assert.equal(g.lives,5);assert.deepEqual(g.inventory,[null,'red']);
+  g.useInventory(1);assert.equal(g.scoreMultiplier(),2);assert.equal(g.score,0);
+  g.inventory=['red','blue'];g.useInventory(0);assert.equal(g.scoreMultiplier(),4);g.useInventory(1);assert.equal(g.fallMultiplier(),.6);
+  assert.equal(g.useInventory(2),false);g.done=true;assert.equal(g.useInventory(0),false);
+});
+test('magnet collects only visible idea bulbs once and leaves hazards and stars',()=>{
+  const g=new Game(1);g.inventory=['magnet',null];
+  const keep=[{type:'poop',x:100,y:100},{type:'trash',x:100,y:200},{type:'bulb',bulbColor:'red',x:100,y:100},{type:'bulb',bulbColor:'yellow',x:100,y:-10}];
+  g.items=[...keep,{type:'bulb',bulbColor:'yellow',x:100,y:100},{type:'bulb',rainbow:true,bulbColor:'rainbow',x:200,y:200}];
+  g.useInventory(0);assert.deepEqual(g.items,keep);assert.equal(g.caught,2);assert.equal(g.score,60);assert.equal(g.lives,5);
+  assert.equal(g.events.at(-1).count,2);assert.equal(g.useInventory(0),false);assert.equal(g.caught,2);
+});
+test('timer freezes falling and spawning for one second while player can move',()=>{
+  const g=new Game(1);g.inventory=['timer','timer'];g.spawn=999;g.nextCrateAt=999;
+  g.items=[{type:'bulb',bulbColor:'yellow',x:0,y:100,speed:200}];g.useInventory(0);
+  assert.equal(g.useInventory(1),false);g.shift(1);const start=g.x;
+  for(let n=0;n<59;n++)g.update();assert.equal(g.items[0].y,100);assert.notEqual(g.x,start);
+  for(let n=0;n<3;n++)g.update();assert.ok(g.items[0].y>100);assert.equal(g.inventory[1],'timer');
+});
+test('A/S select inventory without movement and rendering disables empty/full heal',()=>{
+  assert.equal(inventorySlotForKey('KeyA'),0);assert.equal(inventorySlotForKey('KeyS'),1);assert.equal(inventorySlotForKey('Digit1'),null);
+  const c=new LaneControl(new Game(1));assert.equal(c.keyDown('KeyA'),false);assert.equal(c.keyDown('KeyS'),false);
+  const nodes=new Map(),root={getElementById(id){if(!nodes.has(id))nodes.set(id,{dataset:{},style:{setProperty(){}},setAttribute(){},querySelector(){return {};}});return nodes.get(id);}};
+  renderInventory(root,['fullPetal','magnet'],false);assert.equal(nodes.get('inventory-0').disabled,true);assert.equal(nodes.get('inventory-1').disabled,false);
+  renderInventory(root,[null,'timer']);assert.equal(nodes.get('inventory-0').disabled,true);
+});
 
 test('full rainbow flower restores missing lives with no score or combo changes',()=>{
   const game=new Game(1);game.lives=1;game.combo=12;game.score=123;
@@ -21,29 +66,3 @@ test('full flower is absent before 2030 and spawns at most once per year when da
   const full=new Game(1);full.level=4;full.spawn=999;full.nextCrateAt=999;full.update();assert.equal(full.items.length,0);
 });
 
-test('crate holds at most two rewards and full storage never loses lives or score',()=>{
-  const game=new Game(1);game.collect({type:'crate',x:game.x});game.collect({type:'crate',x:game.x});
-  const before=[...game.inventory];assert.ok(before.every(Boolean));
-  game.collect({type:'crate',x:game.x});assert.deepEqual(game.inventory,before);
-  assert.equal(game.lives,5);assert.equal(game.score,0);assert.equal(game.events.at(-1).type,'inventoryFull');
-  for(let n=0;n<100;n++)assert.notEqual(randomInventoryItem(2,()=>n/100),'blue');
-  assert.equal(randomInventoryItem(3,()=>.6),'blue');
-});
-
-test('stored heal, effects and keyword item activate once and preserve slot boundaries',()=>{
-  const game=new Game(1);game.inventory=['petal','red'];
-  assert.equal(game.useInventory(0),false);assert.equal(game.inventory[0],'petal');
-  game.lives=3;assert.equal(game.useInventory(0),true);assert.equal(game.lives,4);assert.equal(game.useInventory(0),false);
-  assert.equal(game.useInventory(1),true);assert.equal(game.scoreMultiplier(),2);assert.equal(game.score,0);assert.equal(game.combo,0);
-  game.inventory=['red','blue'];game.useInventory(0);assert.equal(game.scoreMultiplier(),4);game.useInventory(1);assert.equal(game.scoreMultiplier(),1);assert.equal(game.fallMultiplier(),.6);
-  game.inventory=['rainbow',null];game.useInventory(0);assert.equal(game.completedKeywords.length,1);assert.equal(game.keywordBonus,100);
-  assert.equal(game.useInventory(2),false);game.done=true;game.inventory[0]='petal';assert.equal(game.useInventory(0),false);
-});
-
-test('missed bonus pickups carry no penalty and inventory rendering reflects both slots',()=>{
-  const game=new Game(1);game.spawn=999;game.nextCrateAt=999;
-  game.items=['crate','fullPetal'].map(type=>({type,x:0,y:R.height+21,speed:200}));game.update();assert.equal(game.lives,5);assert.equal(game.score,0);
-  const nodes=new Map(),root={getElementById(id){if(!nodes.has(id))nodes.set(id,{dataset:{},style:{setProperty(){}},setAttribute(){},querySelector(){return {};}});return nodes.get(id);}};
-  renderInventory(root,['red',null]);assert.equal(nodes.get('inventory-0').disabled,false);assert.equal(nodes.get('inventory-1').disabled,true);
-  renderInventory(root,['petal','rainbow'],false);assert.equal(nodes.get('inventory-0').disabled,true);assert.equal(nodes.get('inventory-1').disabled,false);
-});
