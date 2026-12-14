@@ -4,7 +4,7 @@ import { Game } from '../src/engine.js';
 import { LaneControl } from '../src/controls.js';
 import { R } from '../src/config.js';
 
-export const RULES_VERSION = 'idea-catch-2026-12-14-v21';
+export const RULES_VERSION = 'idea-catch-2026-12-14-v22';
 // Resource bound for this undeployed batch verifier, not a gameplay deadline.
 // Official endless sessions require incremental verification.
 const MAX_TICKS = 60*60*60;

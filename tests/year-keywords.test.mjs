@@ -40,7 +40,8 @@ test('spawns stay inside released cohorts and unfinished keywords remain availab
   }
   const game=new Game(1),start=yearDifficulty(game).speed;
   game.completedKeywords=YEAR_KEYWORDS[0].slice(0,8);
-  assert.equal(yearProgress(game),8/9);assert.ok(yearDifficulty(game).speed>start);
+  assert.equal(yearProgress(game),8/9);assert.equal(yearDifficulty(game).speed,start);
+  game.ideaCaught=20;assert.ok(Math.abs(yearDifficulty(game).speed/start-1.03)<1e-10);
 });
 
 test('rainbow awards fifty base points plus keyword completion once, with red multiplier applied',()=>{

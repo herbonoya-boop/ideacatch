@@ -92,9 +92,9 @@ test('speed, spawn frequency and hazards increase within every stage without dec
   }
 });
 
-test('falling speeds vary within each stage and final stage is dramatically faster',()=>{
+test('falling speeds vary and collecting more bulbs gradually increases pressure',()=>{
   const samples=level=>{
-    const game=new Game(42);game.level=level;const speeds=[];
+    const game=new Game(42);game.level=level;game.ideaCaught=level*120;const speeds=[];
     for(let n=0;n<80;n++){game.spawn=0;game.items=[];game.update();speeds.push(game.items[0].speed)}
     return speeds;
   };

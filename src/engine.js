@@ -32,7 +32,7 @@ export class Game {
     this.activeKeyword = null;
     this.keywordPool=[];
     this.fallEffect=null;
-    this.freezeUntil=0;
+    this.freezeUntil=0;this.ideaCaught=0;
     this.bulbSpawnCount = 0;
     this.lastSpawnBeat=1;
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
@@ -89,8 +89,8 @@ export class Game {
     const level=yearDifficulty(this);
     const fallFactor=level.minFall+this.rng()*(level.maxFall-level.minFall);
     const rainbow=type==='bulb' && (this.bulbSpawnCount+1)%R.rainbowEvery===0;
-    const speed=['petal','fullPetal','crate'].includes(type)?150+Math.min(this.level,8)*20:Math.min(rainbow?650:500,145*level.speed*fallFactor*(rainbow?R.rainbowSpeed:1));
-    if(type==='bulb' && (!this.pattern || this.pattern.step>=this.pattern.lanes.length))this.pattern=createPattern(this.level,this.rng,level.progress);
+    const speed=['petal','fullPetal','crate'].includes(type)?150+Math.min(this.ideaCaught/120,8)*20:Math.min(rainbow?650:500,145*level.speed*fallFactor*(rainbow?R.rainbowSpeed:1));
+    if(type==='bulb' && (!this.pattern || this.pattern.step>=this.pattern.lanes.length))this.pattern=createPattern(level.patternLevel,this.rng,level.progress);
     let y=-22-speed*delay,arrival=(R.basketY-y)/speed;
     // Route every bulb after the previous arrival, rather than allowing faster
     // bulbs to overtake into an impossible simultaneous multi-lane catch.
@@ -194,6 +194,7 @@ export class Game {
       const base=item.rainbow?R.rainbowPoints:10;
       const extra=base*(comboBoost-1),points=base*comboBoost*multiplier;
       this.score += points; this.bonus += extra;this.riskBonus+=base*comboBoost*(multiplier-1); this.caught++;
+      if(!['red','blue'].includes(item.bulbColor))this.ideaCaught++;
       this.maxCombo = Math.max(this.maxCombo, this.combo);
       this.events.push({ type: 'catch', source:item.source,magnetLast:item.magnetLast,x: item.x, y, basketX, points, extra,duplicate:0,multiplier,comboMultiplier:comboBoost,needed:!repeated,combo: this.combo,bulbColor:item.bulbColor,rainbow:item.rainbow,keywordIndex:item.keywordIndex,letterIndex:item.letterIndex });
       if(['red','blue'].includes(item.bulbColor)){
