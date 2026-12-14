@@ -2,7 +2,7 @@ import './style.css';
 import './puzzle.css';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
-import {bindRunSummary,renderRunSummary} from './run-summary.js';
+import {bindRunSummary,renderRunSummary,formatDuration} from './run-summary.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
 import {companyForKeyword} from './company-clusters.js';
 import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
@@ -158,12 +158,13 @@ function finish() {
   audio.stopMusic();
   let storage;
   try{storage=localStorage;}catch{storage={getItem(){throw new Error('unavailable')},setItem(){throw new Error('unavailable')}};}
-  const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,character:game.character,createdAt:Date.now()});
+  const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,duration:Math.floor(game.time),character:game.character,createdAt:Date.now()});
   const ranking=$('ranking-rows');ranking.replaceChildren();
   board.top100.forEach(run=>{
     const row=document.createElement('tr');row.classList.toggle('current-run',run.current);
-    for(const value of [`${run.rank}위`,`${characterNames[run.character]}${run.current?' · 이번 기록':' · 내 연습'}`,`${number(run.score)}점`]){
+    for(const [index,value] of [`${run.rank}위`,`${characterNames[run.character]}${run.current?' · 이번 기록':' · 내 연습'}`,`${number(run.score)}점`].entries()){
       const cell=document.createElement('td');cell.textContent=value;row.append(cell);
+      if(index===1 && run.duration!==undefined){const time=document.createElement('small');time.className='survival-time';time.textContent=`생존 ${formatDuration(run.duration)}`;cell.append(document.createElement('br'),time);}
     }
     if(run.current)row.setAttribute('aria-current','true');
     ranking.append(row);

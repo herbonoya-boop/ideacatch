@@ -23,5 +23,5 @@ Life changes: five whole lives initially, one lost per miss or unprotected hazar
 hit, one regained by a flower. No fractional life presentation remains.
 Timer pickups and their freeze effect are removed. For non-rainbow pickups,
 red appears on 12% of rolls, blue on 15%, yellow on the remaining 73%.
-The existing every-eighth rainbow rule remains. Missing red/blue has no penalty.
+The existing every-sixth rainbow rule remains. Missing red/blue has no penalty.
 The year-based score thresholds and continuous gameplay are unchanged.

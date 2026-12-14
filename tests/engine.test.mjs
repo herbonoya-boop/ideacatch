@@ -203,7 +203,7 @@ test('completing a keyword awards 100 points once, updates stages, and selects a
   assert.equal(new Game(42).keywordBonus,0);
 });
 
-test('rainbow bulbs appear every eighth bulb and complete only their keyword once',()=>{
+test('rainbow bulbs appear every sixth bulb and complete only their keyword once',()=>{
   const game=new Game(42);let rainbow;
   for(let n=1;n<=R.rainbowEvery;n++){
     game.items=[];

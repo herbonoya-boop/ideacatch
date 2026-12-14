@@ -10,7 +10,7 @@ Eight-slot beat arrays add short-long timing (.8–1.4× per interval) with a me
 of 1. Advanced wide/jump-gap routes retain the existing gradual introduction.
 These are rhythmic patterns, not beat detection synchronized to the MP3.
 
-Rainbows now occupy every eighth pickup slot instead of every twelfth (+50%
+Rainbows now occupy every sixth pickup slot instead of every eighth (+33%
 frequency). Their base fall speed is 1.3× for an equivalent fall factor, capped
 at 650 versus 500 for ordinary bulbs. They always receive the fast trail style.
 Queued arrival order, hazard separation and minimum reaction gaps remain in force.

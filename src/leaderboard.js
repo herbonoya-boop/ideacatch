@@ -5,6 +5,7 @@ export function validRuns(value){
   const ids=new Set();
   return value.filter(run=>{
     if(!run || typeof run.id!=='string' || run.id.length>80 || ids.has(run.id) || !Number.isSafeInteger(run.score) || run.score<0 || run.score>100000000 || !Number.isSafeInteger(run.createdAt) || !['mugung','mujin'].includes(run.character))return false;
+    if(run.duration!==undefined && (!Number.isSafeInteger(run.duration) || run.duration<0))return false;
     ids.add(run.id);return true;
   }).slice(-MAX_RUNS);
 }

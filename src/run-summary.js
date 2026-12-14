@@ -1,4 +1,8 @@
 import {difficulty} from './config.js';
+export function formatDuration(seconds){
+  const value=Math.max(0,Math.floor(seconds||0)),minutes=Math.floor(value/60),rest=String(value%60).padStart(2,'0');
+  return minutes>=60?`${Math.floor(minutes/60)}:${String(minutes%60).padStart(2,'0')}:${rest}`:`${minutes}:${rest}`;
+}
 export const ENCOURAGEMENTS=[
   '주저앉지 말아요!','힘을 내요!','다시 시작해요!','우리 할 수 있어요!',
   '잠깐 쉬어 가도 괜찮아요!','여기까지도 정말 잘했어요!','다음 도전도 함께해요!',
@@ -18,6 +22,7 @@ export function renderRunSummary(root,game){
   for(const [id,value] of [['summary-score',game.score],['summary-combo',game.maxCombo],['summary-caught',game.caught]]){
     root.getElementById(id).textContent=number(value);
   }
+  root.getElementById('summary-time').textContent=formatDuration(game.time);
   root.getElementById('summary-pieces').textContent=`${difficulty(game.level).year}년 도착 · 퍼즐 ${game.completedKeywords.length} / 100조각 완성`;
   const title=root.getElementById('summary-title');title.textContent=encouragementForRun(game);title.focus({preventScroll:true});
   const character=root.getElementById('summary-character');

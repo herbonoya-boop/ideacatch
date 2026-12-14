@@ -26,6 +26,9 @@
 #run-summary .summary-score{padding:5px 8px}
 #run-summary .summary-score strong{font-size:clamp(34px,10vw,48px)}
 #run-summary .summary-stats{margin:10px 0 7px;padding:10px 0}
+#run-summary .summary-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#run-summary .summary-stats strong{font-size:23px}
+.survival-time{display:inline-block;margin-top:3px;font-size:9px;color:#8a927d;font-variant-numeric:tabular-nums}
 #run-summary #summary-pieces{margin:9px 0 12px}
 #run-summary .summary-card button{font-size:15px;min-height:44px;padding:12px}
 @media(max-height:650px){#run-summary .summary-card{padding:12px 16px}#summary-character{width:105px;height:105px}#run-summary .summary-card h2{font-size:21px}#run-summary .summary-stats{padding:7px 0;margin:7px 0}#run-summary .summary-card button{min-height:42px;padding:10px}#run-summary .summary-score strong{font-size:34px}}
