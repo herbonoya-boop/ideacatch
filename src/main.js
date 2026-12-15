@@ -16,8 +16,10 @@ import {bindHold} from './press-input.js';
 import {bindButtonSounds} from './button-sounds.js';
 import {renderInventory,INVENTORY_ITEMS,inventorySlotForKey} from './inventory.js';
 import {bindPress} from './press-input.js';
+import {bindGameTouchGestures} from './touch-gestures.js';
 
 const $ = id => document.getElementById(id);
+bindGameTouchGestures(document.querySelector('.game-shell'));
 const renderer = new Renderer($('scene'));
 const audio = new Audio();
 let game = new Game();
