@@ -1,10 +1,11 @@
 import {eraForLevel} from './eras.js';
 export const musicStep=(level,progress=0)=>30/Math.min(174,eraForLevel(level).bpm+Math.max(0,Math.min(1,progress))*6);
 export const MUSIC_RATES=[1,1.2,1.5,1.7,2];
-export function soundForGameEvent(event){
+export function soundForGameEvent(event,hardcore=false){
  if(event.type==='hit')return event.itemType==='poop'?'poop':event.itemType==='trash'?'trash':'hit';
  if(event.type!=='catch')return event.type;
- return event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
+  const kind=event.rainbow?'rainbow':event.bulbColor==='red'?'speedup':event.bulbColor==='blue'?'slowdown':'catch';
+  return hardcore?({catch:'hardCatch',rainbow:'hardRainbow',speedup:'hardSpeedup'}[kind]??kind):kind;
 }
 export class Audio{
  constructor(){this.enabled=false;this.ctx=null;this.next=0;this.beat=0;this.bgmVolume=.035;this.sfxVolume=.08;this.music=null;this.musicFailed=false;this.musicStarting=false;this.musicStopped=false;this.musicLoops=0;this.inGame=false;this.needsUnlock=false}
@@ -76,7 +77,11 @@ export class Audio{
  }
  effect(kind,combo=0){
   if(!this.enabled||!this.ctx)return;const t=this.ctx.currentTime;
-  if(kind==='hit')this.tone(130,.2,.07,'triangle');
+    if(kind==='hardCatch'){this.sweep([1050,1650,1300],.065,.032,'triangle');this.tone(160,.045,.018,'sine',t);}
+    else if(kind==='hardRainbow')[880,1320,1760].forEach((note,index)=>this.tone(note,.1,.035,'triangle',t+index*.04));
+    else if(kind==='hardSpeedup')this.sweep([440,1320,660,1760],.25,.032,'triangle');
+    else if(kind==='hardDodge')this.sweep([660,1320,1980],.1,.028,'triangle');
+    else if(kind==='hit')this.tone(130,.2,.07,'triangle');
   else if(kind==='click')this.sweep([2200,900],.035,.025,'triangle');
   else if(kind==='miss')this.tone(220,.12,.035,'triangle');
   else if(kind==='catch')this.bubble(combo);

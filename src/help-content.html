@@ -1,5 +1,13 @@
 <section>
-  <h3>조작법</h3>
+  <h3><b>1. 게임규칙</b></h3>
+  <ul>
+    <li><b>12개 회사의 불을 밝혀요!</b></li>
+    <li>콤보 배율 UP · 키워드 완성 <b>+100점</b></li>
+    <li>전구 놓침·충돌 시 <b>라이프 −1</b><br>전구 외 놓침은 페널티 없음</li>
+  </ul>
+</section>
+<section>
+  <h3>2. 조작방법</h3>
   <ul>
     <li><b>이동 ← → · 점프 ↑ / Space</b><br>모바일: 버튼 터치</li>
     <li><b>구르기</b> ↓ + ←/→ · <b>슬라이드</b> 좌우 2·3연타</li>
@@ -7,20 +15,17 @@
   </ul>
 </section>
 <section>
-  <h3>아이템</h3>
-  <ul>
-    <li><b>전구</b> 노랑: 글자 · 무지개: 키워드 완성</li>
-    <li><b>별</b> 빨강: 가속·배율 ↑ · 파랑: 감속</li>
-    <li><b>꽃</b> 일반: 라이프 +1 · 무지개: 전부 회복</li>
-    <li><b>상자</b> 2칸 보관 · 가득 차면 1번 교체</li>
-    <li><b>자석</b> 전구 흡입 · <b>타이머</b> 낙하 1초 멈춤</li>
-  </ul>
-</section>
-<section>
-  <h3>규칙</h3>
-  <ul>
-    <li><b>12개 회사의 불을 밝혀요!</b></li>
-    <li>콤보 배율 UP · 키워드 완성 <b>+100점</b></li>
-    <li>전구 놓침·충돌 시 <b>라이프 −1</b><br>전구 외 놓침은 페널티 없음</li>
+  <h3>3. 아이템</h3>
+  <ul class="help-item-grid">
+    <li><canvas data-help-item="yellow" role="img" aria-label="노란 전구"></canvas><span><b>노란 전구</b>글자 획득</span></li>
+    <li><canvas data-help-item="rainbow" role="img" aria-label="무지개 전구"></canvas><span><b>무지개 전구</b>키워드 완성</span></li>
+    <li><canvas data-help-item="red" role="img" aria-label="빨간 별"></canvas><span><b>빨간 별</b>가속·점수 배율 ↑</span></li>
+    <li><canvas data-help-item="blue" role="img" aria-label="파란 별"></canvas><span><b>파란 별</b>낙하 감속</span></li>
+    <li><canvas data-help-item="flower" role="img" aria-label="무궁화"></canvas><span><b>무궁화</b>라이프 +1</span></li>
+    <li><canvas data-help-item="fullFlower" role="img" aria-label="무지개 꽃"></canvas><span><b>무지개 꽃</b>전부 회복</span></li>
+    <li><img src="/assets/items/magnet.svg" alt="자석"><span><b>자석</b>전구 흡입</span></li>
+    <li><img src="/assets/items/timer.svg" alt="타이머"><span><b>타이머</b>낙하 1초 멈춤</span></li>
+    <li class="help-item-wide"><canvas data-help-item="crate" role="img" aria-label="랜덤 상자"></canvas><span><b>랜덤 상자</b>2칸 보관 · 가득 차면 1번부터 교체</span></li>
+    <li class="help-item-wide"><canvas data-help-item="trash" role="img" aria-label="쓰레기봉투"></canvas><canvas data-help-item="poop" role="img" aria-label="똥"></canvas><span><b>방해물</b>닿으면 라이프 −1</span></li>
   </ul>
 </section>

@@ -391,3 +391,14 @@ h2{letter-spacing:0}
 #hud .lane-controls button:not(.inventory-slot){background:#ffffffe0;border:1.5px solid #ffffffeb;color:#355671;box-shadow:0 2px 5px #18314b20}
 #hud #move-down{background:#ece7f5e8;color:#6b5780}
 #hud .lane-controls button.held{background:#dce8f5;box-shadow:inset 0 0 0 2px #7693b6;transform:translateY(2px)}
+
+/* Real game artwork in help, painted once after sprite assets load. */
+#quick-start .help-reward,#instructions .help-reward{margin:0 0 7px;font-size:13px;padding:10px}
+#quick-start .fair-play-guide,#instructions .fair-play-guide{margin:0 0 14px}
+#quick-start .help-item-grid,#instructions .help-item-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0}
+#quick-start .help-item-grid li,#instructions .help-item-grid li{display:flex;align-items:center;gap:6px;padding:6px 3px;margin:0;min-width:0}
+#quick-start .help-item-grid canvas,#instructions .help-item-grid canvas{position:static;inset:auto;display:block;width:38px;height:38px;flex:0 0 38px;touch-action:manipulation}
+.help-item-grid img{display:block;width:34px;height:34px;object-fit:contain;flex:0 0 34px}
+.help-item-grid span{font-size:11px;line-height:1.5;word-break:keep-all}
+.help-item-grid b{display:block;font-size:12px}
+.help-item-grid .help-item-wide{grid-column:1/-1}

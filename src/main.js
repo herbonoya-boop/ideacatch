@@ -2,6 +2,7 @@ import './style.css';
 import './puzzle.css';
 import './company-network.css';
 import helpContent from './help-content.html?raw';
+import {paintHelpItems} from './help-items.js';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
 import {bindRunSummary,renderRunSummary,formatDuration} from './run-summary.js';
@@ -240,7 +241,7 @@ function events() {
   for (const event of game.events) {
     if (event.type === 'catch' || event.type === 'hit' || event.type === 'miss') {
       if(event.source!=='magnet' || event.magnetLast)renderer.burst(event);
-      if(event.source!=='magnet')audio.effect(soundForGameEvent(event), event.combo??game.combo);
+      if(event.source!=='magnet')audio.effect(soundForGameEvent(event,game.completedKeywords.length>=100), event.combo??game.combo);
       if(event.type==='catch' && (event.rainbow || event.bulbColor==='red'))renderer.specialPickup(event);
       if(event.type==='catch' && event.rainbow)renderer.celebrateKeyword(event.keywordIndex??0,2);
       if (event.type === 'hit') navigator.vibrate?.(35);
@@ -266,7 +267,7 @@ function events() {
       renderer.inventoryFeedback(event,`${INVENTORY_ITEMS[event.item].name} 보관!${event.discarded?' · 1번 교체':''}`);
       audio.effect('heal');
     } else if(event.type==='dodge'){
-      renderer.dodge(event);audio.effect('dodge');
+      renderer.dodge(event);audio.effect(game.completedKeywords.length>=100?'hardDodge':'dodge');
     } else if(event.type==='heal'){
       renderer.feedback('heal');
       comboPopup({combo:game.combo,extra:0});
@@ -438,6 +439,7 @@ const scoreFontReady=document.fonts.load('700 54px "PyeongChang Peace"','아이�
   if(!faces.length)throw new Error('SCORE_FONT_LOAD_FAILED');
 });
 Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady,scoreFontReady]).then(() => {
+  paintHelpItems(document,renderer);
   $('start').disabled = false;
   $('start').innerHTML = '아이디어 모으러 가기 <span>PLAY</span>';
 }).catch(error => {
