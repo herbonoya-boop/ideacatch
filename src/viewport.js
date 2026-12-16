@@ -5,3 +5,11 @@ export function canvasMetrics(width,height,pixelRatio=1){
   const pixelsWide=Math.max(1,Math.round(width*ratio)),pixelsHigh=Math.max(1,Math.round(height*ratio));
   return {width:pixelsWide,height:pixelsHigh,spriteAspect:(height/R.height)/(width/R.width)};
 }
+
+// Keep world units square. Short screens crop spare sky/ground instead of
+// squeezing the whole 667-unit scene into the space above the control pad.
+export function playfieldCamera(width,height){
+  const scale=width/R.width,visibleHeight=height/scale;
+  const top=Math.max(0,R.footY+35-visibleHeight);
+  return {scale,top,visibleHeight};
+}

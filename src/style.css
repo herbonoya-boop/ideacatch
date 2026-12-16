@@ -371,7 +371,7 @@ h2{letter-spacing:0}
 @media(max-width:350px){#hud .lane-controls .inventory-slot{gap:2px;padding:1px 2px}#hud .lane-controls .inventory-slot>.inventory-symbol,#hud .inventory-symbol img{width:42px;height:42px}#hud .inventory-label{font-size:11px;max-width:37px}}
 
 /* Larger touch controls share the same reserved space with canvas and life HUD. */
-.game-shell{--pad-row:clamp(64px,9svh,72px);--pad-gap:6px;--pad-height:calc(var(--pad-row)*2 + var(--pad-gap));--pad-bottom:max(14px,env(safe-area-inset-bottom))}
+.game-shell{--pad-row:clamp(60px,8svh,68px);--pad-gap:6px;--pad-height:calc(var(--pad-row)*2 + var(--pad-gap));--pad-bottom:max(10px,env(safe-area-inset-bottom))}
 #hud .lane-controls{grid-template-rows:var(--pad-row) var(--pad-row);gap:var(--pad-gap);left:-10px;right:-10px;bottom:var(--pad-bottom)}
 #hud .lane-controls button{border-radius:19px;font-size:16px}
 #hud .lane-controls button>span{font-size:30px}

@@ -1,8 +1,32 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {canvasMetrics} from '../src/viewport.js';
+import {canvasMetrics,playfieldCamera} from '../src/viewport.js';
 import {Renderer} from '../src/render.js';
 import {R} from '../src/config.js';
+
+test('mobile playfield keeps equal horizontal/vertical scale and catch region above controls',()=>{
+  for(const [width,height] of [[320,420],[375,523],[390,660],[430,720]]){
+    const c=playfieldCamera(width,height);
+    assert.equal(c.scale,width/R.width);
+    const foot=(R.footY-c.top)*c.scale,basket=(R.basketY-c.top)*c.scale;
+    assert.ok(foot<height && foot>height*.65);
+    assert.ok(basket>0 && basket<foot);
+    assert.ok(c.top>=0);
+  }
+  assert.ok(playfieldCamera(375,523).top>0);
+  assert.equal(playfieldCamera(375,720).top,0);
+});
+
+test('gameplay rendering uses a uniform camera transform without compensating mascot squish',()=>{
+  const transforms=[];
+  const ctx=new Proxy({setTransform(...args){transforms.push(args);}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+  const renderer={canvas:{width:750,height:1046},ctx,particles:[],spriteAspect:.7,
+    background(){},lanes(){},redDisco(){},stageRush(){},groundSweep(){},character(){},catchEffects(){},drawShards(){},drawConfetti(){}};
+  const game={items:[],x:187.5,time:0,protectedUntil:0,target:187.5,dashUntil:0,sweepUntil:0};
+  Renderer.prototype.draw.call(renderer,game,'playing',0,0);
+  assert.equal(transforms[0][0],2);assert.equal(transforms[0][3],2);
+  assert.ok(transforms[0][5]<0);assert.equal(renderer.spriteAspect,1);
+});
 
 test('mobile backing resolution stays bounded and sprite correction preserves physical proportions',()=>{
   for(const [width,height,dpr] of [[375,667,1],[390,844,3],[430,932,3],[768,1024,3],[667,375,2]]){

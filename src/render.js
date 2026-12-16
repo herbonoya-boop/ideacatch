@@ -3,7 +3,7 @@ import { KEYWORDS } from './keywords.js';
 import {eraForLevel,backgroundForLevel} from './eras.js';
 import {weatherParticles} from './weather.js';
 import {drawCatchPopup} from './catch-popup.js';
-import {canvasMetrics} from './viewport.js';
+import {canvasMetrics,playfieldCamera} from './viewport.js';
 import {RenderBudget} from './render-budget.js';
 
 // Character and basket are separate layers. The basket is always painted last.
@@ -474,6 +474,14 @@ export class Renderer {
   draw(game, mode, time, dt, remainder=0) {
     if(this.renderBudget?.sample(dt)){
       this.effectScale=this.renderBudget.scale;this.itemCache?.clear();this.resize();
+    }
+    if(mode==='playing' || mode==='countdown'){
+      const camera=playfieldCamera(this.canvas?.width??R.width,this.canvas?.height??R.height);
+      this.ctx.setTransform?.(camera.scale,0,0,camera.scale,0,-camera.top*camera.scale);
+      this.spriteAspect=1;
+    }else if(this.canvas){
+      this.ctx.setTransform?.(this.canvas.width/R.width,0,0,this.canvas.height/R.height,0,0);
+      this.spriteAspect=(this.canvas.height/R.height)/(this.canvas.width/R.width);
     }
     this.background(mode,game,dt,time);
     if (mode === 'playing' || mode === 'countdown') {
