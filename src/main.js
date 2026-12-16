@@ -12,7 +12,7 @@ import { Audio,soundForGameEvent } from './audio.js';
 import { LaneControl } from './controls.js';
 import { savePracticeRun } from './leaderboard.js';
 import {keywordProgress} from './keyword-progress.js';
-import {bindHold} from './press-input.js';
+import {bindDirectionalPad} from './directional-pad.js';
 import {bindButtonSounds} from './button-sounds.js';
 import {renderInventory,INVENTORY_ITEMS,inventorySlotForKey} from './inventory.js';
 import {bindPress} from './press-input.js';
@@ -357,9 +357,11 @@ function useInventory(slot){
   if(game.useInventory(slot)){events();sync();}
 }
 for(let slot=0;slot<2;slot++)clearPointerStates.push(bindPress($(`inventory-${slot}`),()=>useInventory(slot)));
+const padBindings=new Map();
 for(const [id,code] of [['move-left','ArrowLeft'],['move-jump','ArrowUp'],['move-down','ArrowDown'],['move-right','ArrowRight']]){
-  clearPointerStates.push(bindHold($(id),()=>{if(mode==='playing' && stagePause<=0)controls.keyDown(code);},()=>controls.keyUp(code)));
+  padBindings.set($(id),{down(){if(mode==='playing' && stagePause<=0){controls.keyUp(code);controls.keyDown(code);}},up(){controls.keyUp(code);}});
 }
+clearPointerStates.push(bindDirectionalPad(document.querySelector('.lane-controls'),padBindings));
 let spaceHeld=false;
 window.addEventListener('keydown', event => {
   if($('instructions').open)return;
@@ -398,7 +400,7 @@ window.addEventListener('keyup', event => {
 window.addEventListener('blur', () => {spaceHeld=false;controls.reset();clearPointerStates.forEach(clear=>clear());});
 // Only local practice pauses while hidden; official sessions need server-time rules.
 document.addEventListener('visibilitychange', () => {
-  last = 0; accumulator = 0; controls.reset();
+  last = 0; accumulator = 0; controls.reset();clearPointerStates.forEach(clear=>clear());
   if (document.hidden) {audio.pauseMusic();audio.ctx?.suspend();}
   else if (audio.enabled) audio.ctx?.resume().catch(() => {});
 });

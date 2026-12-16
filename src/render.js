@@ -38,7 +38,7 @@ function loadImage(url) {
 export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
-    this.renderBudget=new RenderBudget();this.effectScale=1;this.backgroundCache=new Map();
+    this.renderBudget=new RenderBudget(typeof matchMedia==='function' && matchMedia('(pointer:coarse)').matches);this.effectScale=this.renderBudget.scale;this.backgroundCache=new Map();this.itemCache=new Map();
     this.ctx = canvas.getContext('2d');
     this.particles = [];
     this.confetti = [];
@@ -83,7 +83,7 @@ export class Renderer {
     this.observer.observe(canvas);
   }
   resize() {
-    const metrics=canvasMetrics(this.canvas.clientWidth||R.width,this.canvas.clientHeight||R.height,Math.min(devicePixelRatio||1,this.effectScale<1?1.25:2));
+    const metrics=canvasMetrics(this.canvas.clientWidth||R.width,this.canvas.clientHeight||R.height,Math.min(devicePixelRatio||1,this.effectScale<=.5?1.25:this.effectScale<1?1.5:2));
     this.canvas.width=metrics.width;this.canvas.height=metrics.height;this.spriteAspect=metrics.spriteAspect;
     this.ctx.setTransform(this.canvas.width / R.width, 0, 0, this.canvas.height / R.height, 0, 0);
     this.ctx.imageSmoothingEnabled=true;
@@ -297,6 +297,20 @@ export class Renderer {
       this.ellipse(x + 24, R.basketY + 50, 2, 3, '#8ec9e2');
     }
   }
+  drawCachedItem(item,time){
+    if(!this.itemCache || typeof document==='undefined'){this.item(item,time);return;}
+    const key=`${item.type}:${item.bulbColor}:${!!item.rainbow}:${item.letter??''}:${!!item.needed}`;
+    let sprite=this.itemCache.get(key);
+    if(!sprite){
+      sprite=document.createElement('canvas');sprite.width=128;sprite.height=128;
+      const original=this.ctx,ctx=sprite.getContext('2d');
+      try{this.ctx=ctx;ctx.translate(64,64);ctx.scale(2,2);this.item({...item,x:0,y:0,id:0,rotation:0},0);}finally{this.ctx=original;}
+      this.itemCache.set(key,sprite);
+      if(this.itemCache.size>96)this.itemCache.delete(this.itemCache.keys().next().value);
+    }
+    const c=this.ctx;c.save();c.translate(item.x,item.y);c.rotate((item.rotation??0)*.25+Math.sin(time*2+(item.id??0))*.04);
+    c.drawImage(sprite,-32,-32,64,64);c.restore();
+  }
   item(item,time){
     if(item.type==='bulb'){this.bulb(item,time);return;}
     if(item.type==='petal'){this.petal(item,time);return;}
@@ -459,7 +473,7 @@ export class Renderer {
   }
   draw(game, mode, time, dt, remainder=0) {
     if(this.renderBudget?.sample(dt)){
-      this.effectScale=this.renderBudget.scale;this.resize();
+      this.effectScale=this.renderBudget.scale;this.itemCache?.clear();this.resize();
     }
     this.background(mode,game,dt,time);
     if (mode === 'playing' || mode === 'countdown') {
@@ -498,7 +512,7 @@ export class Renderer {
         const visualItem={...item,y:item.y+item.speed*game.fallMultiplier()*Math.max(0,Math.min(R.step,remainder))};
         this.itemTrail(visualItem,game);
         const needed=item.type==='bulb' && item.bulbColor==='yellow' && game.keywordCounts[item.keywordIndex]?.[item.letterIndex]===0;
-        this.item({...visualItem,needed}, time);
+        Renderer.prototype.drawCachedItem.call(this,{...visualItem,needed}, time);
       }
     }
     Renderer.prototype.drawMagnetPulls.call(this,dt);

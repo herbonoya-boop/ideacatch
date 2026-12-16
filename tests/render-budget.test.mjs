@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {RenderBudget} from '../src/render-budget.js';
 import {Renderer} from '../src/render.js';
 import {renderInventory} from '../src/inventory.js';
+test('touch devices start lighter and can lower effects further under sustained load',()=>{
+  const b=new RenderBudget(true);assert.equal(b.scale,.75);
+  for(let n=0;n<60;n++)b.sample(1/30);assert.equal(b.scale,.5);
+});
+test('item sprites reuse cached artwork with bounded storage',()=>{
+  const previous=globalThis.document;let generated=0,drawn=0;
+  const c={save(){},restore(){},translate(){},rotate(){},drawImage(){drawn++;}};
+  globalThis.document={createElement:()=>({getContext:()=>({translate(){},scale(){}})})};
+  try{
+    const r={ctx:c,itemCache:new Map(),item(){generated++;}};
+    for(let n=0;n<100;n++)Renderer.prototype.drawCachedItem.call(r,{type:'bulb',bulbColor:'yellow',letter:'A',x:20,y:n},n);
+    assert.equal(generated,1);assert.equal(drawn,100);assert.equal(r.ctx,c);
+    for(let n=0;n<120;n++)Renderer.prototype.drawCachedItem.call(r,{type:'bulb',letter:String(n),x:20,y:50},0);
+    assert.equal(r.itemCache.size,96);
+  }finally{globalThis.document=previous;}
+});
 test('unchanged inventory never rebuilds icon DOM on score updates but heal readiness updates',()=>{
   let writes=0;const nodes=Array.from({length:2},()=>({dataset:{},style:{setProperty(){}},setAttribute(){},querySelector(){
     return {set textContent(value){writes++;},set innerHTML(value){writes++;}};
