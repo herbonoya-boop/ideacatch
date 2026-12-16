@@ -379,6 +379,14 @@ h2{letter-spacing:0}
 .game-shell:is([data-mode=playing],[data-mode=countdown]) #hud>#petal-lives{bottom:calc(var(--pad-height) + var(--pad-bottom) + 10px)}
 @media(pointer:coarse){.game-shell[data-mode=playing] .icon{backdrop-filter:none}#hud .lane-controls button{box-shadow:0 2px 0 #7c8d9b55}}
 /* Floating controls sit directly on continuous game scenery, with no dock. */
+#quick-start .rules-list,#instructions .rules-list{display:grid;gap:10px;text-align:left}
+#quick-start .rules-list section,#instructions .rules-list section{padding:12px 14px;background:#f0f4ef;border-radius:14px}
+#quick-start .rules-list h3,#instructions .rules-list h3{margin:0 0 8px;font-size:16px;font-weight:700;color:#355c49}
+#quick-start .rules-list ul,#instructions .rules-list ul{font-size:14px;line-height:1.65;padding-left:18px}
+#quick-start .rules-list li,#instructions .rules-list li{margin:7px 0;padding-left:2px;color:#425a4b}
+#quick-start .rules-list b,#instructions .rules-list b{font-weight:700;color:#244d3b}
+#quick-start .fair-play-guide,#instructions .fair-play-guide{font-size:12px;line-height:1.5;margin:10px 0;padding:9px 10px;text-align:center}
+#quick-start .fair-play-guide strong,#instructions .fair-play-guide strong{font-size:14px}
 #hud .lane-controls{background:none;border:0;box-shadow:none}
 #hud .lane-controls button:not(.inventory-slot){background:#ffffffe0;border:1.5px solid #ffffffeb;color:#355671;box-shadow:0 2px 5px #18314b20}
 #hud #move-down{background:#ece7f5e8;color:#6b5780}

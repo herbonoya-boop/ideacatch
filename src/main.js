@@ -1,6 +1,7 @@
 import './style.css';
 import './puzzle.css';
 import './company-network.css';
+import helpContent from './help-content.html?raw';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
 import {bindRunSummary,renderRunSummary,formatDuration} from './run-summary.js';
@@ -20,6 +21,7 @@ import {bindPress} from './press-input.js';
 import {bindGameTouchGestures} from './touch-gestures.js';
 
 const $ = id => document.getElementById(id);
+document.querySelectorAll('.rules-list').forEach(list=>{list.innerHTML=helpContent;});
 bindGameTouchGestures(document.querySelector('.game-shell'));
 const renderer = new Renderer($('scene'));
 const audio = new Audio();
