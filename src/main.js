@@ -1,11 +1,12 @@
 import './style.css';
 import './puzzle.css';
+import './company-network.css';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
 import {bindRunSummary,renderRunSummary,formatDuration} from './run-summary.js';
 import { KEYWORDS, isKeywordLetter } from './keywords.js';
 import {companyForKeyword} from './company-clusters.js';
-import {renderPuzzle,openPuzzleKeyword} from './keyword-puzzle.js';
+import {renderCompanyNetwork,renderCompanyKeywords} from './company-network.js';
 import { Game } from './engine.js';
 import { Renderer } from './render.js';
 import { Audio,soundForGameEvent } from './audio.js';
@@ -142,7 +143,7 @@ function sync() {
     $('journey-title').textContent = `2026년에서 2032년으로, 현재 ${journey.percent}% 진행`;
   }
   const next=difficulty(game.level+1);
-  $('level').textContent = game.level<10?`${difficulty(game.level).year}년 · 다음 해까지 ${completedTarget(game.level)-game.completedKeywords.length}조각`:`${difficulty(game.level).year}년 · 미래는 계속!`;
+  $('level').textContent = game.level<10?`${difficulty(game.level).year}년 · 다음 해까지 ${completedTarget(game.level)-game.completedKeywords.length}개`:`${difficulty(game.level).year}년 · 미래는 계속!`;
   const focus=keywordProgress(game);
   const signature=focus?`${focus.index}:${game.keywordCounts[focus.index].map(count=>count>0?1:0).join('')}`:'empty';
   if(signature!==lastFocusSignature){
@@ -198,11 +199,10 @@ function finish() {
   audio.effect('end');
 }
 function renderKeywordBoard(){
-  $('keyword-screen').querySelector('h2').innerHTML='<span>100개의 아이디어로 동아의 미래를 완성해요</span>';
-  $('keyword-screen').querySelector('.keyword-guide').textContent='미완성은 윤곽으로 · 모든 조각을 눌러 사업 아이디어를 확인해요';
-  renderPuzzle($('collected-letters'),game,(index,origin)=>openPuzzleKeyword($('keyword-detail'),game,index,origin));
-  const litLetters=game.keywordCounts.flat().filter(count=>count>0).length;
-  $('letter-summary').textContent=`CI 퍼즐 ${game.completedKeywords.length} / 100조각 완성 · ${litLetters}글자 수집 · +${game.keywordBonus}점`;
+  $('keyword-screen').querySelector('h2').innerHTML='<span>12개의 빛으로, 동아의 미래를 밝혀요</span>';
+  $('keyword-screen').querySelector('.keyword-guide').textContent='회사를 눌러 완성한 키워드와 미래 아이디어를 만나보세요';
+  const network=renderCompanyNetwork($('collected-letters'),game,(company,origin)=>showCompanyIdeas(company,origin));
+  $('letter-summary').textContent=`회사 ${network.lit} / 12 점등 · 아이디어 ${game.completedKeywords.length} / 100 완성 · +${game.keywordBonus}점`;
 }
 function fitKeywordHeading(){
   const heading=$('keyword-screen').querySelector('h2'),text=heading.querySelector('span');
@@ -210,21 +210,8 @@ function fitKeywordHeading(){
   text.style.transform=`scaleX(${Math.min(1,heading.clientWidth/Math.max(1,text.scrollWidth))})`;
 }
 new ResizeObserver(()=>requestAnimationFrame(fitKeywordHeading)).observe($('keyword-screen'));
-function showCompanyIdeas(company){
-  $('company-title').textContent=`${company.name}의 미래 아이디어`;
-  $('company-theme').textContent=company.theme;
-  const list=$('company-ideas');list.replaceChildren();
-  company.indices.forEach(keywordIndex=>{
-    const item=document.createElement('li');let index=0;
-    for(const letter of KEYWORDS[keywordIndex]){
-      const glyph=document.createElement('span');glyph.textContent=letter;
-      if(isKeywordLetter(letter) && game.keywordCounts[keywordIndex][index++]>0)glyph.className='collected-glyph';
-      item.append(glyph);
-    }
-    if(game.completedKeywords.includes(keywordIndex))item.className='completed-idea';
-    list.append(item);
-  });
-  $('company-detail').showModal();
+function showCompanyIdeas(company,origin){
+  renderCompanyKeywords($('company-detail'),game,company,origin);
 }
 function comboPopup(event) {
   const title = document.createElement('strong');

@@ -2,17 +2,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {KEYWORDS} from '../src/keywords.js';
 import {COMPANY_CLUSTERS,companyForKeyword,representativeIndices,REPRESENTATIVE_KEYWORD_INDICES} from '../src/company-clusters.js';
-test('eleven company groups cover all 100 keywords exactly once without changing keyword IDs',()=>{
-  assert.equal(COMPANY_CLUSTERS.length,11);
+test('twelve company groups including AbTis cover all 100 keywords exactly once without changing keyword IDs',()=>{
+  assert.equal(COMPANY_CLUSTERS.length,12);
+  assert.equal(companyForKeyword(KEYWORDS.indexOf('ADC 위치특이적 접합기술')).id,'abtis');
   const indices=COMPANY_CLUSTERS.flatMap(company=>company.indices);
   assert.equal(indices.length,100);assert.equal(new Set(indices).size,100);
   assert.deepEqual([...indices].sort((a,b)=>a-b),KEYWORDS.map((_,index)=>index));
   for(const index of indices)assert.ok(companyForKeyword(index).indices.includes(index));
 });
-test('readable board includes two representative ideas from each company, 22 total',()=>{
-  assert.equal(REPRESENTATIVE_KEYWORD_INDICES.length,22);assert.equal(new Set(REPRESENTATIVE_KEYWORD_INDICES).size,22);
+test('representative ideas belong to their company including the existing AbTis keyword',()=>{
+  assert.equal(REPRESENTATIVE_KEYWORD_INDICES.length,23);assert.equal(new Set(REPRESENTATIVE_KEYWORD_INDICES).size,23);
   for(const company of COMPANY_CLUSTERS){
-    assert.equal(representativeIndices(company).length,2);
+    assert.equal(representativeIndices(company).length,Math.min(2,company.indices.length));
     for(const index of representativeIndices(company))assert.ok(company.indices.includes(index));
   }
 });

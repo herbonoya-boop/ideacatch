@@ -1,0 +1,50 @@
+#keyword-screen{background:radial-gradient(ellipse at 50% 35%,#fff 5%,#f2f6fb 60%,#e9eef7);color:#263d59}
+#keyword-screen h2{font-family:'PyeongChang Peace','Pretendard',sans-serif;font-size:29px;color:#253c5a;text-shadow:none;line-height:1.45;margin:10px 0}
+#keyword-screen .keyword-result{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
+#keyword-screen .keyword-result>p:first-child{display:none}
+#keyword-screen .keyword-guide{color:#61728b;margin:0 0 5px;font-size:12px;text-align:center}
+#keyword-screen #collected-letters.company-network{display:flex;flex-direction:column;align-items:center;flex:1;min-height:0;overflow:hidden;padding:0;gap:0;background:transparent;border:0}
+.company-network>svg{display:block;width:100%;flex:1;min-height:0;max-height:100%;overflow:visible}
+.network-orbit{fill:none;stroke:#dce5f0;stroke-width:2;stroke-dasharray:6 12}
+.network-link{fill:none;stroke:#d9e0eb;stroke-width:4;stroke-linecap:round}
+.network-link.partial{stroke:var(--company);stroke-width:5;opacity:.65}
+.network-link.lit{stroke:color-mix(in srgb,var(--company) 70%,#2552a5);stroke-width:7}
+.network-center-halo{fill:#e9eff8;stroke:#dce5f2;stroke-width:2}
+.network-center-disc{fill:#fff;stroke:#e2e8f1;stroke-width:2}
+.network-ci{opacity:.22;filter:grayscale(1)}
+.network-center.lit .network-ci{opacity:1;filter:none}
+.network-center.lit .network-center-halo{fill:#fff2ce;stroke:#efc16b;stroke-width:4}
+.network-center.lit .network-center-disc{fill:#fffdf7;stroke:#f5d898}
+.network-group-name{font:700 29px 'Pretendard',sans-serif;fill:#334b6a}
+.network-center-count{font:700 25px 'Pretendard',sans-serif;fill:#6c7e96}
+.network-node-hit{fill:#fff;stroke:#e3eaf3;stroke-width:2}
+.network-node-fill{fill:#f3f6fa}
+.network-progress-track{fill:none;stroke:#dbe3ef;stroke-width:7}
+.network-progress{fill:none;stroke:color-mix(in srgb,var(--company) 65%,#2355a7);stroke-width:8;stroke-linecap:round}
+.network-company.partial .network-node-fill{fill:color-mix(in srgb,var(--company) 20%,white)}
+.network-company.lit .network-node-fill{fill:var(--company)}
+.network-company.lit .network-node-hit{fill:color-mix(in srgb,var(--company) 30%,white);stroke:var(--company);stroke-width:4}
+.network-company{cursor:pointer;outline:none}
+.network-company:is(:hover,:focus-visible) .network-node-hit{stroke:#235cab;stroke-width:6}
+.network-company-name{font:700 30px 'Pretendard',sans-serif;fill:#243954;pointer-events:none;letter-spacing:-1.5px}
+.network-company-count{font:700 26px 'Pretendard',sans-serif;fill:#607590;pointer-events:none}
+.network-company.lit .network-company-count{fill:#214f93}
+.network-message{font-size:12px;line-height:1.6;color:#435b79;text-align:center;word-break:keep-all;margin:4px 0}
+.network-slogan{font:700 15px 'Pretendard',sans-serif;color:#354f70;margin:2px 0 6px;text-align:center}
+#keyword-screen #letter-summary{color:#56708d;font-size:11px}
+#company-detail.network-company-dialog{width:min(480px,calc(100vw - 24px));max-height:90svh;padding:24px 20px;background:#f8fbff;border:2px solid var(--company);color:#263e5b}
+.network-company-dialog h2{font-family:'Pretendard',sans-serif;font-size:26px;margin:0 0 8px}
+.network-company-dialog #company-theme{font-size:13px;color:#4c6687;margin:0}
+.network-company-dialog .company-detail-note{font-size:12px;color:#657790;line-height:1.65;margin:12px 0 16px}
+.network-company-dialog #company-ideas{display:block;margin:0;padding:0;list-style:none}
+.network-company-dialog #company-ideas li{display:block;padding:0;margin:0 0 10px;border:1px solid #dce4ee;border-radius:14px;background:white;overflow:hidden}
+.network-company-dialog #company-ideas li.idea-lit{border-color:var(--company);background:color-mix(in srgb,var(--company) 10%,white)}
+.network-company-dialog summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:15px 12px;list-style:none}
+.network-company-dialog summary::-webkit-details-marker{display:none}
+.network-company-dialog summary:after{content:'＋';margin-left:auto;color:#647d9a}
+.network-company-dialog details[open] summary:after{content:'−'}
+.network-company-dialog summary strong{font-size:15px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.network-company-dialog .idea-status{font-size:10px;white-space:nowrap;flex-shrink:0;padding:4px 6px;border-radius:6px;background:#e7ecf3;color:#617189}
+.network-company-dialog .idea-lit .idea-status{background:#2c577f;color:#fff}
+.network-company-dialog details>p{font-size:14px;line-height:1.8;color:#435c79;padding:0 14px 14px;margin:0;word-break:keep-all}
+@media(max-height:650px){#keyword-screen h2{font-size:25px;margin:4px 0}.network-message{font-size:10px;margin:0}.network-slogan{font-size:12px;margin:0}#keyword-screen .keyword-guide{font-size:10px}}

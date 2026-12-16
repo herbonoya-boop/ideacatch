@@ -23,7 +23,7 @@ export function renderRunSummary(root,game){
     root.getElementById(id).textContent=number(value);
   }
   root.getElementById('summary-time').textContent=formatDuration(game.time);
-  root.getElementById('summary-pieces').textContent=`${difficulty(game.level).year}년 도착 · 퍼즐 ${game.completedKeywords.length} / 100조각 완성`;
+  root.getElementById('summary-pieces').textContent=`${difficulty(game.level).year}년 도착 · 아이디어 ${game.completedKeywords.length} / 100개 완성`;
   const title=root.getElementById('summary-title');title.textContent=encouragementForRun(game);title.focus({preventScroll:true});
   const character=root.getElementById('summary-character');
   character.src=`/assets/character/${game.character==='mujin'?'mujin':'mugung'}-seated-cry-v1.png`;
