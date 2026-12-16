@@ -32,7 +32,7 @@ export class Game {
     this.activeKeyword = null;
     this.keywordPool=[];
     this.fallEffect=null;
-    this.freezeUntil=0;this.ideaCaught=0;
+    this.freezeUntil=0;this.ideaCaught=0;this.magnetUntil=0;
     this.bulbSpawnCount = 0;
     this.lastSpawnBeat=1;
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
@@ -230,6 +230,13 @@ export class Game {
     this.jumpStartedAt=-1;this.jumpUntil=0;
     this.pattern=null;this.stageKeywordStartCount=this.completedKeywords.length;this.stageScoreStart=this.score;this.stageKeywordBonusStart=this.keywordBonus;
   }
+  pullMagnet(continuation=false){
+    const targets=this.items.filter(item=>item.type==='bulb' && !['red','blue'].includes(item.bulbColor) && item.y>=0 && item.y<=R.height && item.x>=0 && item.x<=R.width);
+    if(continuation && !targets.length)return;
+    const selected=new Set(targets);this.items=this.items.filter(item=>!selected.has(item));
+    targets.forEach((bulb,index)=>this.collect({...bulb,source:'magnet',magnetLast:index===targets.length-1},this.x));
+    this.events.push({type:'magnet',continuation,x:this.x,y:R.basketY,count:targets.length,pickups:targets.map(item=>({...item}))});
+  }
   useInventory(slot){
     if(this.done || ![0,1].includes(slot))return false;
     const item=this.inventory[slot];if(!item || (item==='fullPetal' && this.lives>=R.lives) || (item==='timer' && this.time<this.freezeUntil))return false;
@@ -238,10 +245,7 @@ export class Game {
     else if(item==='timer'){
       this.freezeUntil=this.time+1;this.events.push({type:'freeze',x:this.x,y:R.basketY});
     }else if(item==='magnet'){
-      const targets=this.items.filter(item=>item.type==='bulb' && !['red','blue'].includes(item.bulbColor) && item.y>=0 && item.y<=R.height && item.x>=0 && item.x<=R.width);
-      const selected=new Set(targets);this.items=this.items.filter(item=>!selected.has(item));
-      targets.forEach((bulb,index)=>this.collect({...bulb,source:'magnet',magnetLast:index===targets.length-1},this.x));
-      this.events.push({type:'magnet',x:this.x,y:R.basketY,count:targets.length,pickups:targets.map(item=>({...item}))});
+      this.magnetUntil=this.time+R.magnetDuration;this.pullMagnet();
     }else{
       const multiplier=item==='red'?Math.min(R.maxRedMultiplier,this.scoreMultiplier()*2):1;
       this.fallEffect={color:item,until:this.time+2,scoreMultiplier:multiplier};
@@ -275,6 +279,7 @@ export class Game {
     if(multiplier>0 && this.time>=this.nextCrateAt && !this.items.some(item=>item.type==='crate')){
       this.nextCrateAt=this.time+(this.spawnItem('crate',.2)?9:1);
     }
+    if(this.time<this.magnetUntil)this.pullMagnet(true);
     this.items = this.items.filter(item => {
       if (this.done) return false;
       const oldY = item.y; item.y += item.speed * dt*multiplier;

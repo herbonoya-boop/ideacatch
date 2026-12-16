@@ -257,7 +257,7 @@ function events() {
       popup.querySelector('strong').textContent={red:'순간 가속!',blue:'천천히!'}[event.color];
       popup.querySelector('span').textContent='2초 동안 적용';
     } else if(event.type==='magnet'){
-      renderer.magnetFeedback(event);audio.effect('magnet');
+      renderer.magnetFeedback(event);if(!event.continuation)audio.effect('magnet');
     } else if(event.type==='freeze'){
       renderer.inventoryFeedback(event,'낙하 1초 멈춤!');audio.effect('timer');
     } else if(event.type==='fullHeal'){

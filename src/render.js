@@ -437,18 +437,19 @@ export class Renderer {
     if(this.particles.length>30)this.particles.shift();
   }
   magnetFeedback(event){
-    this.magnetPulls=this.reducedMotion?[]:(event.pickups??[]).slice(-40).map(item=>({item,age:0,targetX:event.x,targetY:event.y}));
-    this.inventoryFeedback(event,`자석! 전구 ${event.count}개 획득`);
+    const incoming=(event.pickups??[]).map(item=>({item,age:0,targetX:event.x,targetY:event.y}));
+    this.magnetPulls=this.reducedMotion?[]:[...(this.magnetPulls??[]),...incoming].slice(-40);
+    if(!event.continuation)this.inventoryFeedback(event,'자석 가동! 전구 흡입!');
   }
   drawMagnetPulls(dt){
     if(!this.magnetPulls?.length)return;
     for(const pull of this.magnetPulls){
-      pull.age+=dt;const t=Math.min(1,pull.age/.38),ease=t*t;
+      pull.age+=dt;const t=Math.min(1,pull.age/R.magnetDuration),ease=t*t;
       const x=pull.item.x+(pull.targetX-pull.item.x)*ease,y=pull.item.y+(pull.targetY-pull.item.y)*ease;
       const c=this.ctx;c.save();c.globalAlpha=1-t*.55;
-      this.item({...pull.item,x,y},0);c.restore();
+      Renderer.prototype.drawCachedItem.call(this,{...pull.item,x,y},0);c.restore();
     }
-    this.magnetPulls=this.magnetPulls.filter(p=>p.age<.38);
+    this.magnetPulls=this.magnetPulls.filter(p=>p.age<R.magnetDuration);
   }
   inventoryFeedback(event,text){
     this.particles.push({x:Math.max(85,Math.min(R.width-85,event.x)),y:(event.y??R.basketY)-45,age:0,text,color:'#9976b1',small:true,duration:.9});

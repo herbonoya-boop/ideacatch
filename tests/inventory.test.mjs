@@ -37,6 +37,15 @@ test('magnet collects only visible idea bulbs once and leaves hazards and stars'
   g.useInventory(0);assert.deepEqual(g.items,keep);assert.equal(g.caught,2);assert.equal(g.score,60);assert.equal(g.lives,5);
   assert.equal(g.events.at(-1).count,2);assert.equal(g.useInventory(0),false);assert.equal(g.caught,2);
 });
+
+test('magnet remains active for doubled effect duration and collects newly visible bulbs once',()=>{
+  const g=new Game(1);g.spawn=999;g.nextCrateAt=999;g.inventory=['magnet',null];g.useInventory(0);
+  assert.equal(g.magnetUntil,.76);
+  g.time=.4;g.items=[{type:'bulb',bulbColor:'yellow',x:0,y:100,speed:100},{type:'trash',x:0,y:100,speed:100}];
+  g.update();assert.equal(g.caught,1);assert.equal(g.items.length,1);assert.equal(g.events.find(e=>e.type==='magnet').continuation,true);
+  g.update();assert.equal(g.caught,1);assert.ok(!g.events.some(e=>e.type==='magnet'));
+  g.time=.76;g.items=[{type:'bulb',bulbColor:'yellow',x:0,y:100,speed:100}];g.update();assert.equal(g.caught,1);assert.equal(g.items.length,1);
+});
 test('timer freezes falling and spawning for one second while player can move',()=>{
   const g=new Game(1);g.inventory=['timer','timer'];g.spawn=999;g.nextCrateAt=999;
   g.items=[{type:'bulb',bulbColor:'yellow',x:0,y:100,speed:200}];g.useInventory(0);
