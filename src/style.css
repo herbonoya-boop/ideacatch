@@ -402,3 +402,7 @@ h2{letter-spacing:0}
 .help-item-grid span{font-size:11px;line-height:1.5;word-break:keep-all}
 .help-item-grid b{display:block;font-size:12px}
 .help-item-grid .help-item-wide{grid-column:1/-1}
+#hud .lane-controls .inventory-key{top:auto;right:5px;bottom:3px;display:grid;place-items:center;min-width:27px;height:23px;padding:0 5px;border:2px solid #fff;border-radius:7px;background:#172f50;color:#fff;font:900 16px/1 system-ui,sans-serif;box-shadow:0 1px 3px #12233e55}
+#hud .lane-controls .inventory-label{padding-bottom:19px}
+#hardcore-preview{padding:9px 12px;margin:7px 4px 0 0;border:1px solid #82648a;border-radius:12px;background:#fff8;color:#67406f;font-size:12px;font-weight:700}
+.game-shell[data-preview=hardcore] #hud:after{content:'하드코어 체험 · 기록 저장 안 함';position:absolute;left:50%;top:155px;transform:translateX(-50%);padding:4px 9px;border-radius:8px;background:#382346dd;color:#fff;font-size:10px;white-space:nowrap;pointer-events:none}

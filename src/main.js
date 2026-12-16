@@ -3,6 +3,7 @@ import './puzzle.css';
 import './company-network.css';
 import helpContent from './help-content.html?raw';
 import {paintHelpItems} from './help-items.js';
+import {prepareHardcorePreview} from './hardcore-preview.js';
 import { R, difficulty } from './config.js';
 import {completedTarget,yearProgress} from './year-keywords.js';
 import {bindRunSummary,renderRunSummary,formatDuration} from './run-summary.js';
@@ -30,6 +31,7 @@ let game = new Game();
 const controls = new LaneControl(game);
 let mode = 'intro', last = 0, accumulator = 0, count = 0, announceUntil = 0;
 let stagePause = 0;
+let hardcorePreview=false;
 let best = 0, storageOK = true;
 
 const number = n => n.toLocaleString('ko-KR');
@@ -76,13 +78,16 @@ function setMode(value) {
   $('countdown').hidden = mode !== 'countdown';
   document.querySelector('footer').hidden = ['playing','countdown','keywords','summary'].includes(mode);
 }
-function begin() {
+function begin(preview=false) {
   if (!renderer.assets) return;
   clearPointerStates.forEach(clear=>clear());
   audio.restartMusic();
   renderer.selectionAnimation?.cancel();
   renderer.canvas.style.transform='';renderer.selectionTransform=null;
   game = new Game(crypto.getRandomValues(new Uint32Array(1))[0]);
+  hardcorePreview=preview;
+  if(preview)prepareHardcorePreview(game);
+  document.querySelector('.game-shell').dataset.preview=preview?'hardcore':'';
   game.character = selectedCharacter;
   renderer.selected = selectedCharacter;
   controls.reset(game);
@@ -167,7 +172,7 @@ function finish() {
   audio.stopMusic();
   let storage;
   try{storage=localStorage;}catch{storage={getItem(){throw new Error('unavailable')},setItem(){throw new Error('unavailable')}};}
-  const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,duration:Math.floor(game.time),character:game.character,createdAt:Date.now()});
+  const board=savePracticeRun(storage,{id:crypto.randomUUID(),score:game.score,duration:Math.floor(game.time),character:game.character,createdAt:Date.now()},{preview:hardcorePreview});
   const ranking=$('ranking-rows');ranking.replaceChildren();
   board.top100.forEach(run=>{
     const row=document.createElement('tr');row.classList.toggle('current-run',run.current);
@@ -179,13 +184,15 @@ function finish() {
     ranking.append(row);
   });
   $('rank-note').textContent=board.me?.rank>100?'이번 기록은 TOP 100 밖입니다.':'이 브라우저의 최근 5,000개 연습 기록 기준입니다.';
-  if(!board.saved)$('rank-note').textContent+=' 기록 저장을 사용할 수 없어 이번 순위는 일시적으로 표시됩니다.';
+  if(hardcorePreview)$('rank-note').textContent='하드코어 체험 기록은 순위에 저장되지 않아요.';
+  else if(!board.saved)$('rank-note').textContent+=' 기록 저장을 사용할 수 없어 이번 순위는 일시적으로 표시됩니다.';
   renderKeywordBoard();
   $('show-scoreboard').textContent='스코어보드 보기 →';
   renderer.draw(game,'playing',game.time,0);
   setMode('summary'); controls.reset();
   renderRunSummary(document,game);
-  const record = game.score > best;
+  if(hardcorePreview)$('summary-pieces').textContent='하드코어 체험 · 점수와 아이디어 달성은 저장되지 않아요';
+  const record = !hardcorePreview && game.score > best;
   if (record) {
     best = game.score;
     try { localStorage.setItem('idea-catch:practice-best', String(best)); }
@@ -198,7 +205,7 @@ function finish() {
   $('keyword-bonus').textContent = `키워드 ${game.completedKeywords.length}개 완성 · +${number(game.keywordBonus)}점`;
   $('extra-bonus').textContent=`빨간 별 배율 추가 +${number(game.riskBonus)}점 (총점에 포함)`;
   $('record').textContent = record ? 'NEW BEST · 나의 연습 최고기록!' : `나의 최고기록 ${number(best)}점`;
-  $('save-note').textContent = storageOK ? '이 브라우저에 연습 기록을 저장했어요. 공식 랭킹은 추후 연결됩니다.' : '브라우저 저장을 사용할 수 없어 이번 기록은 저장되지 않았어요.';
+  $('save-note').textContent = hardcorePreview?'하드코어 체험 · 기록 저장 안 함':storageOK ? '이 브라우저에 연습 기록을 저장했어요. 공식 랭킹은 추후 연결됩니다.' : '브라우저 저장을 사용할 수 없어 이번 기록은 저장되지 않았어요.';
   audio.effect('end');
 }
 function renderKeywordBoard(){
@@ -206,6 +213,7 @@ function renderKeywordBoard(){
   $('keyword-screen').querySelector('.keyword-guide').textContent='회사를 눌러 완성한 키워드와 미래 아이디어를 만나보세요';
   const network=renderCompanyNetwork($('collected-letters'),game,(company,origin)=>showCompanyIdeas(company,origin));
   $('letter-summary').textContent=`회사 ${network.lit} / 12 점등 · 아이디어 ${game.completedKeywords.length} / 100 완성 · +${game.keywordBonus}점`;
+  if(hardcorePreview)$('letter-summary').textContent='전체 점등 체험 화면 · 실제 아이디어 달성 기록이 아니에요';
 }
 function fitKeywordHeading(){
   const heading=$('keyword-screen').querySelector('h2'),text=heading.querySelector('span');
@@ -302,6 +310,8 @@ function events() {
   }
 }
 function showQuickStart(){if(renderer.assets)$('quick-start').showModal();}
+const previewButton=document.createElement('button');previewButton.id='hardcore-preview';previewButton.type='button';previewButton.className='text-button';previewButton.textContent='하드코어 체험';previewButton.disabled=true;
+$('help').before(previewButton);previewButton.onclick=()=>begin(true);
 $('start').onclick = showQuickStart;
 $('retry').onclick = showQuickStart;
 $('confirm-start').onclick=()=>{$('quick-start').close();begin();};
@@ -440,6 +450,7 @@ const scoreFontReady=document.fonts.load('700 54px "PyeongChang Peace"','아이�
 });
 Promise.all([renderer.ready, fontReady,ciFontReady,popupFontReady,scoreFontReady]).then(() => {
   paintHelpItems(document,renderer);
+  previewButton.disabled=false;
   $('start').disabled = false;
   $('start').innerHTML = '아이디어 모으러 가기 <span>PLAY</span>';
 }).catch(error => {

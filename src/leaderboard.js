@@ -19,9 +19,10 @@ export function buildPracticeBoard(runs,currentId){
   });
   return {source:'practice',total:ranked.length,top100:ranked.slice(0,100),me:ranked.find(run=>run.id===currentId)??null};
 }
-export function savePracticeRun(storage,run){
+export function savePracticeRun(storage,run,{preview=false}={}){
   let runs=[],saved=true;
   try{runs=validRuns(JSON.parse(storage.getItem(STORAGE_KEY)||'[]'));}catch{saved=false;}
+  if(preview)return {...buildPracticeBoard(runs,null),saved:false,preview:true};
   runs=validRuns([...runs.filter(item=>item.id!==run.id),run]);
   try{storage.setItem(STORAGE_KEY,JSON.stringify(runs));}catch{saved=false;}
   return {...buildPracticeBoard(runs,run.id),saved};

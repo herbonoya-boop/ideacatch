@@ -257,7 +257,7 @@ test('falling petals heal exactly one life, respect the cap, and do not affect k
   assert.equal(game.lives,R.lives);
 });
 test('recovery petals spawn only when damaged and are spaced out',()=>{
-  const game=new Game(1);game.spawn=999;game.time=9;game.update();
+  const game=new Game(1);game.spawn=999;game.nextCrateAt=999;game.time=9;game.update();
   assert.equal(game.items.length,0);
   game.lives=2;game.update();assert.equal(game.items.filter(item=>item.type==='petal').length,1);
   game.items=[];game.update();assert.equal(game.items.length,0);
