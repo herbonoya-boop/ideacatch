@@ -17,6 +17,14 @@ test('mobile playfield keeps equal horizontal/vertical scale and catch region ab
   assert.equal(playfieldCamera(375,720).top,0);
 });
 
+test('full-height canvas keeps the same safe playfield while scenery extends behind controls',()=>{
+  for(const [width,height,inset] of [[375,667,144],[390,844,160],[430,932,166]]){
+    const full=playfieldCamera(width,height,inset),reserved=playfieldCamera(width,height-inset);
+    assert.equal(full.scale,reserved.scale);assert.equal(full.top,reserved.top);
+    assert.ok((R.footY-full.top)*full.scale<height-inset);
+  }
+});
+
 test('gameplay rendering uses a uniform camera transform without compensating mascot squish',()=>{
   const transforms=[];
   const ctx=new Proxy({setTransform(...args){transforms.push(args);}}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>(o[k]=v,true)});

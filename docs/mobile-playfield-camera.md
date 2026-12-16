@@ -12,8 +12,12 @@ stay unchanged, as does horizontal canvas-tap coordinate mapping. Intro/results
 keep their existing presentation. The frozen summary keeps the gameplay camera.
 
 Control rows now range from 60 to 68 CSS pixels (previously 64-72), with a
-10-pixel minimum bottom margin plus device safe-area support. Shared layout
-variables reserve canvas space and place the life HUD above the pad.
+10-pixel minimum bottom margin plus device safe-area support. The canvas fills
+the entire shell, continuing the same ground edge behind translucent floating
+direction buttons. Only the interactive camera reserves control space, measured
+when mode/viewport changes. This keeps the foot/catch region above controls
+without a visibly separate lower panel. Inventory icons retain opaque backing
+for legibility. The life HUD remains above the pad.
 
 Tests cover phone viewport sizes, visible catch/body position, and the actual
 renderer transform using equal horizontal/vertical scales. Real handset visual

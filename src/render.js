@@ -83,6 +83,7 @@ export class Renderer {
     this.observer.observe(canvas);
   }
   resize() {
+    this.cameraMode=null;
     const metrics=canvasMetrics(this.canvas.clientWidth||R.width,this.canvas.clientHeight||R.height,Math.min(devicePixelRatio||1,this.effectScale<=.5?1.25:this.effectScale<1?1.5:2));
     this.canvas.width=metrics.width;this.canvas.height=metrics.height;this.spriteAspect=metrics.spriteAspect;
     this.ctx.setTransform(this.canvas.width / R.width, 0, 0, this.canvas.height / R.height, 0, 0);
@@ -112,7 +113,13 @@ export class Renderer {
         entry={surface,width,height};cache.set(image,entry);
         while(cache.size>2)cache.delete(cache.keys().next().value);
       }
-      this.ctx.drawImage(entry.surface,0,0,R.width,R.height);return;
+      this.ctx.drawImage(entry.surface,0,0,R.width,R.height);
+      if(this.worldBottom>R.height){
+        // Continue the exact ground edge behind the controls without stretching
+        // the building, mascot, or interactive playfield.
+        this.ctx.drawImage(entry.surface,0,entry.height-1,entry.width,1,0,R.height,R.width,this.worldBottom-R.height);
+      }
+      return;
     }
     const scale = Math.max(R.width/image.width,R.height/image.height)*zoom;
     this.ctx.drawImage(image,(R.width-image.width*scale)/2,(R.height-image.height*scale)/2,image.width*scale,image.height*scale);
@@ -476,10 +483,17 @@ export class Renderer {
       this.effectScale=this.renderBudget.scale;this.itemCache?.clear();this.resize();
     }
     if(mode==='playing' || mode==='countdown'){
-      const camera=playfieldCamera(this.canvas?.width??R.width,this.canvas?.height??R.height);
+      if(this.cameraMode!==mode){
+        const bounds=this.canvas?.getBoundingClientRect?.(),pad=this.canvas?.parentElement?.querySelector('.lane-controls')?.getBoundingClientRect();
+        this.controlInset=bounds && pad?.height?Math.max(0,bounds.bottom-pad.top+4)*this.canvas.height/bounds.height:0;
+        this.cameraMode=mode;
+      }
+      const camera=playfieldCamera(this.canvas?.width??R.width,this.canvas?.height??R.height,this.controlInset??0);
+      this.worldBottom=camera.top+(this.canvas?.height??R.height)/camera.scale;
       this.ctx.setTransform?.(camera.scale,0,0,camera.scale,0,-camera.top*camera.scale);
       this.spriteAspect=1;
     }else if(this.canvas){
+      this.cameraMode=mode;this.worldBottom=R.height;
       this.ctx.setTransform?.(this.canvas.width/R.width,0,0,this.canvas.height/R.height,0,0);
       this.spriteAspect=(this.canvas.height/R.height)/(this.canvas.width/R.width);
     }
