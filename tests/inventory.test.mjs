@@ -18,8 +18,9 @@ test('crate fills holes first and shifts oldest slot when full',()=>{
   }
 });
 test('full storage still allows crate spawning and missed crates have no penalty',()=>{
-  const g=new Game(1);g.inventory=['red','timer'];g.nextCrateAt=0;g.spawn=999;g.update();
+  const g=new Game(1);assert.equal(g.nextCrateAt,6);g.inventory=['red','timer'];g.nextCrateAt=0;g.spawn=999;g.update();
   assert.ok(g.items.some(i=>i.type==='crate'));
+  assert.equal(g.nextCrateAt-g.time,9);
   g.items=[{type:'crate',x:0,y:R.height+30,speed:200}];g.update();assert.equal(g.lives,5);assert.equal(g.score,0);
 });
 test('full heal stays stored at full lives and restores all missing lives',()=>{

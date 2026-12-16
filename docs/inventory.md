@@ -1,6 +1,6 @@
 ﻿# Two-slot inventory
 
-Pool: red star, magnet, one-second timer, blue star (2029+), full-heal rainbow flower (2030+). Eligible rewards have equal probability. Crates begin after 12 seconds, then at least 18 seconds apart, even with full storage. Only one crate falls at once; missing it has no penalty.
+Pool: red star, magnet, one-second timer, blue star (2029+), full-heal rainbow flower (2030+). Eligible rewards have equal probability. Crates begin after 6 seconds, then at least 9 seconds apart, even with full storage (previously 12/18 seconds, now twice the scheduled supply). Only one crate falls at once; missing it has no penalty. Safe-lane conflicts retry after one second.
 
 Fill the first empty slot. When full, discard slot 1, shift slot 2 into slot 1, and put the new item in slot 2. Using an item leaves that slot empty without compacting. Touch either slot or press A/S for left/right. These keys no longer move or roll the character.
 

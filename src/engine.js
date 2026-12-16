@@ -38,7 +38,7 @@ export class Game {
     this.lastBulbX=null;this.lastBlueSupportSpawn=-16;
     this.stageStartedAt = 0;
     this.nextPetalAt = 9;
-    this.inventory=[null,null];this.fullFlowerYears=[];this.nextFullFlowerAt=0;this.nextCrateAt=12;
+    this.inventory=[null,null];this.fullFlowerYears=[];this.nextFullFlowerAt=0;this.nextCrateAt=6;
     this.jumpStartedAt=-1;this.jumpUntil=0;this.jumpDirection=0;
     this.rollStartedAt=-1;this.rollUntil=0;this.rollDodgeUntil=0;this.rollReadyAt=0;this.rollDirection=0;
     Object.assign(this, { seed, rng: random(seed), time: 0, score: 0, peak: 0, lives: R.lives, combo: 0, maxCombo: 0, bonus: 0, caught: 0, hits: 0, level: 0, lane: 2, dashUntil: 0, dashDirection: 0, sweepUntil: 0, sweepFromX: 187.5, x: 187.5, target: 187.5, items: [], events: [], spawn: .4, id: 0, protectedUntil: 0, done: false, inputs: [] });
@@ -273,7 +273,7 @@ export class Game {
       this.nextFullFlowerAt=this.time+1;
     }
     if(multiplier>0 && this.time>=this.nextCrateAt && !this.items.some(item=>item.type==='crate')){
-      this.nextCrateAt=this.time+(this.spawnItem('crate',.2)?18:1);
+      this.nextCrateAt=this.time+(this.spawnItem('crate',.2)?9:1);
     }
     this.items = this.items.filter(item => {
       if (this.done) return false;
