@@ -209,8 +209,8 @@ function finish() {
   audio.effect('end');
 }
 function renderKeywordBoard(){
-  $('keyword-screen').querySelector('h2').innerHTML='<span>12개의 빛으로, 동아의 미래를 밝혀요</span>';
-  $('keyword-screen').querySelector('.keyword-guide').textContent='회사를 눌러 완성한 키워드와 미래 아이디어를 만나보세요';
+  $('keyword-screen').querySelector('h2').innerHTML='<span>함께 밝히는 동아의 미래</span>';
+  $('keyword-screen').querySelector('.keyword-guide').textContent='12개 회사의 아이디어를 연결해 100년의 빛을 완성해요';
   const network=renderCompanyNetwork($('collected-letters'),game,(company,origin)=>showCompanyIdeas(company,origin));
   $('letter-summary').textContent=`회사 ${network.lit} / 12 점등 · 아이디어 ${game.completedKeywords.length} / 100 완성 · +${game.keywordBonus}점`;
   if(hardcorePreview)$('letter-summary').textContent='전체 점등 체험 화면 · 실제 아이디어 달성 기록이 아니에요';

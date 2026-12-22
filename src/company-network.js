@@ -19,10 +19,10 @@ function svg(tag,attrs={},text){
   for(const [key,value] of Object.entries(attrs))node.setAttribute(key,value);
   if(text!==undefined)node.textContent=text;return node;
 }
-const names={pharma:['동아제약'],st:['동아에스티'],stpharm:['에스티팜'],btgen:['비티젠'],otsuka:['동아오츠카'],ecopack:['동아에코팩'],logis:['용마로지스'],chammed:['동아참메드'],dai:['디에이아이','DAI'],aven:['아벤종합','건설'],shindong:['한국신동','공업'],abtis:['앱티스']};
+const names={pharma:['동아','제약'],st:['동아','에스티'],stpharm:['에스티팜'],btgen:['비티젠'],otsuka:['동아','오츠카'],ecopack:['동아','에코팩'],logis:['용마','로지스'],chammed:['동아','참메드'],dai:['디에이아이','DAI'],aven:['아벤','종합건설'],shindong:['한국','신동공업'],abtis:['앱티스']};
 export function renderCompanyNetwork(container,game,open){
   const state=companyNetworkState(game);container.replaceChildren();container.className='company-network';
-  const board=svg('svg',{viewBox:'0 0 1000 940',role:'group','aria-label':`12개 회사의 미래 연결 지도 · ${state.lit}개 회사 완성`,class:state.complete?'network-all-lit':''});
+  const board=svg('svg',{viewBox:'0 0 1000 980',role:'group','aria-label':`12개 회사의 미래 연결 지도 · ${state.lit}개 회사 완성`,class:state.complete?'network-all-lit':''});
   board.append(svg('circle',{cx:500,cy:460,r:370,class:'network-orbit'}));
   state.companies.forEach((company,index)=>{
     const {x,y,ux,uy}=satellitePosition(index);
@@ -31,9 +31,11 @@ export function renderCompanyNetwork(container,game,open){
   const center=svg('g',{class:`network-center ${state.complete?'lit':''}`});
   center.append(svg('circle',{cx:500,cy:460,r:170,class:'network-center-halo'}));
   center.append(svg('circle',{cx:500,cy:460,r:153,class:'network-center-disc'}));
-  center.append(svg('image',{href:'/assets/Ci.png',x:402,y:342,width:196,height:196,preserveAspectRatio:'xMidYMid meet',class:'network-ci'}));
-  center.append(svg('text',{x:500,y:565,'text-anchor':'middle',class:'network-group-name'},'동아쏘시오그룹'));
-  center.append(svg('text',{x:500,y:603,'text-anchor':'middle',class:'network-center-count'},`${state.lit} / 12 회사 점등`));
+  center.append(svg('text',{x:500,y:332,'text-anchor':'middle',class:'network-center-eyebrow'},'OUR CONNECTED FUTURE'));
+  center.append(svg('image',{href:'/assets/Ci.png',x:422,y:348,width:156,height:156,preserveAspectRatio:'xMidYMid meet',class:'network-ci'}));
+  center.append(svg('text',{x:500,y:542,'text-anchor':'middle',class:'network-group-name'},'동아쏘시오그룹'));
+  center.append(svg('text',{x:500,y:589,'text-anchor':'middle',class:'network-center-count'},`${state.lit} / 12`));
+  center.append(svg('text',{x:500,y:617,'text-anchor':'middle',class:'network-center-caption'},'회사의 빛이 연결됐어요'));
   board.append(center);
   const buttons=[];
   state.companies.forEach((company,index)=>{
@@ -44,8 +46,9 @@ export function renderCompanyNetwork(container,game,open){
     node.append(svg('circle',{r:68,class:'network-progress-track'}));
     node.append(svg('circle',{r:68,pathLength:100,'stroke-dasharray':`${company.progress*100} 100`,transform:'rotate(-90)',class:'network-progress'}));
     const lines=names[company.id]??[company.name];
-    lines.forEach((line,n)=>node.append(svg('text',{x:0,y:lines.length===1?9:-7+n*34,'text-anchor':'middle',class:'network-company-name'},line)));
-    node.append(svg('text',{x:0,y:103,'text-anchor':'middle',class:'network-company-count'},`${company.count} / ${company.total}`));
+    lines.forEach((line,n)=>node.append(svg('text',{x:0,y:lines.length===1?11:-8+n*36,'text-anchor':'middle',class:`network-company-name${company.id==='dai' && n===0?' compact':''}`},line)));
+    node.append(svg('rect',{x:-49,y:85,width:98,height:36,rx:18,class:'network-count-pill'}));
+    node.append(svg('text',{x:0,y:110,'text-anchor':'middle',class:'network-company-count'},`${company.count} / ${company.total}`));
     node.append(svg('title',{},`${company.name} · ${company.theme} · ${company.lit?'모든 아이디어 완성':`${Math.round(company.progress*100)}% 달성`}`));
     const select=()=>open(company,node);
     node.addEventListener('click',select);
@@ -61,7 +64,7 @@ export function renderCompanyNetwork(container,game,open){
     buttons.push(node);board.append(node);
   });
   container.append(board);
-  const status=document.createElement('p');status.className='network-message';status.textContent=state.complete?'12개의 빛이 모여, 동아의 100주년을 밝혔어요!':'각사의 미래 아이디어가 모이면, 동아 100년의 빛이 켜져요.';container.append(status);
+  const status=document.createElement('p');status.className='network-message';status.textContent=state.complete?'12개의 빛이 모여, 동아의 100주년을 밝혔어요!':'회사를 누르면 내가 모은 아이디어를 볼 수 있어요.';container.append(status);
   const slogan=document.createElement('p');slogan.className='network-slogan';slogan.textContent='무궁의 건강, 100년의 신뢰';container.append(slogan);
   return state;
 }

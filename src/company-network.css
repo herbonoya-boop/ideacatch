@@ -48,3 +48,37 @@
 .network-company-dialog .idea-lit .idea-status{background:#2c577f;color:#fff}
 .network-company-dialog details>p{font-size:14px;line-height:1.8;color:#435c79;padding:0 14px 14px;margin:0;word-break:keep-all}
 @media(max-height:650px){#keyword-screen h2{font-size:25px;margin:4px 0}.network-message{font-size:10px;margin:0}.network-slogan{font-size:12px;margin:0}#keyword-screen .keyword-guide{font-size:10px}}
+
+/* Result-map typography: clear names, quiet connections and readable counts. */
+#keyword-screen{background:radial-gradient(ellipse at 50% 42%,#fff 15%,#f5f7fc 65%,#edf1f9);padding-top:max(20px,env(safe-area-inset-top))}
+#keyword-screen h2{font-family:'Pretendard',sans-serif;font-size:clamp(24px,6.2vw,29px);font-weight:700;letter-spacing:-1px;margin:8px 0 8px;line-height:1.4}
+#keyword-screen .keyword-guide{font-family:'Pretendard',sans-serif;font-weight:700;font-size:11px;line-height:1.7;color:#718097;margin:0 0 8px;word-break:keep-all}
+.network-orbit{stroke:#e2e8f2;stroke-dasharray:3 13}
+.network-link{stroke:#dfe6f0;stroke-width:3}
+.network-link.partial{stroke-width:4;opacity:.8}
+.network-node-fill{fill:#f8faff}
+.network-node-hit{stroke:#d8e2ee;stroke-width:2.5}
+.network-progress-track{stroke:#e5ebf3;stroke-width:5}
+.network-progress{stroke-width:7}
+.network-company-name{font-family:'Pretendard',sans-serif;font-weight:700;font-size:32px;letter-spacing:-.8px;fill:#203b58}
+.network-company-name.compact{font-size:26px;letter-spacing:-1px}
+.network-company.unlit .network-company-name{fill:#536981}
+.network-count-pill{fill:#edf2f8;stroke:#dce5ef;stroke-width:1;pointer-events:none}
+.network-company-count{font-family:'Pretendard',sans-serif;font-weight:700;font-size:25px;letter-spacing:.7px;fill:#58708c;font-variant-numeric:tabular-nums}
+.network-company.lit .network-count-pill{fill:#e7f3ee;stroke:#bedbcd}
+.network-company.lit .network-company-count{fill:#29634a}
+.network-center-halo{fill:#edf2fa;stroke:#e1e8f3}
+.network-center-disc{fill:#ffffff;stroke:#e3eaf4;stroke-width:2}
+.network-ci{opacity:.42}
+.network-center-eyebrow{font:700 15px 'Pretendard',sans-serif;letter-spacing:2px;fill:#8b9cb3}
+.network-group-name{font-family:'Pretendard',sans-serif;font-size:29px;font-weight:700;letter-spacing:-1px;fill:#294460}
+.network-center-count{font-family:'Pretendard',sans-serif;font-size:40px;font-weight:700;letter-spacing:1px;fill:#345a85;font-variant-numeric:tabular-nums}
+.network-center-caption{font:700 19px 'Pretendard',sans-serif;fill:#7a8da5;letter-spacing:0}
+.network-message{font-family:'Pretendard',sans-serif;font-size:11px;color:#71839b;line-height:1.65;margin:4px 0 9px}
+.network-slogan{font-family:'Pretendard',sans-serif;font-size:16px;font-weight:700;letter-spacing:-.4px;color:#304d6f;margin:0 0 8px}
+#keyword-screen #letter-summary{font-family:'Pretendard',sans-serif;font-size:10px;line-height:1.6;color:#7c8da2;margin:0 0 8px}
+#company-detail.network-company-dialog{border:1px solid #dae4ef;border-top:5px solid var(--company);border-radius:24px;background:#fbfcff}
+#company-detail.network-company-dialog h2{font-family:'Pretendard',sans-serif;font-weight:700;letter-spacing:-1px;color:#243f5c}
+.network-company-dialog summary strong{font-family:'Pretendard',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.3px;line-height:1.6}
+.network-company-dialog details>p{font-size:14px;line-height:1.85;color:#536b86}
+@media(max-height:650px){#keyword-screen{padding-top:10px}#keyword-screen h2{font-size:23px;margin:2px 0 5px}#keyword-screen .keyword-guide{font-size:10px;margin:0 0 3px}.network-message{margin:0 0 4px;font-size:10px}.network-slogan{font-size:13px;margin-bottom:4px}#keyword-screen #letter-summary{margin-bottom:3px}}
