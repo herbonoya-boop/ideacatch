@@ -46,7 +46,6 @@ test('electric current appears only for completed company bulbs and all bulbs re
   assert.equal(board.children.filter(node=>node.attrs.class==='network-current').length,1);
   const buttons=board.children.filter(node=>node.attrs.role==='button');
   assert.equal(buttons.filter(node=>node.attrs.class==='network-company lit').length,1);
-  for(const node of buttons){assert.ok(node.children.some(child=>child.attrs.class==='network-bulb-base'));assert.ok(node.children.some(child=>child.attrs.class==='network-filament'));}
   assert.ok(buttons[0].children.some(node=>node.textContent?.startsWith('ON')));
   assert.ok(buttons[1].children.some(node=>node.textContent?.startsWith('OFF')));
   g.completedKeywords=[];renderCompanyNetwork(container,g,()=>{});

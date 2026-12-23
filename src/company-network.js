@@ -56,9 +56,6 @@ export function renderCompanyNetwork(container,game,open){
     node.append(svg('circle',{r:68,class:'network-progress-track'}));
     node.append(svg('circle',{r:68,pathLength:100,'stroke-dasharray':`${company.progress*100} 100`,transform:'rotate(-90)',class:'network-progress'}));
     node.append(svg('path',{d:'M-40 -37Q-28 -53 -10 -54',class:'network-glass-shine','aria-hidden':'true'}));
-    node.append(svg('path',{d:'M-14 -39L-8 -29L0 -39L8 -29L14 -39',class:'network-filament','aria-hidden':'true'}));
-    node.append(svg('rect',{x:-22,y:60,width:44,height:21,rx:6,class:'network-bulb-base','aria-hidden':'true'}));
-    node.append(svg('path',{d:'M-17 67H17M-17 74H17',class:'network-bulb-thread','aria-hidden':'true'}));
     const lines=names[company.id]??[company.name];
     lines.forEach((line,n)=>node.append(svg('text',{x:0,y:lines.length===1?11:-8+n*36,'text-anchor':'middle',class:`network-company-name${company.id==='dai' && n===0?' compact':''}`},line)));
     node.append(svg('rect',{x:-65,y:89,width:130,height:37,rx:18,class:'network-count-pill'}));
