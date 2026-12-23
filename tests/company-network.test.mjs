@@ -38,6 +38,20 @@ test('all companies including unlit AbTis open by touch and keyboard',()=>withDo
   buttons[0].events.keydown({code:'Space',repeat:false,preventDefault(){prevented++;},stopPropagation(){}});
   assert.equal(opened.at(-1),'pharma');assert.equal(prevented,2);
 }));
+test('electric current appears only for completed company bulbs and all bulbs retain labels',()=>withDocument(()=>{
+  const g=new Game(1),container=new Node('div');
+  g.completedKeywords=[...COMPANY_CLUSTERS[0].indices];
+  renderCompanyNetwork(container,g,()=>{});
+  const board=container.children[0];
+  assert.equal(board.children.filter(node=>node.attrs.class==='network-current').length,1);
+  const buttons=board.children.filter(node=>node.attrs.role==='button');
+  assert.equal(buttons.filter(node=>node.attrs.class==='network-company lit').length,1);
+  for(const node of buttons){assert.ok(node.children.some(child=>child.attrs.class==='network-bulb-base'));assert.ok(node.children.some(child=>child.attrs.class==='network-filament'));}
+  assert.ok(buttons[0].children.some(node=>node.textContent?.startsWith('ON')));
+  assert.ok(buttons[1].children.some(node=>node.textContent?.startsWith('OFF')));
+  g.completedKeywords=[];renderCompanyNetwork(container,g,()=>{});
+  assert.equal(container.children[0].children.filter(node=>node.attrs.class==='network-current').length,0);
+}));
 test('company detail lists every completed and unfinished keyword with a description',()=>withDocument(()=>{
   const elements=new Map(),dialog=new Node('dialog');dialog.querySelector=key=>{if(!elements.has(key))elements.set(key,new Node('div'));return elements.get(key);};dialog.showModal=()=>{dialog.open=true;};
   const g=new Game(1),company=COMPANY_CLUSTERS[0];g.completedKeywords=[company.indices[0]];

@@ -23,10 +23,18 @@ const names={pharma:['동아','제약'],st:['동아','에스티'],stpharm:['에�
 export function renderCompanyNetwork(container,game,open){
   const state=companyNetworkState(game);container.replaceChildren();container.className='company-network';
   const board=svg('svg',{viewBox:'0 0 1000 980',role:'group','aria-label':`12개 회사의 미래 연결 지도 · ${state.lit}개 회사 완성`,class:state.complete?'network-all-lit':''});
+  const defs=svg('defs');
+  for(const [id,colors] of [['network-glass-off',['#f7f9fc','#dce3ed','#c4cfdc']],['network-glass-on',['#fffef3','#fff2ac','#efbd55']]]){
+    const gradient=svg('radialGradient',{id,cx:'38%',cy:'28%',r:'75%'});
+    colors.forEach((color,index)=>gradient.append(svg('stop',{offset:`${index*50}%`,'stop-color':color})));
+    defs.append(gradient);
+  }
+  board.append(defs);
   board.append(svg('circle',{cx:500,cy:460,r:370,class:'network-orbit'}));
   state.companies.forEach((company,index)=>{
     const {x,y,ux,uy}=satellitePosition(index);
     board.append(svg('path',{d:`M${500+ux*172} ${460+uy*172}L${x-ux*76} ${y-uy*76}`,class:`network-link ${company.lit?'lit':company.count?'partial':''}`,style:`--company:${company.color};--progress:${company.progress}` }));
+    if(company.lit)board.append(svg('path',{d:`M${500+ux*172} ${460+uy*172}L${x-ux*76} ${y-uy*76}`,class:'network-current','aria-hidden':'true'}));
   });
   const center=svg('g',{class:`network-center ${state.complete?'lit':''}`});
   center.append(svg('circle',{cx:500,cy:460,r:170,class:'network-center-halo'}));
@@ -41,14 +49,20 @@ export function renderCompanyNetwork(container,game,open){
   state.companies.forEach((company,index)=>{
     const {x,y}=satellitePosition(index);
     const node=svg('g',{class:`network-company ${company.lit?'lit':company.count?'partial':'unlit'}`,transform:`translate(${x} ${y})`,style:`--company:${company.color}`,tabindex:index===0?0:-1,role:'button','aria-haspopup':'dialog','aria-label':`${company.name}, 키워드 ${company.count}/${company.total} 완성, 눌러서 모든 아이디어 보기`});
+    node.append(svg('circle',{r:85,class:'network-bulb-aura','aria-hidden':'true'}));
+    node.append(svg('circle',{r:77,class:'network-bulb-aura-inner','aria-hidden':'true'}));
     node.append(svg('circle',{r:75,class:'network-node-hit'}));
     node.append(svg('circle',{r:67,class:'network-node-fill'}));
     node.append(svg('circle',{r:68,class:'network-progress-track'}));
     node.append(svg('circle',{r:68,pathLength:100,'stroke-dasharray':`${company.progress*100} 100`,transform:'rotate(-90)',class:'network-progress'}));
+    node.append(svg('path',{d:'M-40 -37Q-28 -53 -10 -54',class:'network-glass-shine','aria-hidden':'true'}));
+    node.append(svg('path',{d:'M-14 -39L-8 -29L0 -39L8 -29L14 -39',class:'network-filament','aria-hidden':'true'}));
+    node.append(svg('rect',{x:-22,y:60,width:44,height:21,rx:6,class:'network-bulb-base','aria-hidden':'true'}));
+    node.append(svg('path',{d:'M-17 67H17M-17 74H17',class:'network-bulb-thread','aria-hidden':'true'}));
     const lines=names[company.id]??[company.name];
     lines.forEach((line,n)=>node.append(svg('text',{x:0,y:lines.length===1?11:-8+n*36,'text-anchor':'middle',class:`network-company-name${company.id==='dai' && n===0?' compact':''}`},line)));
-    node.append(svg('rect',{x:-49,y:85,width:98,height:36,rx:18,class:'network-count-pill'}));
-    node.append(svg('text',{x:0,y:110,'text-anchor':'middle',class:'network-company-count'},`${company.count} / ${company.total}`));
+    node.append(svg('rect',{x:-65,y:89,width:130,height:37,rx:18,class:'network-count-pill'}));
+    node.append(svg('text',{x:0,y:115,'text-anchor':'middle',class:'network-company-count'},`${company.lit?'ON':'OFF'}  ${company.count}/${company.total}`));
     node.append(svg('title',{},`${company.name} · ${company.theme} · ${company.lit?'모든 아이디어 완성':`${Math.round(company.progress*100)}% 달성`}`));
     const select=()=>open(company,node);
     node.addEventListener('click',select);

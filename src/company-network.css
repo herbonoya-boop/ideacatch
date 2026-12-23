@@ -82,3 +82,35 @@
 .network-company-dialog summary strong{font-family:'Pretendard',sans-serif;font-weight:700;font-size:15px;letter-spacing:-.3px;line-height:1.6}
 .network-company-dialog details>p{font-size:14px;line-height:1.85;color:#536b86}
 @media(max-height:650px){#keyword-screen{padding-top:10px}#keyword-screen h2{font-size:23px;margin:2px 0 5px}#keyword-screen .keyword-guide{font-size:10px;margin:0 0 3px}.network-message{margin:0 0 4px;font-size:10px}.network-slogan{font-size:13px;margin-bottom:4px}#keyword-screen #letter-summary{margin-bottom:3px}}
+
+/* Electric bulbs: static glass and halos, with current only on powered wires. */
+.network-bulb-aura{fill:#ffd76a;opacity:0;pointer-events:none}
+.network-bulb-aura-inner{fill:#ffdf7d;opacity:0;pointer-events:none}
+.network-node-fill{fill:url(#network-glass-off)}
+.network-company.partial .network-node-fill{fill:url(#network-glass-off)}
+.network-company.lit .network-node-fill{fill:url(#network-glass-on)}
+.network-company.lit .network-bulb-aura{opacity:.2}
+.network-company.lit .network-bulb-aura-inner{opacity:.38}
+.network-company.lit .network-node-hit{fill:#ffedac;stroke:#e5b44b;stroke-width:3}
+.network-company.partial .network-bulb-aura{opacity:.07}
+.network-glass-shine{fill:none;stroke:#ffffffce;stroke-width:5;stroke-linecap:round;pointer-events:none}
+.network-filament{fill:none;stroke:#8c9caf;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.network-company.lit .network-filament{stroke:#d38b16;stroke-width:4}
+.network-bulb-base{fill:#8999ad;stroke:#6e8199;stroke-width:1.5;pointer-events:none}
+.network-company.lit .network-bulb-base{fill:#c4934b;stroke:#ac7b34}
+.network-bulb-thread{fill:none;stroke:#dce4ec;stroke-width:2;stroke-linecap:round;pointer-events:none}
+.network-company.lit .network-progress{stroke:#e4ad36}
+.network-company.lit .network-count-pill{fill:#fff0b9;stroke:#d9ac49}
+.network-company.lit .network-company-count{fill:#8d5b15}
+.network-company.unlit .network-count-pill,.network-company.partial .network-count-pill{fill:#e7edf4;stroke:#cbd6e4}
+.network-company-count{font-size:22px;letter-spacing:0}
+.network-company-name{font-family:'PyeongChang Peace','Pretendard',sans-serif;font-size:30px;font-weight:700;letter-spacing:-.5px;fill:#304a64}
+.network-company-name.compact{font-size:24px;letter-spacing:-.8px}
+.network-company.lit .network-company-name{fill:#6e4614}
+.network-link.lit{stroke:#dfb256;stroke-width:6}
+.network-current{fill:none;stroke:#fff5c5;stroke-width:3;stroke-dasharray:7 18;stroke-linecap:round;animation:network-electric-flow 2.8s linear infinite;pointer-events:none}
+.network-center.lit .network-center-halo{fill:#ffec9e;stroke:#e9ba48;stroke-width:5}
+#company-detail.network-company-dialog h2{font-family:'PyeongChang Peace','Pretendard',sans-serif;font-size:24px;line-height:1.4}
+@keyframes network-electric-flow{from{stroke-dashoffset:0}to{stroke-dashoffset:50}}
+@media(pointer:coarse){.network-current{animation-duration:4s;stroke-width:2.5}}
+@media(prefers-reduced-motion:reduce){.network-current{animation:none;stroke-dasharray:3 12}}
